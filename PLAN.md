@@ -1,7 +1,7 @@
 # PLAN.md — Bảng kế hoạch sống của dự án EasyTin
 
 > **Nguồn sự thật duy nhất về tiến độ.** AI **phải** cập nhật file này ngay sau khi xong MỖI nhiệm vụ và **trước khi** bắt đầu nhiệm vụ kế tiếp. **Chưa cập nhật = chưa xong.**
-> Cập nhật gần nhất: **U-026** · Pha hiện tại: **Learning-First Platform & Pedagogical Terminology (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
+> Cập nhật gần nhất: **U-027** · Pha hiện tại: **VietJack & VnDoc Learning Architecture (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
 
 ---
 
@@ -24,13 +24,13 @@
 
 | Mục                      | Giá trị                                                                |
 | :----------------------- | :--------------------------------------------------------------------- |
-| Pha hiện tại             | **Learning-First Platform & Pedagogical Terminology (Hoàn tất 100%)**  |
-| Nhiệm vụ đang làm        | Nghiệm thu định hướng nền tảng học tập chuẩn mực và đóng gói phát hành |
+| Pha hiện tại             | **VietJack & VnDoc Learning Architecture (Hoàn tất 100%)**             |
+| Nhiệm vụ đang làm        | Nghiệm thu giao diện Mục lục SGK chuẩn VietJack/VnDoc và tìm kiếm      |
 | Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học              |
 | Bị chặn / vướng mắc      | Không                                                                  |
-| Xong / tổng nhiệm vụ     | **78 / 78 (100%)**                                                     |
+| Xong / tổng nhiệm vụ     | **79 / 79 (100%)**                                                     |
 | Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                                   |
-| Lần cập nhật gần nhất    | **U-026**                                                              |
+| Lần cập nhật gần nhất    | **U-027**                                                              |
 
 ---
 
@@ -225,3 +225,4 @@
 | U-024 | Tích Hợp Hệ Thống Hiệu Ứng Sống Động Tương Tác: Cyber Grid Canvas, Retro Flame, Mascot Dialogue & Micro-Interactions | Xây dựng canvas nền ma trận số học tương tác với trỏ chuột (thắp sáng điểm lưới và sóng ripple); kích hoạt chuyển động nhấp nháy ngọn lửa Streak (anim-flame), sao vàng 3 sao (anim-shimmer-star), nhịp thở thông báo (anim-pulse-glow) và con trỏ dòng lệnh terminal; bổ sung phản hồi hội thoại khi nhấp linh vật đồng hành; nâng cấp hiệu ứng nâng thẻ hover-pixel-lift và độ nảy phím retro; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
 | U-025 | Tái Thiết Kế Phân Bổ Nội Dung Bài Học Chuẩn Sư Phạm 5 Chặng (Khởi Động, Khám Phá, Đấu Trường Game, Vận Dụng & Thực Hành, Về Đích) | Tái cấu trúc LessonModal thành lộ trình 5 chặng sư phạm trực quan; bổ sung thẻ Mục tiêu cần đạt (learning_goals); chia nhỏ lý thuyết thành từng thẻ khái niệm + ví dụ đời sống + hộp ghi nhớ; tích hợp thanh điều hướng 2 chiều (Quay lại / Tiếp theo); phân khu riêng biệt giữa thực hành máy tính checklist và trắc nghiệm có giải thích chi tiết; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
 | U-026 | Chuẩn Hóa Giao Diện Định Hướng Thuần Học Tập (Learning-First Design & Chuyển Đổi Thuật Ngữ Sư Phạm) | Chuyển đổi toàn diện các thuật ngữ game sang thuật ngữ học tập: 'Lộ trình học tập' (thay Bản đồ bài học), 'Bài tập tương tác' (thay Đấu trường trò chơi), 'Vào học / Ôn tập' kèm icon sách (thay Bắt đầu / Nút Play); hiển thị tên dạng bài tập tiếng Việt (Kéo thả phân loại, Lập trình mê cung...) thay cho mã code slug; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
+| U-027 | Tích Hợp Giao Diện Học Tập Chuẩn VietJack & VnDoc (Mục Lục Chương Trình, Tìm Kiếm & Phân Nhóm Chủ Đề) | Thiết kế thanh tìm kiếm bài học tức thì; bổ sung breadcrumb định vị học liệu; phân nhóm bài học theo từng Chủ đề (Chủ đề A..G); xây dựng chế độ xem Mục lục SGK (VietJack/VnDoc style) liệt kê bảng chuyên đề mạch lạc song song với chế độ xem Thẻ chuyên đề; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
