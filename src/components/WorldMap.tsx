@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CurriculumNode, CurriculumWorld, Grade, NodeMasteryRecord } from '../../packages/domain/types';
+import { CurriculumNode, CurriculumWorld, Grade, NodeMasteryRecord, GameTemplateType } from '../../packages/domain/types';
 import { AccountManager, AVATAR_OPTIONS } from '../../packages/domain/account';
 import { useI18n } from '../i18nContext';
 import { useTheme } from '../ThemeContext';
@@ -9,7 +9,30 @@ import { PixelMascot } from './PixelMascot';
 import { PixelElementaryIcon, PixelMiddleSchoolIcon, PixelHighSchoolIcon, PixelStarIcon } from './PixelIcons';
 import { TextbookSelector, TextbookFilterId } from './TextbookSelector';
 import { sound } from '../../packages/game-core/audio';
-import { Lock, Play, BookOpen, Clock, GraduationCap } from 'lucide-react';
+import { Lock, BookOpen, Clock, GraduationCap } from 'lucide-react';
+
+const getTemplateLabel = (template: GameTemplateType): string => {
+  switch (template) {
+    case 'sort-drag':
+      return 'Kéo thả phân loại';
+    case 'block-maze':
+      return 'Thuật toán mê cung';
+    case 'logic-puzzle':
+      return 'Câu đố tư duy số';
+    case 'type-run':
+      return 'Luyện gõ bàn phím';
+    case 'match-memory':
+      return 'Ghép đôi kiến thức';
+    case 'branch-story':
+      return 'Xử lý tình huống';
+    case 'bug-hunt':
+      return 'Tìm & sửa lỗi';
+    case 'boss-quiz':
+      return 'Trắc nghiệm củng cố';
+    default:
+      return 'Bài tập tương tác';
+  }
+};
 
 interface WorldMapProps {
   currentWorld: CurriculumWorld;
@@ -489,39 +512,40 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                 </div>
               </div>
 
-              {/* Footer thẻ: Khuôn game & Nút vào học */}
+              {/* Footer thẻ: Hoạt động học tập & Nút vào học */}
               <div className={`mt-3 pt-2.5 border-t flex items-center justify-between ${
                 isLight ? 'border-[#e2e8f0]' : 'border-[rgba(255,255,255,0.08)]'
               }`}>
                 <div className={`flex items-center gap-2 text-xs ${
                   isLight ? 'text-[#737373]' : 'text-[#85858b]'
                 }`}>
-                  <span className={`px-1.5 py-0.5 text-[10px] font-mono rounded border ${
+                  <span className={`px-2 py-0.5 text-[10px] font-medium rounded border ${
                     isLight
-                      ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]'
-                      : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
+                      ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#334155]'
+                      : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#cbd5e1]'
                   }`}>
-                    {node.template}
+                    {getTemplateLabel(node.template)}
                   </span>
                   <span className="flex items-center gap-0.5 text-[10px] font-mono tabular-nums">
-                    <Clock size={11} /> {node.estimated_minutes}p
+                    <Clock size={11} /> ~{node.estimated_minutes}p
                   </span>
                 </div>
 
                 {isLocked ? (
-                  <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-[#a1a1aa]' : 'text-[#71717a]'}`}>
-                    <Lock size={13} /> Khóa
+                  <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-[#94a3b8]' : 'text-[#71717a]'}`} title="Cần hoàn thành bài học tiên quyết trước">
+                    <Lock size={13} /> Chưa mở
                   </div>
                 ) : (
                   <PixelButton
                     variant={isCompleted ? 'ghost' : 'primary'}
                     size="sm"
+                    className="active:scale-95 transition-transform shadow-sm"
                     onClick={() => {
                       sound.playClick();
                       onSelectNode(node);
                     }}
                   >
-                    {isCompleted ? 'Ôn lại' : 'Bắt đầu'} <Play size={11} />
+                    <BookOpen size={11} /> {isCompleted ? 'Ôn tập' : 'Vào học'}
                   </PixelButton>
                 )}
               </div>

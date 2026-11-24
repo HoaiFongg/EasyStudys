@@ -37,9 +37,9 @@ export function setStoredLanguage(lang: Language): void {
 export const TRANSLATIONS = {
   vi: {
     // Navigation & Views
-    nav_curriculum: 'Bản đồ bài học',
+    nav_curriculum: 'Lộ trình học tập',
     nav_about: 'Giới thiệu',
-    nav_back_to_curriculum: 'Quay lại bài học',
+    nav_back_to_curriculum: 'Quay lại lộ trình học tập',
 
     // About Page
     about_hero_tag: 'NỀN TẢNG TIN HỌC TRỰC QUAN GDPT 2018',
@@ -50,8 +50,8 @@ export const TRANSLATIONS = {
     about_pillar_desc: 'Được thiết kế dựa trên phương pháp sư phạm hiện đại, gắn liền thực tiễn và chuẩn mực giáo dục Việt Nam.',
     about_pillar_1_title: 'Chuẩn GDPT 2018 & Phủ 3 Bộ SGK',
     about_pillar_1_desc: 'Bao quát đầy đủ 137 bài học của Kết nối tri thức, Cánh Diều và Chân trời sáng tạo từ Lớp 3 đến Lớp 12.',
-    about_pillar_2_title: '8 Khuôn Game Pixel Tương Tác',
-    about_pillar_2_desc: 'Trải nghiệm học thuật toán, bảng tính, mạng máy tính, đồ họa và lập trình qua trò chơi sinh động.',
+    about_pillar_2_title: '8 Dạng Bài Tập Số Hóa Trực Quan',
+    about_pillar_2_desc: 'Trải nghiệm học thuật toán, bảng tính, mạng máy tính, đồ họa và lập trình qua các bài tập tương tác sinh động.',
     about_pillar_3_title: 'Ôn Tập Lặp Lại Ngắt Quãng',
     about_pillar_3_desc: 'Ứng dụng thuật toán hộp nhớ 5 ngăn Leitner khoa học giúp củng cố kiến thức bền vững, tránh học vẹt.',
     about_pillar_4_title: 'Linh Vật Đồng Hành Thân Thiện',
@@ -191,7 +191,7 @@ export const TRANSLATIONS = {
     theme_light: 'Giao diện Sáng (Ban ngày · Dễ đọc)',
     theme_system: 'Tự động theo thiết bị',
     theme_toggle_title: 'Chuyển đổi Giao diện Sáng / Tối',
-    settings_sound_label: 'Âm thanh trò chơi (Sound Effects):',
+    settings_sound_label: 'Âm thanh học tập tương tác (Sound Effects):',
     settings_sound_desc: 'Bật hoặc tắt âm thanh 8-bit chiptune cổ điển khi học tập.',
     settings_sound_on: 'Đang bật âm thanh',
     settings_sound_off: 'Đang tắt âm thanh',
@@ -243,9 +243,9 @@ export const TRANSLATIONS = {
   },
   en: {
     // Navigation & Views
-    nav_curriculum: 'Curriculum Map',
+    nav_curriculum: 'Learning Roadmap',
     nav_about: 'About EasyTin',
-    nav_back_to_curriculum: 'Back to Lessons',
+    nav_back_to_curriculum: 'Back to Learning Roadmap',
 
     // About Page
     about_hero_tag: 'INFORMATICS 2018 INTERACTIVE PLATFORM',
@@ -256,8 +256,8 @@ export const TRANSLATIONS = {
     about_pillar_desc: 'Designed on modern pedagogical foundations, deeply aligned with practical reality and Vietnamese educational standards.',
     about_pillar_1_title: 'GDPT 2018 Standard & 3 Textbooks',
     about_pillar_1_desc: 'Comprehensive coverage of 137 lessons across Knowledge Connection, Kite Book, and Creative Horizons (Grades 3–12).',
-    about_pillar_2_title: '8 Interactive Pixel Game Templates',
-    about_pillar_2_desc: 'Hands-on experience with algorithms, spreadsheets, networking, digital graphics, and block programming.',
+    about_pillar_2_title: '8 Interactive Digital Exercises',
+    about_pillar_2_desc: 'Hands-on practice with algorithms, spreadsheets, networking, digital graphics, and block programming.',
     about_pillar_3_title: 'Spaced Repetition System',
     about_pillar_3_desc: 'Scientifically powered 5-box Leitner memory system ensuring lasting retention and eliminating rote memorization.',
     about_pillar_4_title: 'Friendly Pixel Art Companions',

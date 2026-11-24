@@ -7,7 +7,6 @@ import {
   X,
   CheckCircle2,
   BookOpen,
-  Gamepad2,
   Laptop,
   Trophy,
   ArrowRight,
@@ -49,6 +48,29 @@ interface StepInfo {
   description: string;
 }
 
+const getTemplateLabel = (template: string): string => {
+  switch (template) {
+    case 'sort-drag':
+      return 'Kéo thả phân loại';
+    case 'block-maze':
+      return 'Thuật toán mê cung';
+    case 'logic-puzzle':
+      return 'Câu đố tư duy số';
+    case 'type-run':
+      return 'Luyện gõ bàn phím';
+    case 'match-memory':
+      return 'Ghép đôi kiến thức';
+    case 'branch-story':
+      return 'Xử lý tình huống';
+    case 'bug-hunt':
+      return 'Tìm & sửa lỗi';
+    case 'boss-quiz':
+      return 'Trắc nghiệm củng cố';
+    default:
+      return 'Bài tập tương tác';
+  }
+};
+
 const STEPS: StepInfo[] = [
   {
     id: 'hook',
@@ -69,26 +91,26 @@ const STEPS: StepInfo[] = [
   {
     id: 'game',
     index: 3,
-    label: 'Đấu trường Trò chơi',
-    shortLabel: '3. Trò chơi',
-    icon: Gamepad2,
-    description: 'Vận dụng kiến thức vào thử thách pixel tương tác',
+    label: 'Bài tập Tương tác',
+    shortLabel: '3. Bài tập',
+    icon: CheckCircle2,
+    description: 'Vận dụng kiến thức vào bài tập số hóa trực quan',
   },
   {
     id: 'practice',
     index: 4,
-    label: 'Thực hành & Trắc nghiệm',
-    shortLabel: '4. Vận dụng',
+    label: 'Thực hành & Kiểm tra',
+    shortLabel: '4. Thực hành',
     icon: Laptop,
     description: 'Thao tác máy tính & câu hỏi chẩn đoán có giải thích',
   },
   {
     id: 'recap',
     index: 5,
-    label: 'Tổng kết & Tích lũy',
-    shortLabel: '5. Về đích',
+    label: 'Ghi nhớ & Tích lũy',
+    shortLabel: '5. Ghi nhớ',
     icon: Trophy,
-    description: 'Tổng hợp kiến thức, nhận thưởng & thăng cấp Leitner',
+    description: 'Tổng kết kiến thức, ghi nhận thành tích & ôn tập',
   },
 ];
 
@@ -577,22 +599,22 @@ export const LessonModal: React.FC<LessonModalProps> = ({ node, onClose, onFinis
               ---------------------------------------------------- */}
           {step === 'game' && (
             <div className="max-w-4xl mx-auto flex flex-col gap-5 py-2">
-              {/* Banner hướng dẫn nhanh khuôn game */}
+              {/* Banner hướng dẫn nhanh bài tập tương tác */}
               <div
                 className={`p-4 rounded border flex items-center justify-between gap-4 transition-colors ${
                   isLight ? 'bg-[#f8fafc] border-[#e2e8f0]' : 'bg-[#1e2238] border-[#3a4466]'
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div className={`p-2 rounded ${isLight ? 'bg-purple-100 text-purple-700' : 'bg-purple-950/60 text-purple-300'}`}>
-                    <Gamepad2 size={20} />
+                  <div className={`p-2 rounded ${isLight ? 'bg-emerald-50 text-emerald-700' : 'bg-emerald-950/60 text-emerald-300'}`}>
+                    <CheckCircle2 size={20} />
                   </div>
                   <div>
                     <h3 className={`text-sm font-semibold ${isLight ? 'text-[#0f172a]' : 'text-white'}`}>
-                      Thử thách trò chơi: {node.template}
+                      Bài tập tương tác: {getTemplateLabel(node.template)}
                     </h3>
                     <p className={`text-xs ${isLight ? 'text-[#64748b]' : 'text-[#94a3b8]'}`}>
-                      Vận dụng hiểu biết vừa học để hoàn thành nhiệm vụ và đạt điểm cao nhất!
+                      Vận dụng hiểu biết vừa học để hoàn thành bài tập trực quan và kiểm tra mức độ hiểu bài
                     </p>
                   </div>
                 </div>
@@ -602,7 +624,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ node, onClose, onFinis
                     ? 'bg-white border-[#e2e8f0] text-emerald-700'
                     : 'bg-[#141415] border-[#3a4466] text-emerald-400'
                 }`}>
-                  Điểm: {Math.round(gameScore * 100)}%
+                  Đạt: {Math.round(gameScore * 100)}%
                 </div>
               </div>
 
@@ -921,7 +943,7 @@ export const LessonModal: React.FC<LessonModalProps> = ({ node, onClose, onFinis
                   }`}
                 >
                   <div className={`text-[10px] font-mono uppercase ${isLight ? 'text-[#64748b]' : 'text-[#94a3b8]'}`}>
-                    ĐIỂM TRÒ CHƠI HỌC TẬP
+                    KẾT QUẢ BÀI TẬP TƯƠNG TÁC
                   </div>
                   <div className="font-mono text-xl font-bold text-emerald-500 mt-1">
                     {Math.round(gameScore * 100)}%

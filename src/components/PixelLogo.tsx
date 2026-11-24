@@ -42,7 +42,7 @@ export const PixelLogo: React.FC<PixelLogoProps> = ({
     <div
       onClick={handleClick}
       className={`flex items-center gap-2.5 select-none cursor-pointer group transition-transform duration-100 ${className}`}
-      title="EasyTin — Nền tảng học Tin học dạng game Pixel"
+      title="EasyTin — Nền tảng học Tin học tương tác cho học sinh"
     >
       {/* 1. BIỂU TƯỢNG PIXEL ART (RETRO CRT MONITOR + GAME CONSOLE + ET CHIP) */}
       <div
