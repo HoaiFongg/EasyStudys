@@ -11,7 +11,6 @@ export interface TextbookOption {
   name: string;
   fullName: string;
   publisher: string;
-  icon: string;
   count: number;
 }
 
@@ -46,7 +45,6 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
       name: t('filter_all'),
       fullName: t('textbook_list_all'),
       publisher: t('textbook_list_all_desc'),
-      icon: '📚',
       count: totalCount,
     },
     {
@@ -54,7 +52,6 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
       name: t('filter_kntt'),
       fullName: t('textbook_list_kntt'),
       publisher: t('textbook_list_kntt_desc'),
-      icon: '📗',
       count: knttCount,
     },
     {
@@ -62,7 +59,6 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
       name: t('filter_canhdieu'),
       fullName: t('textbook_list_canhdieu'),
       publisher: t('textbook_list_canhdieu_desc'),
-      icon: '📙',
       count: canhdieuCount,
     },
     {
@@ -70,14 +66,12 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
       name: t('filter_ctst'),
       fullName: t('textbook_list_ctst'),
       publisher: t('textbook_list_ctst_desc'),
-      icon: '📘',
       count: ctstCount,
     },
   ];
 
   const currentOption = options.find((o) => o.id === selectedBook) || options[0];
 
-  // Close dropdown on outside click or Escape key
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -114,39 +108,41 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
 
   return (
     <div
-      className={`border-2 w-full p-3 transition-colors ${
-        isLight ? 'bg-white border-[#cbd5e1] shadow-pixel-sm' : 'bg-[#1f2438] border-[#3a4466]'
+      className={`border rounded w-full p-3.5 transition-colors ${
+        isLight
+          ? 'bg-white border-[#e2e8f0]'
+          : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
       }`}
     >
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Tiêu đề & Thông điệp sư phạm */}
         <div className="flex items-center gap-2.5">
           <div
-            className={`w-7 h-7 flex items-center justify-center border ${
+            className={`w-7 h-7 flex items-center justify-center border rounded ${
               isLight
-                ? 'bg-[#fef3c7] border-[#f59e0b] text-[#b45309]'
-                : 'bg-[#2a2744] border-[#fee761] text-[#fee761]'
+                ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]'
+                : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
             }`}
           >
-            <BookOpen size={15} />
+            <BookOpen size={14} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className={`text-xs font-bold uppercase tracking-wider ${
-                isLight ? 'text-[#1e293b]' : 'text-[#f1f5f9]'
+              <span className={`text-xs font-semibold ${
+                isLight ? 'text-[#171717]' : 'text-[#ededed]'
               }`}>
                 {t('textbook_list_heading')}
               </span>
-              <span className={`text-[10px] px-1.5 py-0.2 font-mono font-bold border ${
+              <span className={`text-[10px] px-1.5 py-0.2 font-mono rounded border ${
                 isLight
-                  ? 'bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]'
-                  : 'bg-[#181425] text-[#8b9bb4] border-[#3a4466]'
+                  ? 'bg-[#f4f4f5] text-[#525252] border-[#e2e8f0]'
+                  : 'bg-[#141415] text-[#a1a1a6] border-[rgba(255,255,255,0.08)]'
               }`}>
                 Lớp {selectedGrade}
               </span>
             </div>
             <p className={`text-[11px] leading-tight mt-0.5 ${
-              isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'
+              isLight ? 'text-[#737373]' : 'text-[#85858b]'
             }`}>
               {t('textbook_list_select_hint')} ({currentOption.count} {t('textbook_list_matched')})
             </p>
@@ -161,35 +157,35 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
             onClick={handleToggle}
             aria-expanded={isOpen}
             aria-haspopup="listbox"
-            className={`flex items-center justify-between gap-3 px-3.5 py-2 min-w-[280px] sm:min-w-[340px] text-xs font-bold font-mono transition-all border-2 cursor-pointer select-none ${
+            className={`flex items-center justify-between gap-3 px-3 py-1.5 min-w-[260px] sm:min-w-[320px] text-xs font-medium rounded transition-colors border cursor-pointer select-none ${
               isOpen
                 ? isLight
-                  ? 'bg-[#fef08a] text-[#713f12] border-[#ca8a04] shadow-pixel-sm'
-                  : 'bg-[#262b44] text-[#fee761] border-[#fee761] shadow-pixel-sm'
+                  ? 'bg-[#f4f4f5] text-[#171717] border-[#94a3b8]'
+                  : 'bg-[#232325] text-[#ededed] border-[#ededed]'
                 : isLight
-                ? 'bg-[#f8fafc] text-[#1e293b] border-[#cbd5e1] hover:border-[#94a3b8]'
-                : 'bg-[#181425] text-[#f1f5f9] border-[#3a4466] hover:border-[#fee761]'
+                ? 'bg-white text-[#171717] border-[#e2e8f0] hover:bg-[#f4f4f5]'
+                : 'bg-[#141415] text-[#ededed] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'
             }`}
           >
             <div className="flex items-center gap-2 truncate">
-              <span className="text-sm select-none">{currentOption.icon}</span>
+              <span className="w-2 h-2 rounded-full bg-[#d97706] shrink-0" />
               <span className="truncate">{currentOption.fullName}</span>
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
               <span
-                className={`text-[10px] px-1.5 py-0.5 font-bold border ${
+                className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
                   isLight
-                    ? 'bg-[#e2e8f0] text-[#334155] border-[#cbd5e1]'
-                    : 'bg-[#262b44] text-[#fee761] border-[#3a4466]'
+                    ? 'bg-[#f4f4f5] text-[#737373]'
+                    : 'bg-[#19191b] text-[#85858b]'
                 }`}
               >
                 {currentOption.count} bài
               </span>
               <ChevronDown
                 size={14}
-                className={`transition-transform duration-200 ${
-                  isOpen ? 'rotate-180 text-[#fee761]' : ''
+                className={`transition-transform duration-150 ${
+                  isOpen ? 'rotate-180' : ''
                 }`}
               />
             </div>
@@ -201,13 +197,13 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
               type="button"
               onClick={() => handleSelect('all')}
               title="Xem tất cả bộ SGK"
-              className={`p-2 border-2 cursor-pointer transition-colors ${
+              className={`p-1.5 border rounded cursor-pointer transition-colors ${
                 isLight
-                  ? 'bg-[#f8fafc] border-[#cbd5e1] text-[#475569] hover:bg-[#e2e8f0]'
-                  : 'bg-[#181425] border-[#3a4466] text-[#8b9bb4] hover:text-[#fee761] hover:border-[#fee761]'
+                  ? 'bg-white border-[#e2e8f0] text-[#525252] hover:bg-[#f4f4f5]'
+                  : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6] hover:bg-[#232325]'
               }`}
             >
-              <RotateCcw size={14} />
+              <RotateCcw size={13} />
             </button>
           )}
 
@@ -215,18 +211,20 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
           {isOpen && (
             <div
               role="listbox"
-              className={`absolute right-0 top-full mt-1.5 w-full sm:w-[420px] max-w-[95vw] border-2 z-40 p-2 shadow-pixel-lg anim-pixel-pop-in ${
-                isLight ? 'bg-white border-[#94a3b8]' : 'bg-[#1f2438] border-[#fee761]'
+              className={`absolute right-0 top-full mt-1.5 w-full sm:w-[380px] max-w-[95vw] border rounded z-40 p-2 shadow-md ${
+                isLight
+                  ? 'bg-white border-[#e2e8f0]'
+                  : 'bg-[#19191b] border-[rgba(255,255,255,0.12)]'
               }`}
             >
               <div
-                className={`px-2 py-1 mb-1.5 text-[10px] font-bold font-mono tracking-wider uppercase border-b ${
+                className={`px-2 py-1 mb-1 text-[11px] font-medium border-b ${
                   isLight
-                    ? 'text-[#64748b] border-[#e2e8f0]'
-                    : 'text-[#8b9bb4] border-[#3a4466]'
+                    ? 'text-[#737373] border-[#e2e8f0]'
+                    : 'text-[#85858b] border-[rgba(255,255,255,0.08)]'
                 }`}
               >
-                DANH SÁCH BỘ SÁCH GIÁO KHOA TIN HỌC
+                Danh sách bộ sách giáo khoa
               </div>
 
               <div className="space-y-1">
@@ -238,28 +236,34 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
                       role="option"
                       aria-selected={isSelected}
                       onClick={() => handleSelect(opt.id)}
-                      className={`flex items-center justify-between p-2.5 border transition-all cursor-pointer select-none ${
+                      className={`flex items-center justify-between p-2 rounded transition-colors cursor-pointer select-none ${
                         isSelected
                           ? isLight
-                            ? 'bg-[#fef9c3] border-[#ca8a04] text-[#713f12] shadow-pixel-xs'
-                            : 'bg-[#2a2d48] border-[#fee761] text-white shadow-pixel-xs'
+                            ? 'bg-[#f4f4f5] text-[#171717] font-medium'
+                            : 'bg-[#232325] text-[#ededed] font-medium'
                           : isLight
-                          ? 'bg-[#f8fafc] border-[#e2e8f0] text-[#334155] hover:bg-[#f1f5f9] hover:border-[#cbd5e1]'
-                          : 'bg-[#181425] border-[#2e3756] text-[#c0cbdc] hover:bg-[#262b44] hover:border-[#5a6988]'
+                          ? 'text-[#525252] hover:bg-[#f4f4f5]'
+                          : 'text-[#a1a1a6] hover:bg-[#232325]'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5 truncate mr-2">
-                        <span className="text-base select-none shrink-0">{opt.icon}</span>
-                        <div className="truncate">
-                          <div className={`text-xs font-bold truncate ${
+                      <div className="flex items-center gap-2 truncate mr-2">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
                             isSelected
-                              ? isLight ? 'text-[#854d0e]' : 'text-[#fee761]'
-                              : isLight ? 'text-[#0f172a]' : 'text-[#f1f5f9]'
+                              ? 'bg-[#d97706]'
+                              : isLight ? 'bg-[#cbd5e1]' : 'bg-[#3f3f46]'
+                          }`}
+                        />
+                        <div className="truncate">
+                          <div className={`text-xs truncate ${
+                            isSelected
+                              ? isLight ? 'text-[#171717]' : 'text-[#ededed]'
+                              : isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
                           }`}>
                             {opt.fullName}
                           </div>
                           <div className={`text-[10px] truncate ${
-                            isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'
+                            isLight ? 'text-[#737373]' : 'text-[#85858b]'
                           }`}>
                             {opt.publisher}
                           </div>
@@ -268,28 +272,20 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
 
                       <div className="flex items-center gap-2 shrink-0">
                         <span
-                          className={`text-[10px] px-2 py-0.5 font-bold font-mono border ${
+                          className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
                             isSelected
                               ? isLight
-                                ? 'bg-[#ca8a04] text-white border-[#a16207]'
-                                : 'bg-[#fee761] text-black border-white'
+                                ? 'bg-[#171717] text-white'
+                                : 'bg-[#ededed] text-[#171717]'
                               : isLight
-                              ? 'bg-[#e2e8f0] text-[#475569] border-[#cbd5e1]'
-                              : 'bg-[#262b44] text-[#8b9bb4] border-[#3a4466]'
+                              ? 'bg-[#f4f4f5] text-[#737373]'
+                              : 'bg-[#141415] text-[#85858b]'
                           }`}
                         >
                           {opt.count} bài
                         </span>
                         {isSelected && (
-                          <div
-                            className={`w-5 h-5 flex items-center justify-center rounded-none border ${
-                              isLight
-                                ? 'bg-[#ca8a04] text-white border-[#a16207]'
-                                : 'bg-[#fee761] text-black border-white'
-                            }`}
-                          >
-                            <Check size={12} strokeWidth={3} />
-                          </div>
+                          <Check size={13} className="text-[#d97706]" strokeWidth={2.5} />
                         )}
                       </div>
                     </div>
@@ -298,11 +294,13 @@ export const TextbookSelector: React.FC<TextbookSelectorProps> = ({
               </div>
 
               <div
-                className={`mt-2 pt-1.5 text-[10px] text-center font-mono border-t ${
-                  isLight ? 'text-[#64748b] border-[#e2e8f0]' : 'text-[#8b9bb4] border-[#3a4466]'
+                className={`mt-2 pt-1.5 text-[10px] text-center border-t ${
+                  isLight
+                    ? 'text-[#737373] border-[#e2e8f0]'
+                    : 'text-[#85858b] border-[rgba(255,255,255,0.08)]'
                 }`}
               >
-                💡 Hỗ trợ học sinh tự học và ôn tập kiến thức Tin học
+                Hỗ trợ học sinh tự học và ôn tập kiến thức Tin học
               </div>
             </div>
           )}

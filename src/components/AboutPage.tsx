@@ -37,48 +37,36 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
   const pillars = [
     {
       icon: BookOpen,
-      iconColor: isLight ? 'text-[#047857]' : 'text-[#38b764]',
-      badgeColor: isLight ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#193c3e] text-[#a7f070]',
       title: t('about_pillar_1_title'),
       desc: t('about_pillar_1_desc'),
       stat: '137 ' + t('lessons_suffix'),
     },
     {
       icon: Gamepad2,
-      iconColor: isLight ? 'text-[#0284c7]' : 'text-[#2ce8f5]',
-      badgeColor: isLight ? 'bg-[#e0f2fe] text-[#0369a1]' : 'bg-[#1f3b5c] text-[#2ce8f5]',
       title: t('about_pillar_2_title'),
       desc: t('about_pillar_2_desc'),
       stat: '8 Game Types',
     },
     {
       icon: RotateCcw,
-      iconColor: isLight ? 'text-[#b45309]' : 'text-[#fee761]',
-      badgeColor: isLight ? 'bg-[#fef9c3] text-[#854d0e]' : 'bg-[#3a3520] text-[#fee761]',
       title: t('about_pillar_3_title'),
       desc: t('about_pillar_3_desc'),
       stat: '5 Hộp Leitner',
     },
     {
       icon: Smile,
-      iconColor: isLight ? 'text-[#9d174d]' : 'text-[#fca3ca]',
-      badgeColor: isLight ? 'bg-[#fce7f3] text-[#9d174d]' : 'bg-[#5c2b4e] text-[#fca3ca]',
       title: t('about_pillar_4_title'),
       desc: t('about_pillar_4_desc'),
       stat: '4 Pixel Mascots',
     },
     {
       icon: Globe2,
-      iconColor: isLight ? 'text-[#2563eb]' : 'text-[#70a5fd]',
-      badgeColor: isLight ? 'bg-[#dbeafe] text-[#1e40af]' : 'bg-[#1e293b] text-[#93c5fd]',
       title: t('about_pillar_5_title'),
       desc: t('about_pillar_5_desc'),
       stat: 'VI · EN & Themes',
     },
     {
       icon: ShieldCheck,
-      iconColor: isLight ? 'text-[#059669]' : 'text-[#38b764]',
-      badgeColor: isLight ? 'bg-[#ecfdf5] text-[#047857]' : 'bg-[#132d22] text-[#38b764]',
       title: t('about_pillar_6_title'),
       desc: t('about_pillar_6_desc'),
       stat: '100% Offline',
@@ -87,37 +75,25 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
 
   const worlds = [
     {
-      tier: 'elem',
-      badge: 'Lớp 3 · 4 · 5',
+      badge: 'Lớp 3 – 5',
       name: t('about_world_elem_title'),
       sub: t('about_world_elem_sub'),
       desc: t('about_world_elem_desc'),
-      icon: <PixelElementaryIcon size={30} />,
-      borderColor: isLight ? 'border-[#10b981]' : 'border-[#38b764]',
-      bgHeader: isLight ? 'bg-[#ecfdf5] text-[#065f46]' : 'bg-[#1a3826] text-[#a7f070]',
-      highlight: isLight ? 'text-[#047857]' : 'text-[#38b764]',
+      icon: <PixelElementaryIcon size={26} />,
     },
     {
-      tier: 'mid',
-      badge: 'Lớp 6 · 7 · 8 · 9',
+      badge: 'Lớp 6 – 9',
       name: t('about_world_mid_title'),
       sub: t('about_world_mid_sub'),
       desc: t('about_world_mid_desc'),
-      icon: <PixelMiddleSchoolIcon size={30} />,
-      borderColor: isLight ? 'border-[#3b82f6]' : 'border-[#2ce8f5]',
-      bgHeader: isLight ? 'bg-[#eff6ff] text-[#1e40af]' : 'bg-[#1f3b5c] text-[#2ce8f5]',
-      highlight: isLight ? 'text-[#1d4ed8]' : 'text-[#2ce8f5]',
+      icon: <PixelMiddleSchoolIcon size={26} />,
     },
     {
-      tier: 'high',
-      badge: 'Lớp 10 · 11 · 12',
+      badge: 'Lớp 10 – 12',
       name: t('about_world_high_title'),
       sub: t('about_world_high_sub'),
       desc: t('about_world_high_desc'),
-      icon: <PixelHighSchoolIcon size={30} />,
-      borderColor: isLight ? 'border-[#ec4899]' : 'border-[#feae34]',
-      bgHeader: isLight ? 'bg-[#fdf2f8] text-[#9d174d]' : 'bg-[#3e2731] text-[#fee761]',
-      highlight: isLight ? 'text-[#be185d]' : 'text-[#feae34]',
+      icon: <PixelHighSchoolIcon size={26} />,
     },
   ];
 
@@ -127,77 +103,71 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
       desc: t('about_target_student_desc'),
       mascot: 'tinbot' as const,
       role: 'Người học chủ động',
-      color: isLight ? 'border-[#10b981] bg-white' : 'border-[#38b764] bg-[#1a1c2c]',
     },
     {
       title: t('about_target_teacher_title'),
       desc: t('about_target_teacher_desc'),
       mascot: 'owl' as const,
-      role: 'Thầy Cô trợ giảng số',
-      color: isLight ? 'border-[#3b82f6] bg-white' : 'border-[#2ce8f5] bg-[#1a1c2c]',
+      role: 'Thầy Cô trợ giảng',
     },
     {
       title: t('about_target_parent_title'),
       desc: t('about_target_parent_desc'),
       mascot: 'fox' as const,
       role: 'Phụ huynh đồng hành',
-      color: isLight ? 'border-[#f59e0b] bg-white' : 'border-[#feae34] bg-[#1a1c2c]',
     },
   ];
 
   return (
-    <div className="w-full flex flex-col gap-8 pb-12 animate-fade-in">
+    <div className="w-full flex flex-col gap-8 pb-12">
       {/* 1. HERO SECTION */}
-      <section className={`border-4 p-6 sm:p-8 lg:p-10 transition-colors shadow-pixel relative overflow-hidden ${
+      <section className={`border rounded p-6 sm:p-8 lg:p-10 transition-colors ${
         isLight
-          ? 'bg-white border-[#cbd5e1] text-[#0f172a]'
-          : 'bg-[#1a1c2c] border-[#3a4466] text-white'
+          ? 'bg-white border-[#e2e8f0] text-[#171717]'
+          : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#ededed]'
       }`}>
-        {/* Background accent decor */}
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-gradient-to-br from-[#fee761]/10 via-[#38b764]/10 to-transparent rounded-full pointer-events-none blur-2xl" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
           <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
-            {/* Tag chuẩn mực */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-bold font-mono tracking-wider border uppercase shadow-pixel-sm bg-[#10b981] text-white border-[#059669]">
-              <Award size={15} className="text-[#fee761]" />
+            {/* Tag */}
+            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium rounded border border-[#e2e8f0] dark:border-[rgba(255,255,255,0.08)] bg-[#f4f4f5] dark:bg-[#232325] text-[#525252] dark:text-[#a1a1a6]">
+              <Award size={14} className="text-[#d97706]" />
               <span>{t('about_hero_tag')}</span>
             </div>
 
             {/* Tiêu đề & Slogan */}
-            <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-tight ${
-              isLight ? 'text-[#0f172a]' : 'text-white'
+            <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight leading-tight ${
+              isLight ? 'text-[#171717]' : 'text-[#ededed]'
             }`}>
               {t('about_hero_title')}
             </h1>
 
             <p className={`text-sm sm:text-base max-w-2xl leading-relaxed ${
-              isLight ? 'text-[#475569]' : 'text-[#c0cbdc]'
+              isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
             }`}>
               {t('about_hero_subtitle')}
             </p>
 
             {/* Thông số nhanh */}
-            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-2">
-              <span className={`px-2.5 py-1 text-xs font-bold border ${
-                isLight ? 'bg-[#f1f5f9] border-[#cbd5e1] text-[#334155]' : 'bg-[#181425] border-[#3a4466] text-[#a7f070]'
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 pt-1">
+              <span className={`px-2.5 py-1 text-xs rounded border font-mono ${
+                isLight ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
               }`}>
-                📚 137 Bài học Chuẩn GDPT 2018
+                137 bài học
               </span>
-              <span className={`px-2.5 py-1 text-xs font-bold border ${
-                isLight ? 'bg-[#f1f5f9] border-[#cbd5e1] text-[#334155]' : 'bg-[#181425] border-[#3a4466] text-[#2ce8f5]'
+              <span className={`px-2.5 py-1 text-xs rounded border font-mono ${
+                isLight ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
               }`}>
-                📖 Phủ trọn 3 bộ: KNTT · Cánh Diều · CTST
+                Phủ 3 bộ SGK: KNTT · Cánh Diều · CTST
               </span>
-              <span className={`px-2.5 py-1 text-xs font-bold border ${
-                isLight ? 'bg-[#f1f5f9] border-[#cbd5e1] text-[#334155]' : 'bg-[#181425] border-[#3a4466] text-[#fee761]'
+              <span className={`px-2.5 py-1 text-xs rounded border font-mono ${
+                isLight ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
               }`}>
-                ⚡ 100% Hoạt động Không cần Mạng
+                Hoạt động ngoại tuyến
               </span>
             </div>
 
             {/* Nút Call To Action */}
-            <div className="pt-3 flex flex-wrap items-center gap-3">
+            <div className="pt-2 flex flex-wrap items-center gap-3">
               <PixelButton
                 variant="primary"
                 size="md"
@@ -207,9 +177,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
                 }}
               >
                 <span className="flex items-center gap-2">
-                  <PixelMapIcon size={16} />
+                  <PixelMapIcon size={14} />
                   <span>{t('about_btn_explore')}</span>
-                  <ArrowRight size={16} />
+                  <ArrowRight size={14} />
                 </span>
               </PixelButton>
 
@@ -218,10 +188,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
                   sound.playClick();
                   onBackToCurriculum();
                 }}
-                className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold border-2 cursor-pointer transition-all shadow-pixel-sm ${
+                className={`flex items-center gap-1.5 px-4 py-2 text-xs font-medium border rounded cursor-pointer transition-colors ${
                   isLight
-                    ? 'bg-[#f8fafc] hover:bg-[#e2e8f0] border-[#cbd5e1] text-[#334155]'
-                    : 'bg-[#262b44] hover:bg-[#3a4466] border-[#5a6988] text-[#c0cbdc]'
+                    ? 'bg-white hover:bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
+                    : 'bg-[#141415] hover:bg-[#232325] border-[rgba(255,255,255,0.08)] text-[#ededed]'
                 }`}
               >
                 <span>{t('nav_back_to_curriculum')}</span>
@@ -231,20 +201,20 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
 
           {/* Logo & Mascot Showcase */}
           <div className="flex flex-col items-center gap-3 shrink-0">
-            <div className={`p-5 sm:p-7 border-4 shadow-pixel-lg flex flex-col items-center gap-4 ${
-              isLight ? 'bg-[#f8fafc] border-[#cbd5e1]' : 'bg-[#181425] border-[#5a6988]'
+            <div className={`p-6 border rounded flex flex-col items-center gap-4 ${
+              isLight ? 'bg-[#f4f4f5] border-[#e2e8f0]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)]'
             }`}>
               <PixelLogo size="lg" />
               <div className="flex items-center justify-center gap-3 pt-2">
-                <PixelMascot mascotId="tinbot" size={38} animated={true} />
-                <PixelMascot mascotId="cat" size={38} animated={true} />
-                <PixelMascot mascotId="owl" size={38} animated={true} />
-                <PixelMascot mascotId="fox" size={38} animated={true} />
+                <PixelMascot mascotId="tinbot" size={36} animated={false} />
+                <PixelMascot mascotId="cat" size={36} animated={false} />
+                <PixelMascot mascotId="owl" size={36} animated={false} />
+                <PixelMascot mascotId="fox" size={36} animated={false} />
               </div>
-              <div className={`text-[11px] font-mono text-center font-bold px-2 py-0.5 border ${
-                isLight ? 'bg-white border-[#cbd5e1] text-[#64748b]' : 'bg-[#1a1c2c] border-[#3a4466] text-[#8b9bb4]'
+              <div className={`text-[11px] font-mono text-center px-2 py-0.5 rounded border ${
+                isLight ? 'bg-white border-[#e2e8f0] text-[#737373]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#85858b]'
               }`}>
-                EasyTin v1.0.0 · Gold Master Release
+                EasyTin v1.0.0
               </div>
             </div>
           </div>
@@ -254,43 +224,45 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
       {/* 2. SÁU TRỤ CỘT ĐỘT PHÁ */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1 text-center sm:text-left">
-          <h2 className={`text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center justify-center sm:justify-start gap-2 ${
-            isLight ? 'text-[#0f172a]' : 'text-white'
+          <h2 className={`text-lg sm:text-xl font-semibold flex items-center justify-center sm:justify-start gap-2 ${
+            isLight ? 'text-[#171717]' : 'text-[#ededed]'
           }`}>
-            <Award size={22} className={isLight ? 'text-[#d97706]' : 'text-[#fee761]'} />
+            <Award size={18} className="text-[#d97706]" />
             <span>{t('about_pillar_title')}</span>
           </h2>
-          <p className={`text-xs sm:text-sm ${isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}`}>
+          <p className={`text-xs ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
             {t('about_pillar_desc')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {pillars.map((p, idx) => {
             const Icon = p.icon;
             return (
               <div
                 key={idx}
-                className={`border-2 p-4 sm:p-5 flex flex-col justify-between gap-3 shadow-pixel-sm transition-all hover:-translate-y-0.5 ${
+                className={`border rounded p-4 flex flex-col justify-between gap-3 transition-colors ${
                   isLight
-                    ? 'bg-white border-[#cbd5e1] hover:border-[#94a3b8]'
-                    : 'bg-[#1a1c2c] border-[#3a4466] hover:border-[#5a6988]'
+                    ? 'bg-white border-[#e2e8f0] hover:bg-[#f4f4f5]'
+                    : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className={`p-2.5 border-2 ${isLight ? 'bg-[#f8fafc] border-[#e2e8f0]' : 'bg-[#181425] border-[#3a4466]'}`}>
-                    <Icon size={22} className={p.iconColor} />
+                  <div className={`p-2 border rounded ${isLight ? 'bg-[#f4f4f5] border-[#e2e8f0]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)]'}`}>
+                    <Icon size={18} className={isLight ? 'text-[#171717]' : 'text-[#ededed]'} />
                   </div>
-                  <span className={`text-[10px] font-bold font-mono px-2 py-0.5 border ${p.badgeColor}`}>
+                  <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                    isLight ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
+                  }`}>
                     {p.stat}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className={`font-bold text-sm sm:text-base ${isLight ? 'text-[#0f172a]' : 'text-white'}`}>
+                  <h3 className={`font-semibold text-sm ${isLight ? 'text-[#171717]' : 'text-[#ededed]'}`}>
                     {p.title}
                   </h3>
-                  <p className={`text-xs mt-1.5 leading-relaxed ${isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}`}>
+                  <p className={`text-xs mt-1 leading-relaxed ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
                     {p.desc}
                   </p>
                 </div>
@@ -300,49 +272,53 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
         </div>
       </section>
 
-      {/* 3. BA THẾ GIỚI HỌC TẬP KỲ THÚ (CẤP HỌC) */}
+      {/* 3. BA THẾ GIỚI HỌC TẬP */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1 text-center sm:text-left">
-          <h2 className={`text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center justify-center sm:justify-start gap-2 ${
-            isLight ? 'text-[#0f172a]' : 'text-white'
+          <h2 className={`text-lg sm:text-xl font-semibold flex items-center justify-center sm:justify-start gap-2 ${
+            isLight ? 'text-[#171717]' : 'text-[#ededed]'
           }`}>
-            <School size={22} className={isLight ? 'text-[#0284c7]' : 'text-[#2ce8f5]'} />
+            <School size={18} className="text-[#d97706]" />
             <span>{t('about_worlds_title')}</span>
           </h2>
-          <p className={`text-xs sm:text-sm ${isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}`}>
+          <p className={`text-xs ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
             {t('about_worlds_desc')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {worlds.map((w, idx) => (
             <div
               key={idx}
-              className={`border-4 shadow-pixel flex flex-col justify-between transition-all ${
-                isLight ? 'bg-white' : 'bg-[#1a1c2c]'
-              } ${w.borderColor}`}
+              className={`border rounded flex flex-col justify-between transition-colors ${
+                isLight ? 'bg-white border-[#e2e8f0]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
+              }`}
             >
               {/* Header card thế giới */}
-              <div className={`p-4 border-b-2 ${w.borderColor} ${w.bgHeader}`}>
+              <div className={`p-4 border-b ${isLight ? 'border-[#e2e8f0] bg-[#f4f4f5]' : 'border-[rgba(255,255,255,0.08)] bg-[#141415]'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-2xl">{w.icon}</span>
-                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 bg-white/80 dark:bg-black/40 border border-current">
+                  <span>{w.icon}</span>
+                  <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                    isLight ? 'bg-white border-[#e2e8f0] text-[#525252]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
+                  }`}>
                     {w.badge}
                   </span>
                 </div>
-                <h3 className="font-bold text-base mt-2">{w.name}</h3>
-                <div className="text-xs font-semibold opacity-90">{w.sub}</div>
+                <h3 className={`font-semibold text-sm mt-2 ${isLight ? 'text-[#171717]' : 'text-[#ededed]'}`}>{w.name}</h3>
+                <div className={`text-xs mt-0.5 ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>{w.sub}</div>
               </div>
 
               {/* Nội dung card thế giới */}
               <div className="p-4 flex flex-col justify-between flex-1 gap-4">
-                <p className={`text-xs leading-relaxed ${isLight ? 'text-[#475569]' : 'text-[#c0cbdc]'}`}>
+                <p className={`text-xs leading-relaxed ${isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'}`}>
                   {w.desc}
                 </p>
 
-                <div className="pt-2 border-t border-dashed border-gray-300 dark:border-gray-700 flex items-center justify-between text-[11px]">
-                  <span className={`font-bold ${w.highlight}`}>GDPT 2018</span>
-                  <span className={isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}>Hoạt động 100%</span>
+                <div className={`pt-2 border-t flex items-center justify-between text-[11px] ${
+                  isLight ? 'border-[#e2e8f0] text-[#737373]' : 'border-[rgba(255,255,255,0.08)] text-[#85858b]'
+                }`}>
+                  <span>Chương trình GDPT</span>
+                  <span>100% Khả dụng</span>
                 </div>
               </div>
             </div>
@@ -353,32 +329,34 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
       {/* 4. ĐỐI TƯỢNG ĐỒNG HÀNH */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1 text-center sm:text-left">
-          <h2 className={`text-xl sm:text-2xl font-bold uppercase tracking-wide flex items-center justify-center sm:justify-start gap-2 ${
-            isLight ? 'text-[#0f172a]' : 'text-white'
+          <h2 className={`text-lg sm:text-xl font-semibold flex items-center justify-center sm:justify-start gap-2 ${
+            isLight ? 'text-[#171717]' : 'text-[#ededed]'
           }`}>
-            <Users size={22} className={isLight ? 'text-[#047857]' : 'text-[#38b764]'} />
+            <Users size={18} className="text-[#d97706]" />
             <span>{t('about_target_title')}</span>
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           {stakeholders.map((s, idx) => (
             <div
               key={idx}
-              className={`border-2 p-5 flex flex-col items-center text-center gap-3 shadow-pixel-sm ${s.color}`}
+              className={`border rounded p-4 flex flex-col items-center text-center gap-3 transition-colors ${
+                isLight ? 'bg-white border-[#e2e8f0]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
+              }`}
             >
-              <div className="p-2 border-2 border-dashed border-gray-400">
-                <PixelMascot mascotId={s.mascot} size={48} animated={true} />
+              <div className={`p-2 border rounded ${isLight ? 'bg-[#f4f4f5] border-[#e2e8f0]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)]'}`}>
+                <PixelMascot mascotId={s.mascot} size={40} animated={false} />
               </div>
-              <span className={`text-[11px] font-mono font-bold px-2 py-0.5 border ${
-                isLight ? 'bg-[#f1f5f9] border-[#cbd5e1] text-[#334155]' : 'bg-[#181425] border-[#3a4466] text-[#fee761]'
+              <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                isLight ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]' : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
               }`}>
                 {s.role}
               </span>
-              <h3 className={`font-bold text-base ${isLight ? 'text-[#0f172a]' : 'text-white'}`}>
+              <h3 className={`font-semibold text-sm ${isLight ? 'text-[#171717]' : 'text-[#ededed]'}`}>
                 {s.title}
               </h3>
-              <p className={`text-xs leading-relaxed ${isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}`}>
+              <p className={`text-xs leading-relaxed ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
                 {s.desc}
               </p>
             </div>
@@ -386,22 +364,22 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
         </div>
       </section>
 
-      {/* 5. FOOTER BANNER & CAM KẾT SƯ PHẠM */}
-      <section className={`border-4 p-6 text-center flex flex-col items-center gap-4 shadow-pixel ${
-        isLight ? 'bg-[#ecfdf5] border-[#10b981]' : 'bg-[#181425] border-[#38b764]'
+      {/* 5. CAM KẾT SƯ PHẠM */}
+      <section className={`border rounded p-6 text-center flex flex-col items-center gap-3 transition-colors ${
+        isLight ? 'bg-white border-[#e2e8f0]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
       }`}>
-        <div className="flex items-center justify-center gap-2 text-sm font-bold">
-          <CheckCircle2 size={18} className={isLight ? 'text-[#047857]' : 'text-[#38b764]'} />
-          <span className={isLight ? 'text-[#065f46]' : 'text-[#a7f070]'}>
+        <div className="flex items-center justify-center gap-2 text-sm font-semibold">
+          <CheckCircle2 size={16} className="text-[#16a34a]" />
+          <span className={isLight ? 'text-[#171717]' : 'text-[#ededed]'}>
             {t('about_footer_quote')}
           </span>
         </div>
-        <p className={`text-xs max-w-xl leading-relaxed ${isLight ? 'text-[#064e3b]' : 'text-[#c0cbdc]'}`}>
+        <p className={`text-xs max-w-xl leading-relaxed ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
           Bản quyền nội dung sư phạm thuộc Bộ Giáo dục và Đào tạo Việt Nam. EasyTin cam kết phi lợi nhuận cho mục đích học tập cá nhân và giảng dạy trong nhà trường.
         </p>
 
         <PixelButton
-          variant="accent"
+          variant="primary"
           size="md"
           onClick={() => {
             sound.playClick();
@@ -409,13 +387,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
           }}
         >
           <span className="flex items-center gap-2">
-            <PixelMapIcon size={16} />
+            <PixelMapIcon size={14} />
             <span>{t('about_btn_explore')}</span>
-            <ArrowRight size={16} />
+            <ArrowRight size={14} />
           </span>
         </PixelButton>
       </section>
     </div>
   );
 };
+
 export default AboutPage;

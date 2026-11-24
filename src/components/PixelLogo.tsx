@@ -46,7 +46,7 @@ export const PixelLogo: React.FC<PixelLogoProps> = ({
     >
       {/* 1. BIỂU TƯỢNG PIXEL ART (RETRO CRT MONITOR + GAME CONSOLE + ET CHIP) */}
       <div
-        className={`relative shrink-0 flex items-center justify-center transition-transform group-hover:scale-105 ${
+        className={`relative shrink-0 flex items-center justify-center transition-opacity ${
           animated ? 'anim-pixel-idle' : ''
         }`}
         style={{ width: iconPixel, height: iconPixel }}

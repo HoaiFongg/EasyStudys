@@ -1,7 +1,7 @@
 # PLAN.md — Bảng kế hoạch sống của dự án EasyTin
 
 > **Nguồn sự thật duy nhất về tiến độ.** AI **phải** cập nhật file này ngay sau khi xong MỖI nhiệm vụ và **trước khi** bắt đầu nhiệm vụ kế tiếp. **Chưa cập nhật = chưa xong.**
-> Cập nhật gần nhất: **U-014** · Pha hiện tại: **Accessibility & Light / Dark Mode System** · Người duyệt gần nhất: `Tech Lead & User`
+> Cập nhật gần nhất: **U-023** · Pha hiện tại: **UI Craft & Unslop Redesign (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
 
 ---
 
@@ -24,13 +24,13 @@
 
 | Mục                      | Giá trị                                                        |
 | :----------------------- | :------------------------------------------------------------- |
-| Pha hiện tại             | **Accessibility & Light / Dark Mode System (Hoàn tất 100%)**   |
-| Nhiệm vụ đang làm        | Kiểm định toàn diện & bàn giao 137 bài học 3 bộ sách GDPT 2018 |
+| Pha hiện tại             | **UI Craft & Unslop Redesign (Hoàn tất 100%)**                 |
+| Nhiệm vụ đang làm        | Hoàn thiện chuẩn hóa giao diện và nghiệm thu sản phẩm          |
 | Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học      |
 | Bị chặn / vướng mắc      | Không                                                          |
-| Xong / tổng nhiệm vụ     | **74 / 74 (100%)**                                             |
+| Xong / tổng nhiệm vụ     | **75 / 75 (100%)**                                             |
 | Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                           |
-| Lần cập nhật gần nhất    | **U-014**                                                      |
+| Lần cập nhật gần nhất    | **U-023**                                                      |
 
 ---
 
@@ -221,3 +221,4 @@
 | U-020 | Tái Thiết Kế Bộ Biểu Tượng Pixel Art Độc Quyền & Loại Bỏ Hoàn Toàn Icon Phong Cách AI | Xây dựng bộ SVG PixelIcons chuẩn 8-bit/16-bit (PixelElementaryIcon, PixelMiddleSchoolIcon, PixelHighSchoolIcon, PixelXpIcon, PixelFlameIcon, PixelStarIcon, PixelMapIcon, PixelInfoIcon); xóa sổ 100% icon Sparkles (✦), BrainCircuit, Compass; thay thế antenna máy tính retro và luồng dữ liệu nhị phân (0/1); kiểm thử 26/26 pass | Hoàn thiện đóng gói & phát hành |
 | U-021 | Chuyển Đổi Bộ Chọn Sách Giáo Khoa Thành Dạng Danh Sách (Dropdown List) | Thiết kế thành phần TextbookSelector dạng danh sách chuẩn mực (Dropdown List) với tên đầy đủ, NXB, huy hiệu bài học tương thích (14/14 bài), dấu checkmark trực quan và nút xem lại nhanh; hỗ trợ tương tác bàn phím và click-outside; kiểm thử 26/26 pass, build dist/ thành công | Rà soát và loại bỏ các tuyên bố thông tư pháp lý    |
 | U-022 | Rà Soát & Loại Bỏ Triệt Để Các Cụm Từ Pháp Lý ("Thông tư", "Chuẩn hóa theo Thông tư") | Loại bỏ hoàn toàn mọi tham chiếu số hiệu thông tư và tuyên bố quy chuẩn pháp lý trên toàn bộ giao diện và mã nguồn (TextbookSelector, i18n); thay bằng thông điệp sư phạm an toàn "Hỗ trợ học sinh tự học và ôn tập kiến thức Tin học"; kiểm thử 26/26 pass, build production thành công | Hoàn thiện đóng gói & phát hành |
+| U-023 | Cài Đặt Skill Unslop & Chuẩn Hóa Giao Diện Theo 9 Bước (Spacing, Color, Icons, Copy, Type, Layout, Details, Visuals, Motion) | Cài đặt heydamir/unslop; kiểm toán toàn diện dấu hiệu AI (signs.md); loại bỏ nền hạt động gây xao nhãng; chuẩn hóa bảng màu neutral ramp (graphite/slate); gỡ bỏ emoji nhãn và dấu chấm than; làm dịu chuyển động hover/pulse; cố định chiều cao thẻ bài học ngay hàng thẳng lối (h-11, h-5, h-[52px]/h-[68px]); kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |

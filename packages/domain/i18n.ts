@@ -166,12 +166,12 @@ export const TRANSLATIONS = {
     settings_backup_title: 'MÃ THẺ TIẾN ĐỘ HỌC TẬP (SAO LƯU & PHỤC HỒI)',
     settings_backup_desc: 'Sao chép mã thẻ này để đem sang máy tính khác ở phòng thực hành hoặc khôi phục khi cần:',
     settings_backup_copy_btn: 'Sao chép mã thẻ',
-    settings_backup_copied: 'Đã sao chép!',
+    settings_backup_copied: 'Đã sao chép',
     settings_backup_import_label: 'Khôi phục tiến độ từ mã thẻ sao lưu:',
     settings_backup_import_btn: 'Khôi phục tiến độ',
     settings_backup_import_placeholder: 'Dán mã thẻ sao lưu vào đây...',
-    settings_backup_invalid: 'Mã thẻ sao lưu không hợp lệ. Vui lòng kiểm tra lại!',
-    settings_backup_success: 'Khôi phục tiến độ học tập thành công!',
+    settings_backup_invalid: 'Mã thẻ sao lưu không hợp lệ. Vui lòng kiểm tra lại.',
+    settings_backup_success: 'Khôi phục tiến độ học tập thành công.',
     settings_teacher_title: 'CỔNG QUẢN LÝ DÀNH CHO THẦY CÔ',
     settings_teacher_code_title: 'Mã phòng học Tin học:',
     settings_teacher_code_desc: 'Học sinh chỉ cần nhập mã này + Biệt danh để vào lớp, không cần email phức tạp.',
@@ -201,7 +201,7 @@ export const TRANSLATIONS = {
     settings_about_label: 'Thông tin hệ thống EasyTin:',
     settings_about_desc: 'Nền tảng học Tin học tương tác chuẩn GDPT 2018 cho học sinh Việt Nam. Sẵn sàng 100% Offline.',
     btn_save_settings: 'LƯU & ĐÓNG CÀI ĐẶT',
-    settings_saved_msg: 'Đã lưu cài đặt thành công!',
+    settings_saved_msg: 'Đã lưu cài đặt thành công.',
 
     // Auth & Profile
     auth_register_title: 'TẠO TÀI KHOẢN HỌC TẬP MỚI',
@@ -222,7 +222,7 @@ export const TRANSLATIONS = {
     auth_submit_login: 'ĐĂNG NHẬP VÀO HỌC',
     auth_guest_link: 'Tiếp tục học ở chế độ Khách >',
     auth_no_account: 'Chưa có tài khoản?',
-    auth_register_now: 'Bấm vào đây để tạo tài khoản mới!',
+    auth_register_now: 'Bấm vào đây để tạo tài khoản mới.',
 
     // Profile
     profile_title: 'HỒ SƠ HỌC SINH',
@@ -372,12 +372,12 @@ export const TRANSLATIONS = {
     settings_backup_title: 'STUDENT PROGRESS CODE (BACKUP & RESTORE)',
     settings_backup_desc: 'Copy this code to transfer your progress to another computer in the lab or restore when needed:',
     settings_backup_copy_btn: 'Copy Progress Code',
-    settings_backup_copied: 'Copied!',
+    settings_backup_copied: 'Copied',
     settings_backup_import_label: 'Restore progress from a backup card:',
     settings_backup_import_btn: 'Restore Progress',
     settings_backup_import_placeholder: 'Paste your backup code here...',
-    settings_backup_invalid: 'Invalid progress card code. Please verify again!',
-    settings_backup_success: 'Progress restored successfully!',
+    settings_backup_invalid: 'Invalid progress card code. Please verify again.',
+    settings_backup_success: 'Progress restored successfully.',
     settings_teacher_title: 'TEACHER MANAGEMENT DASHBOARD',
     settings_teacher_code_title: 'Classroom Code:',
     settings_teacher_code_desc: 'Students only need this code + Nickname to join the lab session without email.',
@@ -407,7 +407,7 @@ export const TRANSLATIONS = {
     settings_about_label: 'About EasyTin Platform:',
     settings_about_desc: 'Interactive Informatics learning platform for Vietnamese students. 100% Offline PWA ready.',
     btn_save_settings: 'SAVE & CLOSE SETTINGS',
-    settings_saved_msg: 'Settings saved successfully!',
+    settings_saved_msg: 'Settings saved successfully.',
 
     // Auth & Profile
     auth_register_title: 'CREATE NEW LEARNER ACCOUNT',
@@ -428,7 +428,7 @@ export const TRANSLATIONS = {
     auth_submit_login: 'LOG IN TO LEARN',
     auth_guest_link: 'Continue learning as Guest >',
     auth_no_account: 'No account yet?',
-    auth_register_now: 'Click here to create a new account!',
+    auth_register_now: 'Click here to create a new account.',
 
     // Profile
     profile_title: 'STUDENT PROFILE',

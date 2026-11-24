@@ -120,7 +120,7 @@ export const App: React.FC = () => {
 
   return (
     <div className={`min-h-screen flex flex-col relative transition-colors duration-150 ${
-      isLight ? 'bg-[#f4f6fb] text-[#0f172a]' : 'bg-[#181425] text-white'
+      isLight ? 'bg-[#fafafa] text-[#171717]' : 'bg-[#141415] text-[#ededed]'
     }`}>
       {/* Ambient Pixel Particle Starfield */}
       <AmbientPixelCanvas />
@@ -140,7 +140,7 @@ export const App: React.FC = () => {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-7">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-6">
         {currentView === 'about' ? (
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
         ) : (
@@ -156,10 +156,10 @@ export const App: React.FC = () => {
       </main>
 
       {/* Footer */}
-      <footer className={`border-t-2 py-4 text-center text-xs w-full transition-colors ${
+      <footer className={`border-t py-4 text-center text-xs w-full transition-colors ${
         isLight
-          ? 'bg-white border-[#cbd5e1] text-[#64748b]'
-          : 'bg-[#1a1c2c] border-[#3a4466] text-[#8b9bb4]'
+          ? 'bg-white border-[#e2e8f0] text-[#737373]'
+          : 'bg-[#0f0f10] border-[rgba(255,255,255,0.08)] text-[#85858b]'
       }`}>
         <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -170,14 +170,14 @@ export const App: React.FC = () => {
                 sound.playClick();
                 setCurrentView((v) => (v === 'about' ? 'curriculum' : 'about'));
               }}
-              className={`font-bold hover:underline cursor-pointer ${
-                isLight ? 'text-[#0284c7]' : 'text-[#fee761]'
+              className={`font-medium hover:underline cursor-pointer ${
+                isLight ? 'text-[#171717]' : 'text-[#ededed]'
               }`}
             >
               {currentView === 'about' ? t('nav_curriculum') : t('nav_about')}
             </button>
           </div>
-          <div className={`text-[11px] ${isLight ? 'text-[#94a3b8]' : 'text-[#5a6988]'}`}>
+          <div className={`text-[11px] ${isLight ? 'text-[#a1a1aa]' : 'text-[#71717a]'}`}>
             {t('footer_standard')}
           </div>
         </div>

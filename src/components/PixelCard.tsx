@@ -24,9 +24,9 @@ export const PixelCard: React.FC<PixelCardProps> = ({
     <div
       onClick={onClick}
       className={clsx(
-        'p-4 transition-all duration-100',
+        'p-4 transition-colors duration-150',
         borderClass,
-        onClick && 'cursor-pointer hover:bg-[#3a4466] hover:-translate-y-0.5',
+        onClick && 'cursor-pointer hover:bg-[#3a4466]',
         className
       )}
     >

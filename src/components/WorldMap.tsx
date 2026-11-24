@@ -65,29 +65,29 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
   return (
     <div className="flex flex-col gap-6 w-full anim-pixel-fade-up">
-      {/* KHỐI ĐIỀU HƯỚNG CẤP HỌC & KHỐI LỚP PHỔ THÔNG (Tiểu học · THCS · THPT) */}
-      <div className={`border-3 p-3 sm:p-5 shadow-pixel flex flex-col gap-4 w-full transition-colors ${
+      {/* KHỐI ĐIỀU HƯỚNG CẤP HỌC & KHỐI LỚP PHỔ THÔNG */}
+      <div className={`border rounded p-4 sm:p-5 flex flex-col gap-4 w-full transition-colors ${
         isLight
-          ? 'bg-white border-[#cbd5e1]'
-          : 'bg-[#181425] border-[#3a4466]'
+          ? 'bg-white border-[#e2e8f0]'
+          : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
       }`}>
-        {/* Hàng 1: CHỌN CẤP HỌC */}
+        {/* Hàng 1: Chọn Cấp học */}
         <div className="w-full">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
-              <GraduationCap className={isLight ? 'text-[#b45309]' : 'text-[#fee761]'} size={18} />
-              <span className={`text-xs font-black uppercase tracking-wider ${
-                isLight ? 'text-[#b45309]' : 'text-[#fee761]'
+              <GraduationCap className={isLight ? 'text-[#737373]' : 'text-[#85858b]'} size={16} />
+              <span className={`text-xs font-semibold ${
+                isLight ? 'text-[#171717]' : 'text-[#ededed]'
               }`}>
-                CHỌN BẬC CẤP HỌC (GDPT 2018):
+                Bậc cấp học
               </span>
             </div>
-            <span className={`text-[11px] ${isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}`}>
-              Đang chọn: <strong className={isLight ? 'text-[#047857]' : 'text-[#fee761]'}>{currentLevelLabel}</strong>
+            <span className={`text-xs ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
+              Đang chọn: <strong className={isLight ? 'text-[#171717]' : 'text-[#ededed]'}>{currentLevelLabel}</strong>
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 w-full">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 w-full">
             {/* Cấp Tiểu học */}
             <button
               onClick={() => {
@@ -96,41 +96,37 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   onGradeChange(3);
                 }
               }}
-              className={`p-3 text-left border-3 transition-all cursor-pointer relative overflow-hidden ${
+              className={`p-3.5 text-left border rounded transition-colors cursor-pointer relative ${
                 isElementary
                   ? isLight
-                    ? 'bg-[#ecfdf5] border-[#10b981] shadow-pixel -translate-y-0.5'
-                    : 'bg-[#2b5c3f] border-[#38b764] shadow-pixel -translate-y-0.5'
+                    ? 'bg-[#f4f4f5] border-[#d97706] shadow-sm'
+                    : 'bg-[#232325] border-[#f59e0b]'
                   : isLight
-                  ? 'bg-white border-[#cbd5e1] hover:border-[#94a3b8] hover:-translate-y-0.5 shadow-pixel-sm'
-                  : 'bg-[#1a1c2c] border-[#3a4466] hover:border-[#5a6988]'
+                  ? 'bg-white border-[#e2e8f0] hover:bg-[#f4f4f5]'
+                  : 'bg-[#141415] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <PixelElementaryIcon size={26} />
-                <span className={`text-[10px] font-bold px-2 py-0.5 border ${
+                <PixelElementaryIcon size={24} />
+                <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                   isElementary
                     ? isLight
-                      ? 'bg-white text-[#047857] border-[#6ee7b7]'
-                      : 'text-[#a7f070] bg-[#181425] border-[#2b5c3f]'
+                      ? 'bg-white text-[#d97706] border-[#fde68a]'
+                      : 'text-[#f59e0b] bg-[#141415] border-[#f59e0b]/30'
                     : isLight
-                    ? 'bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]'
-                    : 'text-[#a7f070] bg-[#181425] border-[#2b5c3f]'
+                    ? 'bg-[#f4f4f5] text-[#737373] border-[#e2e8f0]'
+                    : 'text-[#85858b] bg-[#19191b] border-[rgba(255,255,255,0.08)]'
                 }`}>
                   {t('grade_prefix')} 3 – 5
                 </span>
               </div>
-              <div className={`font-black text-sm mt-1.5 uppercase ${
-                isElementary
-                  ? isLight ? 'text-[#064e3b]' : 'text-white'
-                  : isLight ? 'text-[#0f172a]' : 'text-white'
+              <div className={`font-semibold text-sm mt-2 ${
+                isLight ? 'text-[#171717]' : 'text-[#ededed]'
               }`}>
                 {t('level_elementary_full')}
               </div>
-              <div className={`text-[11px] mt-0.5 ${
-                isElementary
-                  ? isLight ? 'text-[#047857]' : 'text-[#c0cbdc]'
-                  : isLight ? 'text-[#64748b]' : 'text-[#c0cbdc]'
+              <div className={`text-xs mt-0.5 ${
+                isLight ? 'text-[#737373]' : 'text-[#85858b]'
               }`}>
                 {t('world_valley')} · 43 {t('lessons_suffix')}
               </div>
@@ -144,41 +140,37 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   onGradeChange(6);
                 }
               }}
-              className={`p-3 text-left border-3 transition-all cursor-pointer relative overflow-hidden ${
+              className={`p-3.5 text-left border rounded transition-colors cursor-pointer relative ${
                 isMiddleSchool
                   ? isLight
-                    ? 'bg-[#eff6ff] border-[#3b82f6] shadow-pixel -translate-y-0.5'
-                    : 'bg-[#1f3b5c] border-[#2ce8f5] shadow-pixel -translate-y-0.5'
+                    ? 'bg-[#f4f4f5] border-[#d97706] shadow-sm'
+                    : 'bg-[#232325] border-[#f59e0b]'
                   : isLight
-                  ? 'bg-white border-[#cbd5e1] hover:border-[#94a3b8] hover:-translate-y-0.5 shadow-pixel-sm'
-                  : 'bg-[#1a1c2c] border-[#3a4466] hover:border-[#5a6988]'
+                  ? 'bg-white border-[#e2e8f0] hover:bg-[#f4f4f5]'
+                  : 'bg-[#141415] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <PixelMiddleSchoolIcon size={26} />
-                <span className={`text-[10px] font-bold px-2 py-0.5 border ${
+                <PixelMiddleSchoolIcon size={24} />
+                <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                   isMiddleSchool
                     ? isLight
-                      ? 'bg-white text-[#1d4ed8] border-[#93c5fd]'
-                      : 'text-[#2ce8f5] bg-[#181425] border-[#1f3b5c]'
+                      ? 'bg-white text-[#d97706] border-[#fde68a]'
+                      : 'text-[#f59e0b] bg-[#141415] border-[#f59e0b]/30'
                     : isLight
-                    ? 'bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]'
-                    : 'text-[#2ce8f5] bg-[#181425] border-[#1f3b5c]'
+                    ? 'bg-[#f4f4f5] text-[#737373] border-[#e2e8f0]'
+                    : 'text-[#85858b] bg-[#19191b] border-[rgba(255,255,255,0.08)]'
                 }`}>
                   {t('grade_prefix')} 6 – 9
                 </span>
               </div>
-              <div className={`font-black text-sm mt-1.5 uppercase ${
-                isMiddleSchool
-                  ? isLight ? 'text-[#1e3a8a]' : 'text-white'
-                  : isLight ? 'text-[#0f172a]' : 'text-white'
+              <div className={`font-semibold text-sm mt-2 ${
+                isLight ? 'text-[#171717]' : 'text-[#ededed]'
               }`}>
                 {t('level_middle_full')}
               </div>
-              <div className={`text-[11px] mt-0.5 ${
-                isMiddleSchool
-                  ? isLight ? 'text-[#2563eb]' : 'text-[#c0cbdc]'
-                  : isLight ? 'text-[#64748b]' : 'text-[#c0cbdc]'
+              <div className={`text-xs mt-0.5 ${
+                isLight ? 'text-[#737373]' : 'text-[#85858b]'
               }`}>
                 {t('world_forest')} · 50 {t('lessons_suffix')}
               </div>
@@ -192,41 +184,37 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   onGradeChange(10);
                 }
               }}
-              className={`p-3 text-left border-3 transition-all cursor-pointer relative overflow-hidden ${
+              className={`p-3.5 text-left border rounded transition-colors cursor-pointer relative ${
                 isHighSchool
                   ? isLight
-                    ? 'bg-[#fdf2f8] border-[#ec4899] shadow-pixel -translate-y-0.5'
-                    : 'bg-[#5c2b4e] border-[#fca3ca] shadow-pixel -translate-y-0.5'
+                    ? 'bg-[#f4f4f5] border-[#d97706] shadow-sm'
+                    : 'bg-[#232325] border-[#f59e0b]'
                   : isLight
-                  ? 'bg-white border-[#cbd5e1] hover:border-[#94a3b8] hover:-translate-y-0.5 shadow-pixel-sm'
-                  : 'bg-[#1a1c2c] border-[#3a4466] hover:border-[#5a6988]'
+                  ? 'bg-white border-[#e2e8f0] hover:bg-[#f4f4f5]'
+                  : 'bg-[#141415] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'
               }`}
             >
               <div className="flex items-center justify-between">
-                <PixelHighSchoolIcon size={26} />
-                <span className={`text-[10px] font-bold px-2 py-0.5 border ${
+                <PixelHighSchoolIcon size={24} />
+                <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
                   isHighSchool
                     ? isLight
-                      ? 'bg-white text-[#be185d] border-[#f472b6]'
-                      : 'text-[#fca3ca] bg-[#181425] border-[#5c2b4e]'
+                      ? 'bg-white text-[#d97706] border-[#fde68a]'
+                      : 'text-[#f59e0b] bg-[#141415] border-[#f59e0b]/30'
                     : isLight
-                    ? 'bg-[#f1f5f9] text-[#475569] border-[#cbd5e1]'
-                    : 'text-[#fca3ca] bg-[#181425] border-[#5c2b4e]'
+                    ? 'bg-[#f4f4f5] text-[#737373] border-[#e2e8f0]'
+                    : 'text-[#85858b] bg-[#19191b] border-[rgba(255,255,255,0.08)]'
                 }`}>
                   {t('grade_prefix')} 10 – 12
                 </span>
               </div>
-              <div className={`font-black text-sm mt-1.5 uppercase ${
-                isHighSchool
-                  ? isLight ? 'text-[#831843]' : 'text-white'
-                  : isLight ? 'text-[#0f172a]' : 'text-white'
+              <div className={`font-semibold text-sm mt-2 ${
+                isLight ? 'text-[#171717]' : 'text-[#ededed]'
               }`}>
                 {t('level_high_full')}
               </div>
-              <div className={`text-[11px] mt-0.5 ${
-                isHighSchool
-                  ? isLight ? 'text-[#db2777]' : 'text-[#c0cbdc]'
-                  : isLight ? 'text-[#64748b]' : 'text-[#c0cbdc]'
+              <div className={`text-xs mt-0.5 ${
+                isLight ? 'text-[#737373]' : 'text-[#85858b]'
               }`}>
                 {t('world_city')} · 44 {t('lessons_suffix')}
               </div>
@@ -234,15 +222,14 @@ export const WorldMap: React.FC<WorldMapProps> = ({
           </div>
         </div>
 
-        {/* Hàng 2: CHỌN KHỐI LỚP TRONG CẤP HỌC ĐÃ CHỌN */}
-        <div className={`pt-3 border-t-2 flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full ${
-          isLight ? 'border-[#e2e8f0]' : 'border-[#262b44]'
+        {/* Hàng 2: Chọn Khối lớp */}
+        <div className={`pt-3 border-t flex flex-col lg:flex-row lg:items-center justify-between gap-3 w-full ${
+          isLight ? 'border-[#e2e8f0]' : 'border-[rgba(255,255,255,0.08)]'
         }`}>
-          <div className={`text-xs font-bold flex items-center gap-1.5 shrink-0 ${
-            isLight ? 'text-[#334155]' : 'text-[#c0cbdc]'
+          <div className={`text-xs font-medium flex items-center gap-1.5 shrink-0 ${
+            isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
           }`}>
-            <span>📚</span>
-            <span>CHỌN KHỐI LỚP TRONG {currentLevelLabel.toUpperCase()}:</span>
+            <span>Khối lớp trong {currentLevelLabel}:</span>
           </div>
 
           <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full lg:w-auto">
@@ -256,26 +243,26 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     sound.playClick();
                     onGradeChange?.(g as Grade);
                   }}
-                  className={`flex-1 sm:flex-none px-4 py-2 text-xs font-black transition-all border-2 flex items-center justify-center gap-2 cursor-pointer ${
+                  className={`flex-1 sm:flex-none px-3.5 py-1.5 text-xs font-medium rounded transition-colors flex items-center justify-center gap-2 cursor-pointer border ${
                     isSelected
                       ? isLight
-                        ? 'bg-[#fef08a] text-[#713f12] border-[#ca8a04] shadow-pixel -translate-y-0.5'
-                        : 'bg-[#fee761] text-[#181425] border-white shadow-pixel -translate-y-0.5'
+                        ? 'bg-[#171717] text-white border-[#171717]'
+                        : 'bg-[#ededed] text-[#171717] border-[#ededed]'
                       : isLight
-                      ? 'bg-white text-[#334155] border-[#cbd5e1] hover:border-[#94a3b8]'
-                      : 'bg-[#262b44] text-[#c0cbdc] border-[#5a6988] hover:border-white'
+                      ? 'bg-white text-[#525252] border-[#e2e8f0] hover:bg-[#f4f4f5]'
+                      : 'bg-[#141415] text-[#a1a1a6] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'
                   }`}
                 >
-                  <span className="text-sm">{t('grade_prefix')} {g}</span>
+                  <span>{t('grade_prefix')} {g}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.5 font-bold border ${
+                    className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
                       isSelected
                         ? isLight
-                          ? 'bg-[#ca8a04] text-white border-[#a16207]'
-                          : 'bg-black/20 border-black/30 text-black'
+                          ? 'bg-white/20 text-white'
+                          : 'bg-black/20 text-black'
                         : isLight
-                        ? 'bg-[#f1f5f9] border-[#e2e8f0] text-[#64748b]'
-                        : 'bg-[#181425] border-[#3a4466] text-[#8b9bb4]'
+                        ? 'bg-[#f4f4f5] text-[#737373]'
+                        : 'bg-[#19191b] text-[#85858b]'
                     }`}
                   >
                     {count} {t('lessons_suffix')}
@@ -289,112 +276,79 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
       {/* Banner Thế giới */}
       <div
-        className={`p-5 border-4 shadow-pixel relative overflow-hidden transition-all ${
+        className={`p-5 border rounded relative overflow-hidden transition-colors ${
           isLight
-            ? isElementary
-              ? 'bg-[#ecfdf5] border-[#10b981]'
-              : isMiddleSchool
-              ? 'bg-[#eff6ff] border-[#3b82f6]'
-              : 'bg-[#fdf2f8] border-[#ec4899]'
-            : 'border-[#3a4466]'
+            ? 'bg-white border-[#e2e8f0]'
+            : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
         }`}
-        style={!isLight ? { backgroundColor: currentWorld.color_theme } : undefined}
       >
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <div className={`text-xs font-black uppercase tracking-wider ${
-              isLight
-                ? isElementary
-                  ? 'text-[#047857]'
-                  : isMiddleSchool
-                  ? 'text-[#1d4ed8]'
-                  : 'text-[#be185d]'
-                : 'text-[#fee761]'
+            <div className={`text-xs font-medium ${
+              isLight ? 'text-[#737373]' : 'text-[#85858b]'
             }`}>
               {currentWorld.name} · {currentLevelLabel}
             </div>
-            <h1 className={`text-xl md:text-2xl font-black mt-1 ${
-              isLight
-                ? isElementary
-                  ? 'text-[#064e3b]'
-                  : isMiddleSchool
-                  ? 'text-[#1e3a8a]'
-                  : 'text-[#831843]'
-                : 'text-white'
+            <h1 className={`text-xl md:text-2xl font-semibold mt-1 tracking-tight ${
+              isLight ? 'text-[#171717]' : 'text-[#ededed]'
             }`}>
               {t('curriculum_title')} {selectedGrade} ({nodes.filter((n) => n.grade === selectedGrade).length} {t('lessons_count')})
             </h1>
             <p className={`text-xs max-w-4xl mt-1 leading-relaxed ${
-              isLight
-                ? isElementary
-                  ? 'text-[#065f46]'
-                  : isMiddleSchool
-                  ? 'text-[#1e40af]'
-                  : 'text-[#9d174d]'
-                : 'text-[#c0cbdc]'
+              isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
             }`}>
               {currentWorld.description}
             </p>
           </div>
-          <div className={`flex items-center gap-2 p-2 border-2 shrink-0 ${
+          <div className={`flex items-center gap-2 px-3 py-1.5 border rounded shrink-0 ${
             isLight
-              ? isElementary
-                ? 'bg-white/95 border-[#a7f3d0]'
-                : isMiddleSchool
-                ? 'bg-white/95 border-[#bfdbfe]'
-                : 'bg-white/95 border-[#fbcfe8]'
-              : 'bg-[#181425]/80 border-[#5a6988]'
+              ? 'bg-[#f4f4f5] border-[#e2e8f0]'
+              : 'bg-[#141415] border-[rgba(255,255,255,0.08)]'
           }`}>
-            <span className={`text-xs ${isLight ? 'text-[#475569]' : 'text-[#8b9bb4]'}`}>Độ phủ SGK:</span>
-            <span className={`text-xs font-bold ${
-              isLight
-                ? isElementary
-                  ? 'text-[#047857]'
-                  : isMiddleSchool
-                  ? 'text-[#1d4ed8]'
-                  : 'text-[#be185d]'
-                : 'text-[#38b764]'
+            <span className={`text-xs ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>Độ phủ SGK:</span>
+            <span className={`text-xs font-medium ${
+              isLight ? 'text-[#171717]' : 'text-[#ededed]'
             }`}>KNTT · Cánh Diều · CTST</span>
           </div>
         </div>
       </div>
 
-      {/* Linh vật Pixel Đồng hành (Interactive Mascot Companion) */}
-      <div className={`p-3 sm:p-4 shadow-pixel flex items-center gap-3 sm:gap-4 relative overflow-hidden w-full border-3 ${
+      {/* Linh vật Đồng hành */}
+      <div className={`p-4 flex items-center gap-4 rounded w-full border transition-colors ${
         isLight
-          ? 'bg-[#fffbeb] border-[#f59e0b]'
-          : 'bg-[#1f2438] border-[#fee761]'
+          ? 'bg-white border-[#e2e8f0]'
+          : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
       }`}>
         <div
-          className={`w-14 h-14 sm:w-16 sm:h-16 border-2 flex items-center justify-center p-1 shadow-pixel-sm shrink-0 cursor-pointer hover:scale-105 transition-transform ${
+          className={`w-12 h-12 border rounded flex items-center justify-center p-1 shrink-0 cursor-pointer ${
             isLight
-              ? 'bg-white border-[#f59e0b]'
-              : 'bg-[#181425] border-[#fee761]'
+              ? 'bg-[#f4f4f5] border-[#e2e8f0]'
+              : 'bg-[#141415] border-[rgba(255,255,255,0.08)]'
           }`}
           onClick={() => sound.playJump()}
-          title="Nhấp để cổ vũ linh vật!"
+          title="Nhấp để tương tác"
         >
-          <PixelMascot mascotId={currentMascotId} size={48} animated={true} />
+          <PixelMascot mascotId={currentMascotId} size={36} animated={false} />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-xs font-black uppercase tracking-wider ${
-              isLight ? 'text-[#92400e]' : 'text-[#fee761]'
+            <span className={`text-xs font-semibold ${
+              isLight ? 'text-[#171717]' : 'text-[#ededed]'
             }`}>
-              {currentMascot.name} ({currentMascot.role}):
+              {currentMascot.name} ({currentMascot.role})
             </span>
-            <span className={`text-[10px] px-2 py-0.5 font-bold border animate-pulse ${
+            <span className={`text-[10px] px-2 py-0.5 font-medium rounded border ${
               isLight
-                ? 'bg-[#dcfce7] text-[#166534] border-[#86efac]'
-                : 'bg-[#1a2e22] text-[#38b764] border-[#2b5c3f]'
+                ? 'bg-[#f4f4f5] text-[#525252] border-[#e2e8f0]'
+                : 'bg-[#141415] text-[#a1a1a6] border-[rgba(255,255,255,0.08)]'
             }`}>
               Đồng hành cùng em
             </span>
           </div>
           <div className={`text-xs mt-1 leading-relaxed ${
-            isLight ? 'text-[#78350f]' : 'text-[#c0cbdc]'
+            isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
           }`}>
-            "Chào bạn nhỏ! Mỗi bài học Tin học hôm nay là một bước tiến rèn luyện tư duy số. Hãy hoàn thành tốt nhé!"
+            "Mỗi bài học Tin học hôm nay là một bước tiến rèn luyện tư duy số."
           </div>
         </div>
       </div>
@@ -424,17 +378,17 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             <PixelCard
               key={node.id}
               variant={isCompleted ? 'green' : 'default'}
-              className={`flex flex-col justify-between relative transition-all hover-pixel-lift h-full ${
+              className={`flex flex-col justify-between relative transition-colors h-full ${
                 isLocked ? 'opacity-60 cursor-not-allowed' : ''
-              } ${isLight ? 'bg-white shadow-pixel-sm hover:shadow-pixel' : ''}`}
+              } ${isLight ? 'bg-white shadow-sm hover:border-[#94a3b8]' : 'hover:border-[rgba(255,255,255,0.18)]'}`}
             >
               <div className="flex flex-col flex-1">
                 {/* Header thẻ bài học */}
                 <div className={`flex items-center justify-between border-b pb-2 mb-2.5 h-7 ${
-                  isLight ? 'border-[#e2e8f0]' : 'border-[#3a4466]'
+                  isLight ? 'border-[#e2e8f0]' : 'border-[rgba(255,255,255,0.08)]'
                 }`}>
-                  <span className={`text-xs font-black uppercase tracking-wider ${
-                    isLight ? 'text-[#b45309]' : 'text-[#fee761]'
+                  <span className={`text-xs font-semibold ${
+                    isLight ? 'text-[#171717]' : 'text-[#ededed]'
                   }`}>
                     Bài {index + 1}
                   </span>
@@ -450,64 +404,64 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   </div>
                 </div>
 
-                {/* Tiêu đề: Khóa cố định chiều cao 2 dòng (h-11 sm:h-12 line-clamp-2) để 100% thẻ đều ngay hàng thẳng lối */}
+                {/* Tiêu đề */}
                 <h3
-                  className={`font-bold text-sm sm:text-base leading-snug line-clamp-2 h-11 sm:h-12 flex items-start ${
-                    isLight ? 'text-[#0f172a]' : 'text-white'
+                  className={`font-semibold text-sm leading-snug line-clamp-2 h-11 flex items-start ${
+                    isLight ? 'text-[#171717]' : 'text-[#ededed]'
                   }`}
                   title={node.title}
                 >
                   {node.title}
                 </h3>
 
-                {/* Mạch nội dung (Chuẩn GDPT 2018): Khóa cố định 1 dòng h-5 */}
+                {/* Mạch nội dung */}
                 <div className={`text-[11px] mt-1 h-5 line-clamp-1 flex items-center ${
-                  isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'
+                  isLight ? 'text-[#737373]' : 'text-[#85858b]'
                 }`}>
                   {node.standard_domain}
                 </div>
 
-                {/* Khung sách đối chiếu: Cố định độ cao và căn chỉnh dòng thẳng thớm */}
+                {/* Khung sách đối chiếu */}
                 <div className="mt-2.5 flex-1 flex flex-col justify-end">
                   {selectedBook === 'all' && node.textbook_mapping && (
-                    <div className={`p-2 border text-[10px] flex flex-col justify-center gap-0.5 min-h-[64px] ${
+                    <div className={`p-2 border rounded text-[10px] flex flex-col justify-center gap-1 h-[68px] ${
                       isLight
-                        ? 'bg-[#f8fafc] border-[#e2e8f0] text-[#334155]'
-                        : 'bg-[#181425] border-[#3a4466] text-[#c0cbdc]'
+                        ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]'
+                        : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
                     }`}>
-                      <div className="truncate">📖 <span className={isLight ? 'text-[#16a34a] font-bold' : 'text-[#38b764] font-bold'}>KNTT:</span> {node.textbook_mapping.kntt}</div>
-                      <div className="truncate">🪁 <span className={isLight ? 'text-[#d97706] font-bold' : 'text-[#feae34] font-bold'}>Cánh Diều:</span> {node.textbook_mapping.canhdieu}</div>
-                      <div className="truncate">🌅 <span className={isLight ? 'text-[#0284c7] font-bold' : 'text-[#2ce8f5] font-bold'}>CTST:</span> {node.textbook_mapping.ctst}</div>
+                      <div className="truncate"><span className="font-mono font-medium text-[#16a34a]">[KNTT]</span> {node.textbook_mapping.kntt}</div>
+                      <div className="truncate"><span className="font-mono font-medium text-[#d97706]">[Cánh Diều]</span> {node.textbook_mapping.canhdieu}</div>
+                      <div className="truncate"><span className="font-mono font-medium text-[#0284c7]">[CTST]</span> {node.textbook_mapping.ctst}</div>
                     </div>
                   )}
 
                   {selectedBook === 'kntt' && node.textbook_mapping?.kntt && (
-                    <div className={`border-2 p-2 text-xs font-bold min-h-[46px] flex items-center ${
+                    <div className={`border p-2 text-xs rounded h-[52px] flex items-center ${
                       isLight
-                        ? 'bg-[#f0fdf4] border-[#86efac] text-[#166534]'
-                        : 'bg-[#193c3e] border-[#38b764] text-[#a7f070]'
+                        ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
+                        : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#ededed]'
                     }`}>
-                      <span className="line-clamp-2">📖 Kết nối tri thức: {node.textbook_mapping.kntt}</span>
+                      <span className="line-clamp-2"><strong className="text-[#16a34a]">[KNTT]</strong> {node.textbook_mapping.kntt}</span>
                     </div>
                   )}
 
                   {selectedBook === 'canhdieu' && node.textbook_mapping?.canhdieu && (
-                    <div className={`border-2 p-2 text-xs font-bold min-h-[46px] flex items-center ${
+                    <div className={`border p-2 text-xs rounded h-[52px] flex items-center ${
                       isLight
-                        ? 'bg-[#fff7ed] border-[#fdba74] text-[#9a3412]'
-                        : 'bg-[#3e2731] border-[#f77622] text-[#fee761]'
+                        ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
+                        : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#ededed]'
                     }`}>
-                      <span className="line-clamp-2">🪁 Cánh Diều: {node.textbook_mapping.canhdieu}</span>
+                      <span className="line-clamp-2"><strong className="text-[#d97706]">[Cánh Diều]</strong> {node.textbook_mapping.canhdieu}</span>
                     </div>
                   )}
 
                   {selectedBook === 'ctst' && node.textbook_mapping?.ctst && (
-                    <div className={`border-2 p-2 text-xs font-bold min-h-[46px] flex items-center ${
+                    <div className={`border p-2 text-xs rounded h-[52px] flex items-center ${
                       isLight
-                        ? 'bg-[#f0f9ff] border-[#7dd3fc] text-[#0369a1]'
-                        : 'bg-[#1f3b5c] border-[#2ce8f5] text-[#2ce8f5]'
+                        ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
+                        : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#ededed]'
                     }`}>
-                      <span className="line-clamp-2">🌅 Chân trời sáng tạo: {node.textbook_mapping.ctst}</span>
+                      <span className="line-clamp-2"><strong className="text-[#0284c7]">[CTST]</strong> {node.textbook_mapping.ctst}</span>
                     </div>
                   )}
                 </div>
@@ -515,26 +469,26 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
               {/* Footer thẻ: Khuôn game & Nút vào học */}
               <div className={`mt-3 pt-2.5 border-t flex items-center justify-between ${
-                isLight ? 'border-[#e2e8f0]' : 'border-[#3a4466]'
+                isLight ? 'border-[#e2e8f0]' : 'border-[rgba(255,255,255,0.08)]'
               }`}>
-                <div className={`flex items-center gap-1.5 text-xs ${
-                  isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'
+                <div className={`flex items-center gap-2 text-xs ${
+                  isLight ? 'text-[#737373]' : 'text-[#85858b]'
                 }`}>
-                  <span className={`px-1.5 py-0.5 text-[10px] font-mono border ${
+                  <span className={`px-1.5 py-0.5 text-[10px] font-mono rounded border ${
                     isLight
-                      ? 'bg-[#f1f5f9] border-[#cbd5e1] text-[#0284c7]'
-                      : 'bg-[#181425] border-[#5a6988] text-[#2ce8f5]'
+                      ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#525252]'
+                      : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#a1a1a6]'
                   }`}>
                     {node.template}
                   </span>
-                  <span className="flex items-center gap-0.5 text-[10px]">
+                  <span className="flex items-center gap-0.5 text-[10px] font-mono tabular-nums">
                     <Clock size={11} /> {node.estimated_minutes}p
                   </span>
                 </div>
 
                 {isLocked ? (
-                  <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-[#94a3b8]' : 'text-[#8b9bb4]'}`}>
-                    <Lock size={14} /> Khóa
+                  <div className={`flex items-center gap-1 text-xs ${isLight ? 'text-[#a1a1aa]' : 'text-[#71717a]'}`}>
+                    <Lock size={13} /> Khóa
                   </div>
                 ) : (
                   <PixelButton
@@ -545,7 +499,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                       onSelectNode(node);
                     }}
                   >
-                    {isCompleted ? 'Ôn lại' : 'Bắt đầu'} <Play size={12} />
+                    {isCompleted ? 'Ôn lại' : 'Bắt đầu'} <Play size={11} />
                   </PixelButton>
                 )}
               </div>
@@ -555,15 +509,15 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       </div>
 
       {filteredNodes.length === 0 && (
-        <div className={`text-center py-12 border-2 p-6 ${
+        <div className={`text-center py-12 border rounded p-6 ${
           isLight
-            ? 'bg-white border-[#cbd5e1] text-[#0f172a]'
-            : 'bg-[#262b44] border-[#3a4466] text-white'
+            ? 'bg-white border-[#e2e8f0] text-[#171717]'
+            : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#ededed]'
         }`}>
-          <BookOpen size={40} className={`mx-auto mb-2 ${isLight ? 'text-[#94a3b8]' : 'text-[#5a6988]'}`} />
-          <div className="font-bold text-base">Chưa có bài học cho lớp này</div>
-          <div className={`text-xs mt-1 ${isLight ? 'text-[#64748b]' : 'text-[#8b9bb4]'}`}>
-            Nội dung đang được mở rộng tuần tự theo lộ trình GDPT 2018.
+          <BookOpen size={36} className={`mx-auto mb-2 ${isLight ? 'text-[#a1a1aa]' : 'text-[#71717a]'}`} />
+          <div className="font-semibold text-base">Chưa có bài học cho lớp này</div>
+          <div className={`text-xs mt-1 ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
+            Nội dung đang được mở rộng tuần tự theo lộ trình học tập.
           </div>
         </div>
       )}
