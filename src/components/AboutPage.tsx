@@ -121,11 +121,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
   return (
     <div className="w-full flex flex-col gap-8 pb-12">
       {/* 1. HERO SECTION */}
-      <section className={`border rounded p-6 sm:p-8 lg:p-10 transition-colors ${
+      <section className={`border rounded p-6 sm:p-8 lg:p-10 transition-colors relative overflow-hidden ${
         isLight
           ? 'bg-white border-[#e2e8f0] text-[#171717]'
           : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#ededed]'
       }`}>
+        <div className="absolute inset-0 scanlines opacity-15 pointer-events-none" />
         <div className="flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-10">
           <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
             {/* Tag */}
@@ -206,10 +207,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
             }`}>
               <PixelLogo size="lg" />
               <div className="flex items-center justify-center gap-3 pt-2">
-                <PixelMascot mascotId="tinbot" size={36} animated={false} />
-                <PixelMascot mascotId="cat" size={36} animated={false} />
-                <PixelMascot mascotId="owl" size={36} animated={false} />
-                <PixelMascot mascotId="fox" size={36} animated={false} />
+                <PixelMascot mascotId="tinbot" size={36} animated={true} />
+                <PixelMascot mascotId="cat" size={36} animated={true} />
+                <PixelMascot mascotId="owl" size={36} animated={true} />
+                <PixelMascot mascotId="fox" size={36} animated={true} />
               </div>
               <div className={`text-[11px] font-mono text-center px-2 py-0.5 rounded border ${
                 isLight ? 'bg-white border-[#e2e8f0] text-[#737373]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#85858b]'
@@ -241,7 +242,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onBackToCurriculum }) => {
             return (
               <div
                 key={idx}
-                className={`border rounded p-4 flex flex-col justify-between gap-3 transition-colors ${
+                className={`border rounded p-4 flex flex-col justify-between gap-3 transition-all duration-200 hover-pixel-lift ${
                   isLight
                     ? 'bg-white border-[#e2e8f0] hover:bg-[#f4f4f5]'
                     : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] hover:bg-[#232325]'

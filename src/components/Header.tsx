@@ -126,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({
             <BookOpen size={14} className={isLight ? 'text-[#737373]' : 'text-[#85858b]'} />
             <span>{t('review_button')}</span>
             {dueCount > 0 && (
-              <span className="bg-[#e5484d] text-white text-[10px] px-1.5 py-0.2 rounded font-mono font-medium tabular-nums">
+              <span className="bg-[#e5484d] text-white text-[10px] px-1.5 py-0.2 rounded font-mono font-medium tabular-nums anim-pulse-glow">
                 {dueCount}
               </span>
             )}
@@ -149,7 +149,7 @@ export const Header: React.FC<HeaderProps> = ({
               ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
               : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#ededed]'
           }`}>
-            <PixelFlameIcon size={14} />
+            <PixelFlameIcon size={14} className="anim-flame" />
             <span className="font-mono tabular-nums font-semibold text-xs text-[#ea580c]">{progress.streakDays}</span>
             <span className={`text-[10px] ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>{t('streak_days')}</span>
           </div>
@@ -168,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
               title={currentAccount.fullName}
             >
-              <PixelMascot mascotId={currentAccount.avatarId} size={20} animated={false} />
+              <PixelMascot mascotId={currentAccount.avatarId} size={20} animated={true} />
               <div className="flex flex-col text-left leading-tight">
                 <span className={`font-medium text-xs max-w-[95px] truncate ${isLight ? 'text-[#171717]' : 'text-[#ededed]'}`}>
                   {currentAccount.fullName}

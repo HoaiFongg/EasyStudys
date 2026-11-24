@@ -37,6 +37,21 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const isMiddleSchool = [6, 7, 8, 9].includes(selectedGrade);
   const isHighSchool = [10, 11, 12].includes(selectedGrade);
 
+  const [mascotBubble, setMascotBubble] = useState<string | null>(null);
+
+  const handleMascotInteract = () => {
+    sound.playJump();
+    const quotes = [
+      'Mỗi bài học Tin học hôm nay là một bước tiến rèn luyện tư duy số.',
+      'Sẵn sàng chinh phục bài học mới nào!',
+      'Học tập chăm chỉ, tư duy thuật toán sắc bén!',
+      'Kỹ năng số là hành trang vững bước vào tương lai của em!',
+      'Em đang làm rất tốt, cùng hoàn thành trọn vẹn 3 sao nhé!',
+    ];
+    const nextQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    setMascotBubble(nextQuote);
+  };
+
   const activeAccount = AccountManager.getActiveAccount();
   const currentMascotId = activeAccount?.avatarId || 'tin_bot';
   const currentMascot = AVATAR_OPTIONS.find((a) => a.id === currentMascotId) || AVATAR_OPTIONS[0];
@@ -282,17 +297,20 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
         }`}
       >
+        <div className="absolute inset-0 scanlines opacity-20 pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <div className={`text-xs font-medium ${
+            <div className={`text-xs font-medium flex items-center gap-1.5 ${
               isLight ? 'text-[#737373]' : 'text-[#85858b]'
             }`}>
-              {currentWorld.name} · {currentLevelLabel}
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 anim-pulse-glow" />
+              <span>{currentWorld.name} · {currentLevelLabel}</span>
             </div>
-            <h1 className={`text-xl md:text-2xl font-semibold mt-1 tracking-tight ${
+            <h1 className={`text-xl md:text-2xl font-semibold mt-1 tracking-tight flex items-center ${
               isLight ? 'text-[#171717]' : 'text-[#ededed]'
             }`}>
               {t('curriculum_title')} {selectedGrade} ({nodes.filter((n) => n.grade === selectedGrade).length} {t('lessons_count')})
+              <span className="anim-terminal-cursor font-mono text-emerald-500 font-bold ml-1.5 text-lg">_</span>
             </h1>
             <p className={`text-xs max-w-4xl mt-1 leading-relaxed ${
               isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
@@ -314,21 +332,21 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       </div>
 
       {/* Linh vật Đồng hành */}
-      <div className={`p-4 flex items-center gap-4 rounded w-full border transition-colors ${
+      <div className={`p-4 flex items-center gap-4 rounded w-full border transition-colors relative overflow-hidden ${
         isLight
           ? 'bg-white border-[#e2e8f0]'
           : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
       }`}>
         <div
-          className={`w-12 h-12 border rounded flex items-center justify-center p-1 shrink-0 cursor-pointer ${
+          className={`w-12 h-12 border rounded flex items-center justify-center p-1 shrink-0 cursor-pointer transition-transform hover:scale-105 active:scale-95 ${
             isLight
               ? 'bg-[#f4f4f5] border-[#e2e8f0]'
               : 'bg-[#141415] border-[rgba(255,255,255,0.08)]'
           }`}
-          onClick={() => sound.playJump()}
-          title="Nhấp để tương tác"
+          onClick={handleMascotInteract}
+          title="Nhấp để tương tác cùng linh vật"
         >
-          <PixelMascot mascotId={currentMascotId} size={36} animated={false} />
+          <PixelMascot mascotId={currentMascotId} size={36} animated={true} />
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2 flex-wrap">
@@ -345,10 +363,10 @@ export const WorldMap: React.FC<WorldMapProps> = ({
               Đồng hành cùng em
             </span>
           </div>
-          <div className={`text-xs mt-1 leading-relaxed ${
+          <div className={`text-xs mt-1 leading-relaxed transition-opacity ${
             isLight ? 'text-[#525252]' : 'text-[#a1a1a6]'
           }`}>
-            "Mỗi bài học Tin học hôm nay là một bước tiến rèn luyện tư duy số."
+            "{mascotBubble || 'Mỗi bài học Tin học hôm nay là một bước tiến rèn luyện tư duy số.'}"
           </div>
         </div>
       </div>
@@ -378,10 +396,14 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             <PixelCard
               key={node.id}
               variant={isCompleted ? 'green' : 'default'}
-              className={`flex flex-col justify-between relative transition-colors h-full ${
+              className={`flex flex-col justify-between relative transition-all duration-200 h-full hover-pixel-lift group overflow-hidden ${
                 isLocked ? 'opacity-60 cursor-not-allowed' : ''
-              } ${isLight ? 'bg-white shadow-sm hover:border-[#94a3b8]' : 'hover:border-[rgba(255,255,255,0.18)]'}`}
+              } ${isLight ? 'bg-white shadow-sm hover:border-[#94a3b8]' : 'hover:border-[rgba(255,255,255,0.22)]'}`}
             >
+              {/* Highlight hairline on completed card */}
+              {isCompleted && (
+                <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#22c55e] to-transparent pointer-events-none" />
+              )}
               <div className="flex flex-col flex-1">
                 {/* Header thẻ bài học */}
                 <div className={`flex items-center justify-between border-b pb-2 mb-2.5 h-7 ${

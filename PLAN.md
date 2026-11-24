@@ -1,7 +1,7 @@
 # PLAN.md — Bảng kế hoạch sống của dự án EasyTin
 
 > **Nguồn sự thật duy nhất về tiến độ.** AI **phải** cập nhật file này ngay sau khi xong MỖI nhiệm vụ và **trước khi** bắt đầu nhiệm vụ kế tiếp. **Chưa cập nhật = chưa xong.**
-> Cập nhật gần nhất: **U-023** · Pha hiện tại: **UI Craft & Unslop Redesign (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
+> Cập nhật gần nhất: **U-024** · Pha hiện tại: **Interactive Effects & Retro Cyber Atmosphere (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
 
 ---
 
@@ -22,15 +22,15 @@
 
 ## 1. Bảng tình trạng
 
-| Mục                      | Giá trị                                                        |
-| :----------------------- | :------------------------------------------------------------- |
-| Pha hiện tại             | **UI Craft & Unslop Redesign (Hoàn tất 100%)**                 |
-| Nhiệm vụ đang làm        | Hoàn thiện chuẩn hóa giao diện và nghiệm thu sản phẩm          |
-| Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học      |
-| Bị chặn / vướng mắc      | Không                                                          |
-| Xong / tổng nhiệm vụ     | **75 / 75 (100%)**                                             |
-| Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                           |
-| Lần cập nhật gần nhất    | **U-023**                                                      |
+| Mục                      | Giá trị                                                             |
+| :----------------------- | :------------------------------------------------------------------ |
+| Pha hiện tại             | **Interactive Effects & Retro Cyber Atmosphere (Hoàn tất 100%)**    |
+| Nhiệm vụ đang làm        | Nghiệm thu hệ thống hiệu ứng tương tác và hoàn thiện trải nghiệm số |
+| Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học           |
+| Bị chặn / vướng mắc      | Không                                                               |
+| Xong / tổng nhiệm vụ     | **76 / 76 (100%)**                                                  |
+| Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                                |
+| Lần cập nhật gần nhất    | **U-024**                                                           |
 
 ---
 
@@ -222,3 +222,4 @@
 | U-021 | Chuyển Đổi Bộ Chọn Sách Giáo Khoa Thành Dạng Danh Sách (Dropdown List) | Thiết kế thành phần TextbookSelector dạng danh sách chuẩn mực (Dropdown List) với tên đầy đủ, NXB, huy hiệu bài học tương thích (14/14 bài), dấu checkmark trực quan và nút xem lại nhanh; hỗ trợ tương tác bàn phím và click-outside; kiểm thử 26/26 pass, build dist/ thành công | Rà soát và loại bỏ các tuyên bố thông tư pháp lý    |
 | U-022 | Rà Soát & Loại Bỏ Triệt Để Các Cụm Từ Pháp Lý ("Thông tư", "Chuẩn hóa theo Thông tư") | Loại bỏ hoàn toàn mọi tham chiếu số hiệu thông tư và tuyên bố quy chuẩn pháp lý trên toàn bộ giao diện và mã nguồn (TextbookSelector, i18n); thay bằng thông điệp sư phạm an toàn "Hỗ trợ học sinh tự học và ôn tập kiến thức Tin học"; kiểm thử 26/26 pass, build production thành công | Hoàn thiện đóng gói & phát hành |
 | U-023 | Cài Đặt Skill Unslop & Chuẩn Hóa Giao Diện Theo 9 Bước (Spacing, Color, Icons, Copy, Type, Layout, Details, Visuals, Motion) | Cài đặt heydamir/unslop; kiểm toán toàn diện dấu hiệu AI (signs.md); loại bỏ nền hạt động gây xao nhãng; chuẩn hóa bảng màu neutral ramp (graphite/slate); gỡ bỏ emoji nhãn và dấu chấm than; làm dịu chuyển động hover/pulse; cố định chiều cao thẻ bài học ngay hàng thẳng lối (h-11, h-5, h-[52px]/h-[68px]); kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
+| U-024 | Tích Hợp Hệ Thống Hiệu Ứng Sống Động Tương Tác: Cyber Grid Canvas, Retro Flame, Mascot Dialogue & Micro-Interactions | Xây dựng canvas nền ma trận số học tương tác với trỏ chuột (thắp sáng điểm lưới và sóng ripple); kích hoạt chuyển động nhấp nháy ngọn lửa Streak (anim-flame), sao vàng 3 sao (anim-shimmer-star), nhịp thở thông báo (anim-pulse-glow) và con trỏ dòng lệnh terminal; bổ sung phản hồi hội thoại khi nhấp linh vật đồng hành; nâng cấp hiệu ứng nâng thẻ hover-pixel-lift và độ nảy phím retro; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
