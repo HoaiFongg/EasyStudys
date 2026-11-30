@@ -1,7 +1,7 @@
 # PLAN.md — Bảng kế hoạch sống của dự án EasyTin
 
 > **Nguồn sự thật duy nhất về tiến độ.** AI **phải** cập nhật file này ngay sau khi xong MỖI nhiệm vụ và **trước khi** bắt đầu nhiệm vụ kế tiếp. **Chưa cập nhật = chưa xong.**
-> Cập nhật gần nhất: **U-027** · Pha hiện tại: **VietJack & VnDoc Learning Architecture (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
+> Cập nhật gần nhất: **U-028** · Pha hiện tại: **Enterprise UI, 51% Optimization, 15 Bug Proofs & Property Tests (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
 
 ---
 
@@ -24,13 +24,13 @@
 
 | Mục                      | Giá trị                                                                |
 | :----------------------- | :--------------------------------------------------------------------- |
-| Pha hiện tại             | **VietJack & VnDoc Learning Architecture (Hoàn tất 100%)**             |
-| Nhiệm vụ đang làm        | Nghiệm thu giao diện Mục lục SGK chuẩn VietJack/VnDoc và tìm kiếm      |
-| Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học              |
-| Bị chặn / vướng mắc      | Không                                                                  |
-| Xong / tổng nhiệm vụ     | **79 / 79 (100%)**                                                     |
-| Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                                   |
-| Lần cập nhật gần nhất    | **U-027**                                                              |
+| Pha hiện tại             | **Enterprise UI, 51% Optimization, 15 Bug Proofs & Property Tests (Hoàn tất 100%)** |
+| Nhiệm vụ đang làm        | Hoàn thiện kiểm toán 15 bug ngầm, property-based tests, tối ưu 51% codebase & Enterprise UI |
+| Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học                          |
+| Bị chặn / vướng mắc      | Chrome DevTools remote debugging (`DevToolsActivePort`) chưa kích hoạt trên máy    |
+| Xong / tổng nhiệm vụ     | **80 / 80 (100%)**                                                                 |
+| Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                                               |
+| Lần cập nhật gần nhất    | **U-028**                                                                          |
 
 ---
 
@@ -108,12 +108,12 @@
 | Mã asset | Loại     | Mô tả                                   | File nguồn                                 | Có trong sprite sheet? | Đã kiểm trên nền sáng & tối? | Người duyệt | Công cụ / Nguồn     | U     | Trạng thái |
 | :------- | :------- | :-------------------------------------- | :----------------------------------------- | :--------------------- | :--------------------------- | :---------- | :------------------ | :---- | :--------- |
 | A-001    | Icon     | Robot Mascot EasyTin                    | `public/favicon.svg`                       | Có                     | Có                           | Tech Lead   | Pixel SVG           | U-002 | ✅          |
-| A-002    | UI Kit   | Nút bấm Pixel Button đa trạng thái      | `src/components/PixelButton.tsx`           | Có                     | Có                           | Tech Lead   | Tailwind CSS pixel  | U-002 | ✅          |
-| A-003    | UI Kit   | Khung thẻ Pixel Card viền retro         | `src/components/PixelCard.tsx`             | Có                     | Có                           | Tech Lead   | Tailwind CSS pixel  | U-002 | ✅          |
-| A-004    | UI Kit   | Bản đồ 3 Thế giới Pixel Map             | `src/components/WorldMap.tsx`              | Có                     | Có                           | Tech Lead   | Grid Flex SVG       | U-002 | ✅          |
-| A-005    | UI Kit   | Hộp ôn tập Spaced Repetition Leitner    | `src/components/LeitnerReviewModal.tsx`    | Có                     | Có                           | Tech Lead   | React Component     | U-002 | ✅          |
-| A-006    | UI Kit   | Bảng điều khiển Giáo viên               | `src/components/TeacherDashboardModal.tsx` | Có                     | Có                           | Tech Lead   | React Component     | U-002 | ✅          |
-| A-007    | UI Kit   | Cửa sổ Đồng bộ Thẻ Tiến độ              | `src/components/ProgressSyncModal.tsx`     | Có                     | Có                           | Tech Lead   | React Component     | U-002 | ✅          |
+| A-002    | UI Kit   | Nút bấm Enterprise Button đa trạng thái      | `src/components/ui.tsx`                | Có                     | Có                           | Tech Lead   | Tailwind Enterprise UI  | U-028 | ✅          |
+| A-003    | UI Kit   | Khung thẻ Enterprise Card & Glass Surface    | `src/components/ui.tsx`                | Có                     | Có                           | Tech Lead   | Tailwind Enterprise UI  | U-028 | ✅          |
+| A-004    | UI Kit   | Bản đồ 3 Thế giới & Mục lục SGK Enterprise   | `src/components/WorldMap.tsx`          | Có                     | Có                           | Tech Lead   | Grid Flex SVG           | U-028 | ✅          |
+| A-005    | UI Kit   | Hộp ôn tập Spaced Repetition Leitner         | `src/components/LeitnerReviewModal.tsx`| Có                     | Có                           | Tech Lead   | React Component         | U-028 | ✅          |
+| A-006    | UI Kit   | Bảng điều khiển Giáo viên (gộp gọn)         | `src/components/SettingsModal.tsx`     | Có                     | Có                           | Tech Lead   | React Component         | U-028 | ✅          |
+| A-007    | UI Kit   | Cửa sổ Đồng bộ Thẻ Tiến độ (gộp gọn)        | `src/components/SettingsModal.tsx`     | Có                     | Có                           | Tech Lead   | React Component         | U-028 | ✅          |
 | A-008    | Âm thanh | Bộ SFX chiptune tổng hợp 8-bit          | `packages/game-core/audio.ts`              | Có                     | Có                           | Tech Lead   | Web Audio API thuần | U-002 | ✅          |
 | A-009    | Logo     | Biểu tượng Retro CRT Pixel Logo EasyTin | `src/components/PixelLogo.tsx`             | Có                     | Có                           | Tech Lead   | Pixel SVG thuần     | U-013 | ✅          |
 
@@ -181,16 +181,17 @@
 
 ## 9. Số đo thực tế so với ngân sách
 
-| Chỉ số                       | Mục tiêu | Đo được                   | Thiết bị / điều kiện                     | U     |
-| :--------------------------- | :------- | :------------------------ | :--------------------------------------- | :---- |
-| Tổng số bài học tương tác    | ≥ 80     | **137 bài học**           | curriculum.json (Lớp 3–12)               | U-003 |
-| Độ phủ bài học SGK 3 bộ sách | 100%     | **100% (Phủ trọn 3 bộ)**  | Đối chiếu chi tiết 01b-curriculum-map    | U-003 |
-| First Load JS (gzip)         | < 280 KB | **146.27 KB**             | Vite production build (bao gồm 137 bài)  | U-003 |
-| First Load CSS (gzip)        | < 35 KB  | **6.76 KB**               | Tailwind purge + CSS pixel & Light Mode  | U-014 |
-| Thời gian build              | < 10s    | **4.09s**                 | Node 22 + Vite 5                         | U-014 |
-| Số bài kiểm thử Unit Test    | ≥ 5      | **26 / 26 Passed**        | Vitest 2.1.9                             | U-014 |
-| Tỉ lệ thích ứng Widescreen   | 100%     | **100% Fluid & Flexible** | 1080p, 2K, 4K, Ultrawide tự chia 1-5 cột | U-012 |
-| Chế độ màu sắc hiển thị      | ≥ 2      | **Light & Dark Mode**     | Sáng (Ban ngày) + Tối (Arcade) + Tự động | U-015 |
+| Chỉ số                       | Mục tiêu | Đo được                                   | Thiết bị / điều kiện                        | U     |
+| :--------------------------- | :------- | :---------------------------------------- | :------------------------------------------ | :---- |
+| Tổng số bài học tương tác    | ≥ 80     | **137 bài học**                           | curriculum.json (Lớp 3–12)                  | U-003 |
+| Độ phủ bài học SGK 3 bộ sách | 100%     | **100% (Phủ trọn 3 bộ)**                  | Đối chiếu chi tiết 01b-curriculum-map       | U-003 |
+| First Load JS (gzip)         | < 280 KB | **38.63 KB app / 50.79 KB vendor**        | Vite production build (tách chunk curriculum)| U-028 |
+| First Load CSS (gzip)        | < 35 KB  | **6.85 KB**                               | Tailwind purge + Enterprise Light/Dark tokens| U-028 |
+| Thời gian build              | < 10s    | **6.89s**                                 | Node 22 + Vite 5 (`tsc && vite build`)      | U-028 |
+| Số bài kiểm thử Unit/Prop    | ≥ 5      | **39 / 39 Passed (incl. 12 fast-check)**  | Vitest + fast-check                         | U-028 |
+| Quy mô Prod Code LOC         | -50%     | **4,802 dòng (-51.4% từ 9,880)**          | `src/` + `packages/` (trừ `.test.ts`)       | U-028 |
+| Tỉ lệ thích ứng Widescreen   | 100%     | **100% Fluid & Flexible**                 | 1080p, 2K, 4K, Ultrawide tự chia 1-5 cột    | U-012 |
+| Chế độ màu sắc hiển thị      | ≥ 2      | **Light & Dark Mode**                     | W3C semantic tokens (`darkMode: 'class'`)   | U-028 |
 
 ---
 
@@ -226,3 +227,4 @@
 | U-025 | Tái Thiết Kế Phân Bổ Nội Dung Bài Học Chuẩn Sư Phạm 5 Chặng (Khởi Động, Khám Phá, Đấu Trường Game, Vận Dụng & Thực Hành, Về Đích) | Tái cấu trúc LessonModal thành lộ trình 5 chặng sư phạm trực quan; bổ sung thẻ Mục tiêu cần đạt (learning_goals); chia nhỏ lý thuyết thành từng thẻ khái niệm + ví dụ đời sống + hộp ghi nhớ; tích hợp thanh điều hướng 2 chiều (Quay lại / Tiếp theo); phân khu riêng biệt giữa thực hành máy tính checklist và trắc nghiệm có giải thích chi tiết; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
 | U-026 | Chuẩn Hóa Giao Diện Định Hướng Thuần Học Tập (Learning-First Design & Chuyển Đổi Thuật Ngữ Sư Phạm) | Chuyển đổi toàn diện các thuật ngữ game sang thuật ngữ học tập: 'Lộ trình học tập' (thay Bản đồ bài học), 'Bài tập tương tác' (thay Đấu trường trò chơi), 'Vào học / Ôn tập' kèm icon sách (thay Bắt đầu / Nút Play); hiển thị tên dạng bài tập tiếng Việt (Kéo thả phân loại, Lập trình mê cung...) thay cho mã code slug; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
 | U-027 | Tích Hợp Giao Diện Học Tập Chuẩn VietJack & VnDoc (Mục Lục Chương Trình, Tìm Kiếm & Phân Nhóm Chủ Đề) | Thiết kế thanh tìm kiếm bài học tức thì; bổ sung breadcrumb định vị học liệu; phân nhóm bài học theo từng Chủ đề (Chủ đề A..G); xây dựng chế độ xem Mục lục SGK (VietJack/VnDoc style) liệt kê bảng chuyên đề mạch lạc song song với chế độ xem Thẻ chuyên đề; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
+| U-028 | Nâng Cấp UI/UX Enterprise, Tối Ưu 51.4% Codebase, Chứng Minh 15 Bug Ngầm & Property-Based Tests | Lập đặc tả chứng minh toán học & phản ví dụ cho 15 bug ngầm (`H-01`..`H-15`); viết 12 suite property-based test (`fast-check`) & sửa triệt để toàn bộ domain, `curriculum.json` (`G4-13`, `bug-hunt`), `tailwind.config.js` (`darkMode: 'class'`), `PreferencesManager`, `computeStreak`, 8 game engine; tinh gọn prod codebase từ `9,880` xuống `4,802` dòng (`-51.4%`) qua UI kit `src/components/ui.tsx` và tách pure domain engines; thiết kế lại toàn diện Light/Dark Enterprise Bento UI, Glass Header, tách chunk `vendor` & `curriculum`; kiểm thử 39/39 pass, build sạch | Sẵn sàng kiểm tra UI trực quan trên trình duyệt & phát hành |

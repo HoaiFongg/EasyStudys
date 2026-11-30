@@ -1,202 +1,124 @@
 import React, { useState } from 'react';
-import { PixelButton } from '../components/PixelButton';
+import { evaluateLogicPuzzle } from '../../packages/domain/gameEngine';
+import { Button, AlertBanner } from '../components/ui';
 import { sound } from '../../packages/game-core/audio';
 import { CheckCircle2, Zap } from 'lucide-react';
 
-interface LogicPuzzleGameProps {
-  config: {
-    bits_count?: number;
-    weights?: number[];
-    target_values?: number[];
-    puzzle_type?: string;
-  };
+interface LogicPuzzleProps {
+  config: { weights?: number[]; target_values?: number[]; puzzle_type?: string };
   onComplete: (score: number) => void;
 }
 
-export const LogicPuzzleGame: React.FC<LogicPuzzleGameProps> = ({ config, onComplete }) => {
-  const isGateType = config.puzzle_type === 'gate_circuit';
+export const LogicPuzzleGame: React.FC<LogicPuzzleProps> = ({ config, onComplete }) => {
+  const isGate = config.puzzle_type === 'gate_circuit';
+  const weights = config.weights?.length ? config.weights : [8, 4, 2, 1];
+  const targets = config.target_values?.length ? config.target_values : [5, 9, 13];
 
-  // --- Logic for Binary Switches ---
-  const weights = config.weights || [8, 4, 2, 1];
-  const targets = config.target_values || [5, 9, 13];
-  const [currentTargetIndex, setCurrentTargetIndex] = useState(0);
-  const [bits, setBits] = useState<number[]>([0, 0, 0, 0]);
+  const [targetIdx, setTargetIdx] = useState(0);
+  const [bits, setBits] = useState<number[]>(() => Array(weights.length).fill(0));
   const [solvedCount, setSolvedCount] = useState(0);
+  const [msg, setMsg] = useState<{ type: 'success' | 'warning'; msg: string } | null>(null);
 
-  // --- Logic for Logic Gates Circuit ---
   const [gateA, setGateA] = useState(1);
   const [gateB, setGateB] = useState(0);
-  const [selectedGate, setSelectedGate] = useState<'AND' | 'OR' | 'NOT'>('AND');
+  const [gate, setGate] = useState<'AND' | 'OR' | 'NOT'>('AND');
 
-  const toggleBit = (idx: number) => {
-    sound.playJump();
-    setBits((prev) => {
-      const next = [...prev];
-      next[idx] = next[idx] === 1 ? 0 : 1;
-      return next;
-    });
-  };
-
-  const currentSum = bits.reduce((acc, val, i) => acc + val * (weights[i] || 0), 0);
-  const targetVal = targets[currentTargetIndex] || 5;
+  const currentSum = evaluateLogicPuzzle(bits, weights);
+  const targetVal = targets[targetIdx] ?? targets[0];
 
   const checkBinary = () => {
     if (currentSum === targetVal) {
       sound.playCorrect();
       const nextSolved = solvedCount + 1;
       setSolvedCount(nextSolved);
-
-      if (currentTargetIndex + 1 < targets.length) {
-        setCurrentTargetIndex((c) => c + 1);
-        setBits([0, 0, 0, 0]);
+      if (targetIdx + 1 < targets.length) {
+        setTargetIdx((i) => i + 1);
+        setBits(Array(weights.length).fill(0));
+        setMsg({ type: 'success', msg: `Chính xác! Đã giải ${nextSolved}/${targets.length} mã.` });
       } else {
         sound.playVictory();
+        setMsg({ type: 'success', msg: 'Xuất sắc! Đã giải toàn bộ mã nhị phân.' });
         onComplete(1.0);
       }
     } else {
       sound.playMistake();
+      setMsg({ type: 'warning', msg: `Tổng hiện tại là ${currentSum}, cần đạt ${targetVal}.` });
     }
   };
 
-  // Logic Gate Evaluation
-  const computeGateOutput = () => {
-    if (selectedGate === 'AND') return gateA && gateB ? 1 : 0;
-    if (selectedGate === 'OR') return gateA || gateB ? 1 : 0;
-    if (selectedGate === 'NOT') return gateA ? 0 : 1;
-    return 0;
-  };
+  if (isGate) {
+    const out = gate === 'AND' ? (gateA && gateB ? 1 : 0) : gate === 'OR' ? (gateA || gateB ? 1 : 0) : gateA ? 0 : 1;
+    return (
+      <div className="flex flex-col items-center gap-5 py-2">
+        <div className="text-xs font-semibold text-[var(--text-muted)]">MÔ PHỎNG CỔNG LOGIC SỐ</div>
+        <div className="et-well rounded-xl p-5 flex items-center gap-4 flex-wrap justify-center">
+          <div className="flex flex-col gap-2">
+            <Button variant={gateA ? 'primary' : 'ghost'} size="sm" onClick={() => setGateA(gateA ? 0 : 1)}>Đầu vào A: {gateA}</Button>
+            {gate !== 'NOT' && (
+              <Button variant={gateB ? 'primary' : 'ghost'} size="sm" onClick={() => setGateB(gateB ? 0 : 1)}>Đầu vào B: {gateB}</Button>
+            )}
+          </div>
+          <span className="font-mono text-emerald-500">→</span>
+          <div className="flex flex-col items-center gap-2">
+            <span className="px-4 py-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-bold">Cổng {gate}</span>
+            <div className="flex gap-1">
+              {(['AND', 'OR', 'NOT'] as const).map((g) => (
+                <button key={g} onClick={() => setGate(g)} className={`px-2 py-0.5 text-[11px] rounded border cursor-pointer ${gate === g ? 'bg-emerald-600 text-white border-emerald-500' : 'et-well'}`}>
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+          <span className="font-mono text-emerald-500">→</span>
+          <div className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all ${out ? 'bg-amber-400 border-amber-300 text-slate-950 shadow-md' : 'et-well text-[var(--text-muted)]'}`}>
+            <Zap size={20} />
+          </div>
+        </div>
+        <Button variant="primary" size="md" onClick={() => { sound.playVictory(); onComplete(1.0); }}>
+          <CheckCircle2 size={15} /> Hoàn thành bài thí nghiệm
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="flex flex-col gap-6">
-      {!isGateType ? (
-        // Chế độ 1: Bật tắt 4-bit Nhị phân
-        <div className="flex flex-col items-center gap-5 bg-[#1a1c2c] p-6 border-3 border-[#5a6988]">
-          <div className="text-center">
-            <span className="text-xs text-[#8b9bb4]">MÃ SỐ BÍ MẬT CẦN MỞ KHÓA:</span>
-            <div className="font-pixel text-4xl text-[#fee761] mt-1">{targetVal}</div>
-            <div className="text-xs text-[#38b764] mt-1">
-              Đã mở được: {solvedCount} / {targets.length} mã
-            </div>
-          </div>
+    <div className="flex flex-col items-center gap-5 py-2">
+      <div className="text-center">
+        <span className="text-xs text-[var(--text-muted)]">MÃ SỐ CẦN BIỂU DIỄN NHỊ PHÂN:</span>
+        <div className="font-mono text-4xl font-bold text-amber-500 mt-1">{targetVal}</div>
+        <div className="text-xs text-emerald-500 mt-1">Tiến độ: {solvedCount}/{targets.length} mã</div>
+      </div>
 
-          {/* 4 Công tắc nhị phân */}
-          <div className="grid grid-cols-4 gap-3 w-full max-w-sm">
-            {weights.map((w, idx) => {
-              const isOn = bits[idx] === 1;
-              return (
-                <div
-                  key={idx}
-                  onClick={() => toggleBit(idx)}
-                  className={`p-3 border-3 cursor-pointer flex flex-col items-center justify-center transition-all ${
-                    isOn
-                      ? 'bg-[#2b5c3f] border-[#38b764] -translate-y-1 shadow-pixel'
-                      : 'bg-[#181425] border-[#3a4466] hover:border-[#5a6988]'
-                  }`}
-                >
-                  <span className="font-pixel text-xs text-[#8b9bb4] mb-1">+{w}</span>
-                  <div className={`w-8 h-8 rounded-full flex items-center justify-center font-pixel text-sm font-bold ${
-                    isOn ? 'bg-[#38b764] text-[#181425]' : 'bg-[#262b44] text-[#5a6988]'
-                  }`}>
-                    {bits[idx]}
-                  </div>
-                  <span className="text-[10px] mt-1 text-[#fee761] uppercase font-bold">
-                    {isOn ? 'BẬT (1)' : 'TẮT (0)'}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Tổng hiện tại & Nút kiểm tra */}
-          <div className="flex items-center gap-4">
-            <div className="text-sm font-bold">
-              Tổng hiện tại: <span className="font-pixel text-[#2ce8f5]">{currentSum}</span>
-            </div>
-            <PixelButton variant="primary" size="md" onClick={checkBinary}>
-              <CheckCircle2 size={16} /> Xác nhận mã
-            </PixelButton>
-          </div>
-        </div>
-      ) : (
-        // Chế độ 2: Mô phỏng Cổng Logic AND, OR, NOT
-        <div className="flex flex-col items-center gap-5 bg-[#1a1c2c] p-6 border-3 border-[#5a6988]">
-          <div className="text-xs text-[#8b9bb4]">MÔ PHỎNG MẠCH LOGIC ĐIỆN TỬ:</div>
-
-          {/* Sơ đồ mạch */}
-          <div className="flex items-center gap-4 bg-[#181425] p-5 border-2 border-[#3a4466]">
-            {/* Đầu vào A & B */}
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => { sound.playClick(); setGateA(gateA ? 0 : 1); }}
-                className={`px-3 py-1 font-pixel text-xs border-2 ${
-                  gateA ? 'bg-[#38b764] text-black border-[#a7f070]' : 'bg-[#262b44] text-[#8b9bb4] border-[#3a4466]'
-                }`}
-              >
-                Đầu vào A: {gateA}
-              </button>
-              {selectedGate !== 'NOT' && (
-                <button
-                  onClick={() => { sound.playClick(); setGateB(gateB ? 0 : 1); }}
-                  className={`px-3 py-1 font-pixel text-xs border-2 ${
-                    gateB ? 'bg-[#38b764] text-black border-[#a7f070]' : 'bg-[#262b44] text-[#8b9bb4] border-[#3a4466]'
-                  }`}
-                >
-                  Đầu vào B: {gateB}
-                </button>
-              )}
-            </div>
-
-            <div className="text-[#feae34] font-bold">──▶</div>
-
-            {/* Khối Cổng Logic */}
-            <div className="flex flex-col items-center gap-2">
-              <div className="text-xs font-black uppercase tracking-wider bg-[#5d275d] border-2 border-[#ea57b2] px-4 py-2 text-white">
-                CỔNG {selectedGate}
-              </div>
-              <div className="flex gap-1">
-                {(['AND', 'OR', 'NOT'] as const).map((g) => (
-                  <button
-                    key={g}
-                    onClick={() => { sound.playClick(); setSelectedGate(g); }}
-                    className={`px-2 py-0.5 text-[10px] font-bold border ${
-                      selectedGate === g ? 'bg-[#feae34] text-black border-white' : 'bg-[#262b44] text-[#8b9bb4]'
-                    }`}
-                  >
-                    {g}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="text-[#feae34] font-bold">──▶</div>
-
-            {/* Đầu ra bóng đèn */}
-            <div className="flex flex-col items-center">
-              <div className={`w-12 h-12 rounded-full border-3 flex items-center justify-center text-xl transition-all ${
-                computeGateOutput() === 1
-                  ? 'bg-[#fee761] border-white shadow-[0_0_15px_#fee761] text-black'
-                  : 'bg-[#262b44] border-[#3a4466] text-[#5a6988]'
-              }`}>
-                <Zap size={22} />
-              </div>
-              <span className="text-[10px] font-pixel text-[#8b9bb4] mt-1">
-                Đầu ra: {computeGateOutput()}
+      <div className="grid gap-3 w-full max-w-md" style={{ gridTemplateColumns: `repeat(${weights.length}, minmax(0, 1fr))` }}>
+        {weights.map((w, idx) => {
+          const isOn = bits[idx] === 1;
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                sound.playJump();
+                setBits((prev) => prev.map((v, i) => (i === idx ? (v ? 0 : 1) : v)));
+              }}
+              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 cursor-pointer transition-all ${
+                isOn ? 'border-emerald-500 bg-[var(--accent-soft)]' : 'et-well hover:border-[var(--border-strong)]'
+              }`}
+            >
+              <span className="font-mono text-xs text-[var(--text-muted)]">+{w}</span>
+              <span className={`w-8 h-8 rounded-full flex items-center justify-center font-mono font-bold text-sm ${isOn ? 'bg-emerald-600 text-white' : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'}`}>
+                {bits[idx] || 0}
               </span>
-            </div>
-          </div>
+              <span className="text-[10px] font-medium">{isOn ? 'BẬT (1)' : 'TẮT (0)'}</span>
+            </button>
+          );
+        })}
+      </div>
 
-          <PixelButton
-            variant="primary"
-            size="md"
-            onClick={() => {
-              sound.playVictory();
-              onComplete(1.0);
-            }}
-          >
-            <CheckCircle2 size={16} /> Hoàn thành bài thí nghiệm
-          </PixelButton>
-        </div>
-      )}
+      <div className="flex items-center gap-4">
+        <span className="text-sm font-medium">Tổng hiện tại: <strong className="font-mono text-sky-500">{currentSum}</strong></span>
+        <Button variant="primary" size="md" onClick={checkBinary}><CheckCircle2 size={15} /> Xác nhận</Button>
+      </div>
+      {msg && <AlertBanner type={msg.type} message={msg.msg} className="w-full max-w-md" />}
     </div>
   );
 };

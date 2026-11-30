@@ -1,85 +1,47 @@
 import { AvatarOption, Grade, UserAccount, UserProgressState } from './types';
-import { DEFAULT_PROGRESS } from './storage';
+import { createDefaultProgress } from './storage';
 
 export const AVATAR_OPTIONS: AvatarOption[] = [
-  {
-    id: 'tin_bot',
-    name: 'Tin Bot',
-    role: 'Robot Bạn Nhỏ',
-    icon: '🤖',
-    badgeColor: '#38b764',
-  },
-  {
-    id: 'cat_explorer',
-    name: 'Miu Thám Hiểm',
-    role: 'Nhà Khám Phá',
-    icon: '🐱',
-    badgeColor: '#feae34',
-  },
-  {
-    id: 'wizard_algo',
-    name: 'Pháp Sư Logic',
-    role: 'Bậc Thầy Thuật Toán',
-    icon: '🧙‍♂️',
-    badgeColor: '#2ce8f5',
-  },
-  {
-    id: 'astro_coder',
-    name: 'Phi Hành Gia Coder',
-    role: 'Du Hành Vũ Trụ',
-    icon: '🚀',
-    badgeColor: '#fca3ca',
-  },
-  {
-    id: 'fox_clever',
-    name: 'Cáo Thông Thái',
-    role: 'Tư Duy Nhạy Bén',
-    icon: '🦊',
-    badgeColor: '#f77622',
-  },
-  {
-    id: 'owl_scholar',
-    name: 'Cú Trí Tuệ',
-    role: 'Học Giả Uyên Bác',
-    icon: '🦉',
-    badgeColor: '#eb564b',
-  },
+  { id: 'tin_bot', name: 'Tin Bot', role: 'Robot Bạn Nhỏ', icon: '🤖', badgeColor: '#38b764' },
+  { id: 'cat_explorer', name: 'Miu Thám Hiểm', role: 'Nhà Khám Phá', icon: '🐱', badgeColor: '#feae34' },
+  { id: 'wizard_algo', name: 'Pháp Sư Logic', role: 'Bậc Thầy Thuật Toán', icon: '🧙‍♂️', badgeColor: '#2ce8f5' },
+  { id: 'astro_coder', name: 'Phi Hành Gia Coder', role: 'Du Hành Vũ Trụ', icon: '🚀', badgeColor: '#fca3ca' },
+  { id: 'fox_clever', name: 'Cáo Thông Thái', role: 'Tư Duy Nhạy Bén', icon: '🦊', badgeColor: '#f77622' },
+  { id: 'owl_scholar', name: 'Cú Trí Tuệ', role: 'Học Giả Uyên Bác', icon: '🦉', badgeColor: '#eb564b' },
 ];
+
+const MASCOT_ALIASES: Record<string, string> = {
+  tinbot: 'tin_bot',
+  cat: 'cat_explorer',
+  wizard: 'wizard_algo',
+  astro: 'astro_coder',
+  fox: 'fox_clever',
+  owl: 'owl_scholar',
+};
+
+export function resolveMascotId(id: string): string {
+  const mapped = MASCOT_ALIASES[id] || id;
+  return AVATAR_OPTIONS.some((a) => a.id === mapped) ? mapped : 'tin_bot';
+}
 
 const STORAGE_ACCOUNTS_KEY = 'easytin_accounts_v1';
 const STORAGE_ACTIVE_USER_KEY = 'easytin_active_user_id_v1';
-
-// Hỗ trợ in-memory fallback khi chạy trong môi trường kiểm thử Vitest hoặc Node.js
 const memoryStorage = new Map<string, string>();
 
-function getStorageItem(key: string): string | null {
+const storageOp = (op: 'get' | 'set' | 'rm', key: string, val?: string): string | null => {
   try {
     if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem(key);
+      if (op === 'get') return localStorage.getItem(key);
+      if (op === 'set' && val !== undefined) localStorage.setItem(key, val);
+      if (op === 'rm') localStorage.removeItem(key);
+      return null;
     }
   } catch {}
-  return memoryStorage.get(key) || null;
-}
-
-function setStorageItem(key: string, value: string): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(key, value);
-      return;
-    }
-  } catch {}
-  memoryStorage.set(key, value);
-}
-
-function removeStorageItem(key: string): void {
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(key);
-      return;
-    }
-  } catch {}
-  memoryStorage.delete(key);
-}
+  if (op === 'get') return memoryStorage.get(key) || null;
+  if (op === 'set' && val !== undefined) memoryStorage.set(key, val);
+  if (op === 'rm') memoryStorage.delete(key);
+  return null;
+};
 
 export function hashPassword(password: string): string {
   try {
@@ -90,97 +52,50 @@ export function hashPassword(password: string): string {
 }
 
 export function getRankTitle(xp: number, grade: Grade): string {
-  const isElementary = grade <= 5;
-  const isMiddle = grade >= 6 && grade <= 9;
-
-  if (xp < 300) {
-    return isElementary ? 'Mầm non Công nghệ' : 'Tập sự Khởi đầu';
-  }
-  if (xp < 1000) {
-    return isElementary ? 'Nhà Thám hiểm Nhí' : 'Trinh sát Dữ liệu';
-  }
-  if (xp < 2500) {
-    return isElementary ? 'Chiến sĩ Số hóa' : isMiddle ? 'Chiến binh Mã nguồn' : 'Kỹ sư Thuật toán';
-  }
-  if (xp < 5000) {
-    return isElementary ? 'Thợ săn Lỗi Code' : isMiddle ? 'Chuyên gia Thuật toán' : 'Kiến trúc sư Hệ thống';
-  }
-  return isElementary ? 'Đại hiệp Tin học' : 'Đại sứ Tri thức Số';
+  const isElem = grade <= 5;
+  const isMid = grade >= 6 && grade <= 9;
+  if (xp < 300) return isElem ? 'Mầm non Công nghệ' : 'Tập sự Khởi đầu';
+  if (xp < 1000) return isElem ? 'Nhà Thám hiểm Nhí' : 'Trinh sát Dữ liệu';
+  if (xp < 2500) return isElem ? 'Chiến sĩ Số hóa' : isMid ? 'Chiến binh Mã nguồn' : 'Kỹ sư Thuật toán';
+  if (xp < 5000) return isElem ? 'Thợ săn Lỗi Code' : isMid ? 'Chuyên gia Thuật toán' : 'Kiến trúc sư Hệ thống';
+  return isElem ? 'Đại hiệp Tin học' : 'Đại sứ Tri thức Số';
 }
 
 export class AccountManager {
-  /**
-   * Xóa toàn bộ dữ liệu tài khoản (Dành cho kiểm thử)
-   */
   static clearAll(): void {
-    removeStorageItem(STORAGE_ACCOUNTS_KEY);
-    removeStorageItem(STORAGE_ACTIVE_USER_KEY);
+    storageOp('rm', STORAGE_ACCOUNTS_KEY);
+    storageOp('rm', STORAGE_ACTIVE_USER_KEY);
   }
 
-  /**
-   * Lấy danh sách tất cả tài khoản đã lưu trên máy
-   */
   static getAccounts(): UserAccount[] {
     try {
-      const data = getStorageItem(STORAGE_ACCOUNTS_KEY);
+      const data = storageOp('get', STORAGE_ACCOUNTS_KEY);
       if (!data) return [];
-      const parsed = JSON.parse(data) as UserAccount[];
-      return Array.isArray(parsed) ? parsed : [];
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? (parsed as UserAccount[]) : [];
     } catch {
       return [];
     }
   }
 
-  /**
-   * Lưu danh sách tài khoản vào localStorage
-   */
   static saveAccounts(accounts: UserAccount[]): void {
-    try {
-      setStorageItem(STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
-    } catch (e) {
-      console.warn('Không thể lưu danh sách tài khoản', e);
-    }
+    storageOp('set', STORAGE_ACCOUNTS_KEY, JSON.stringify(accounts));
   }
 
-  /**
-   * Lấy ID tài khoản đang đăng nhập hiện tại
-   */
   static getActiveAccountId(): string | null {
-    try {
-      return getStorageItem(STORAGE_ACTIVE_USER_KEY);
-    } catch {
-      return null;
-    }
+    return storageOp('get', STORAGE_ACTIVE_USER_KEY);
   }
 
-  /**
-   * Đặt ID tài khoản đang đăng nhập (hoặc null nếu đăng xuất / dùng chế độ khách)
-   */
   static setActiveAccountId(id: string | null): void {
-    try {
-      if (id) {
-        setStorageItem(STORAGE_ACTIVE_USER_KEY, id);
-      } else {
-        removeStorageItem(STORAGE_ACTIVE_USER_KEY);
-      }
-    } catch (e) {
-      console.warn('Không thể cập nhật tài khoản đang hoạt động', e);
-    }
+    if (id) storageOp('set', STORAGE_ACTIVE_USER_KEY, id);
+    else storageOp('rm', STORAGE_ACTIVE_USER_KEY);
   }
 
-  /**
-   * Lấy đối tượng tài khoản đang đăng nhập hiện tại
-   */
   static getActiveAccount(): UserAccount | null {
     const activeId = this.getActiveAccountId();
-    if (!activeId) return null;
-    const accounts = this.getAccounts();
-    return accounts.find((a) => a.id === activeId) || null;
+    return activeId ? this.getAccounts().find((a) => a.id === activeId) || null : null;
   }
 
-  /**
-   * Tạo tài khoản học tập mới
-   */
   static createAccount(params: {
     username: string;
     password: string;
@@ -194,59 +109,29 @@ export class AccountManager {
     const fullName = params.fullName.trim();
     const password = params.password.trim();
 
-    if (!fullName || fullName.length < 2) {
-      return { success: false, error: 'Họ và tên người học phải có ít nhất 2 ký tự.' };
+    if (fullName.length < 2) return { success: false, error: 'Họ và tên người học phải có ít nhất 2 ký tự.' };
+    if (username.length < 3 || !/^[a-zA-Z0-9_.-]+$/.test(username)) {
+      return { success: false, error: 'Tên đăng nhập từ 3 ký tự, chỉ gồm chữ không dấu, số, gạch dưới hoặc gạch ngang.' };
     }
-
-    if (!username || username.length < 3) {
-      return { success: false, error: 'Tên đăng nhập phải có ít nhất 3 ký tự.' };
-    }
-
-    const usernameRegex = /^[a-zA-Z0-9_.-]+$/;
-    if (!usernameRegex.test(username)) {
-      return {
-        success: false,
-        error: 'Tên đăng nhập chỉ chứa chữ cái tiếng Anh không dấu, số, dấu gạch dưới hoặc gạch ngang.',
-      };
-    }
-
-    if (!password || password.length < 4) {
-      return { success: false, error: 'Mật khẩu bảo vệ tài khoản phải có ít nhất 4 ký tự.' };
-    }
-
+    if (password.length < 4) return { success: false, error: 'Mật khẩu phải có ít nhất 4 ký tự.' };
     if (!params.grade || params.grade < 3 || params.grade > 12) {
-      return { success: false, error: 'Vui lòng chọn khối lớp học hợp lệ từ Lớp 3 đến Lớp 12.' };
+      return { success: false, error: 'Vui lòng chọn khối lớp hợp lệ từ Lớp 3 đến Lớp 12.' };
     }
 
     const accounts = this.getAccounts();
-    const existing = accounts.find(
-      (a) => a.username.toLowerCase() === username.toLowerCase()
-    );
-
-    if (existing) {
-      return {
-        success: false,
-        error: `Tên đăng nhập "${username}" đã tồn tại trên máy này. Vui lòng chọn tên khác!`,
-      };
+    if (accounts.some((a) => a.username.toLowerCase() === username.toLowerCase())) {
+      return { success: false, error: `Tên đăng nhập "${username}" đã tồn tại trên máy này.` };
     }
 
     const now = new Date().toISOString();
-    const avatarId = params.avatarId || 'tin_bot';
+    const avatarId = resolveMascotId(params.avatarId || 'tin_bot');
     const avatarChoice = AVATAR_OPTIONS.find((a) => a.id === avatarId) || AVATAR_OPTIONS[0];
-
-    const initialProgress: UserProgressState = {
-      ...DEFAULT_PROGRESS,
-      selectedGrade: params.grade,
-      nickname: fullName,
-      avatar: {
-        base: avatarId,
-        hat: 'explorer_cap',
-        color: avatarChoice.badgeColor,
-      },
-    };
+    const initialProgress = createDefaultProgress(params.grade);
+    initialProgress.nickname = fullName;
+    initialProgress.avatar = { base: avatarId, hat: 'explorer_cap', color: avatarChoice.badgeColor };
 
     const newAccount: UserAccount = {
-      id: 'usr_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7),
+      id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       username,
       passwordHash: hashPassword(password),
       fullName,
@@ -262,56 +147,31 @@ export class AccountManager {
     accounts.push(newAccount);
     this.saveAccounts(accounts);
     this.setActiveAccountId(newAccount.id);
-
     return { success: true, account: newAccount };
   }
 
-  /**
-   * Đăng nhập vào tài khoản
-   */
-  static login(
-    username: string,
-    password: string
-  ): { success: boolean; account?: UserAccount; error?: string } {
-    const cleanUsername = username.trim().toLowerCase();
-    const cleanPassword = password.trim();
-
-    if (!cleanUsername || !cleanPassword) {
-      return { success: false, error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' };
-    }
+  static login(username: string, password: string): { success: boolean; account?: UserAccount; error?: string } {
+    const cleanU = username.trim().toLowerCase();
+    const cleanP = password.trim();
+    if (!cleanU || !cleanP) return { success: false, error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' };
 
     const accounts = this.getAccounts();
-    const account = accounts.find((a) => a.username.toLowerCase() === cleanUsername);
-
-    if (!account) {
-      return {
-        success: false,
-        error: `Không tìm thấy tài khoản "${username}". Bạn có thể tạo tài khoản mới nếu chưa có!`,
-      };
-    }
-
-    const targetHash = hashPassword(cleanPassword);
-    if (account.passwordHash !== targetHash) {
-      return { success: false, error: 'Mật khẩu không chính xác. Vui lòng thử lại!' };
+    const account = accounts.find((a) => a.username.toLowerCase() === cleanU);
+    if (!account) return { success: false, error: `Không tìm thấy tài khoản "${username}".` };
+    if (account.passwordHash !== hashPassword(cleanP)) {
+      return { success: false, error: 'Mật khẩu không chính xác. Vui lòng thử lại.' };
     }
 
     account.lastLoginAt = new Date().toISOString();
     this.saveAccounts(accounts);
     this.setActiveAccountId(account.id);
-
     return { success: true, account };
   }
 
-  /**
-   * Đăng xuất chuyển về chế độ khách
-   */
   static logout(): void {
     this.setActiveAccountId(null);
   }
 
-  /**
-   * Cập nhật tiến độ của tài khoản người học hiện tại
-   */
   static updateAccountProgress(accountId: string, progress: UserProgressState): void {
     const accounts = this.getAccounts();
     const idx = accounts.findIndex((a) => a.id === accountId);
@@ -322,62 +182,38 @@ export class AccountManager {
     }
   }
 
-  /**
-   * Chỉnh sửa thông tin hồ sơ tài khoản
-   */
   static updateProfile(
     accountId: string,
-    updates: {
-      fullName?: string;
-      grade?: Grade;
-      schoolName?: string;
-      className?: string;
-      avatarId?: string;
-      newPassword?: string;
-    }
+    updates: { fullName?: string; grade?: Grade; schoolName?: string; className?: string; avatarId?: string; newPassword?: string }
   ): { success: boolean; account?: UserAccount; error?: string } {
     const accounts = this.getAccounts();
     const account = accounts.find((a) => a.id === accountId);
-    if (!account) {
-      return { success: false, error: 'Không tìm thấy tài khoản cần chỉnh sửa.' };
-    }
+    if (!account) return { success: false, error: 'Không tìm thấy tài khoản.' };
 
     if (updates.fullName !== undefined) {
       const cleanName = updates.fullName.trim();
-      if (cleanName.length < 2) {
-        return { success: false, error: 'Họ và tên phải có ít nhất 2 ký tự.' };
-      }
+      if (cleanName.length < 2) return { success: false, error: 'Họ và tên phải có ít nhất 2 ký tự.' };
       account.fullName = cleanName;
       account.progress.nickname = cleanName;
     }
-
     if (updates.grade !== undefined) {
       account.grade = updates.grade;
       account.progress.selectedGrade = updates.grade;
     }
-
-    if (updates.schoolName !== undefined) {
-      account.schoolName = updates.schoolName.trim() || undefined;
-    }
-
-    if (updates.className !== undefined) {
-      account.className = updates.className.trim() || undefined;
-    }
-
+    if (updates.schoolName !== undefined) account.schoolName = updates.schoolName.trim() || undefined;
+    if (updates.className !== undefined) account.className = updates.className.trim() || undefined;
     if (updates.avatarId !== undefined) {
-      account.avatarId = updates.avatarId;
-      const avatarChoice = AVATAR_OPTIONS.find((a) => a.id === updates.avatarId);
-      if (avatarChoice) {
-        account.progress.avatar.base = updates.avatarId;
-        account.progress.avatar.color = avatarChoice.badgeColor;
+      const resolved = resolveMascotId(updates.avatarId);
+      account.avatarId = resolved;
+      const choice = AVATAR_OPTIONS.find((a) => a.id === resolved);
+      if (choice) {
+        account.progress.avatar.base = resolved;
+        account.progress.avatar.color = choice.badgeColor;
       }
     }
-
     if (updates.newPassword) {
       const cleanPass = updates.newPassword.trim();
-      if (cleanPass.length < 4) {
-        return { success: false, error: 'Mật khẩu mới phải có ít nhất 4 ký tự.' };
-      }
+      if (cleanPass.length < 4) return { success: false, error: 'Mật khẩu mới phải có ít nhất 4 ký tự.' };
       account.passwordHash = hashPassword(cleanPass);
     }
 
@@ -385,14 +221,8 @@ export class AccountManager {
     return { success: true, account };
   }
 
-  /**
-   * Xóa một tài khoản khỏi máy
-   */
   static deleteAccount(accountId: string): void {
-    const accounts = this.getAccounts().filter((a) => a.id !== accountId);
-    this.saveAccounts(accounts);
-    if (this.getActiveAccountId() === accountId) {
-      this.setActiveAccountId(null);
-    }
+    this.saveAccounts(this.getAccounts().filter((a) => a.id !== accountId));
+    if (this.getActiveAccountId() === accountId) this.setActiveAccountId(null);
   }
 }

@@ -1,168 +1,111 @@
 import React, { useState } from 'react';
-import { PixelButton } from '../components/PixelButton';
+import { QuizQuestion } from '../../packages/domain/types';
+import { evaluateBossHit } from '../../packages/domain/gameEngine';
+import { AlertBanner, Button } from '../components/ui';
 import { sound } from '../../packages/game-core/audio';
-import { Skull, Trophy } from 'lucide-react';
+import { Trophy, ArrowRight, RotateCcw } from 'lucide-react';
 
-interface Question {
-  question: string;
-  options: string[];
-  answer: number;
-  explanation: string;
-}
-
-interface BossQuizGameProps {
-  config: {
-    boss_name?: string;
-    boss_max_hp?: number;
-    player_max_hp?: number;
-    damage_per_hit?: number;
-  };
-  quizList?: Question[];
+interface BossQuizProps {
+  config: { boss_name?: string; boss_max_hp?: number; damage_per_hit?: number };
+  quizList?: QuizQuestion[];
   onComplete: (score: number) => void;
 }
 
-export const BossQuizGame: React.FC<BossQuizGameProps> = ({ config, quizList, onComplete }) => {
-  const bossName = config.boss_name || 'Hệ thống Thử thách Tổng hợp';
+const FALLBACK_QUIZ: QuizQuestion[] = [
+  {
+    question: 'Giao thức nào truyền tải siêu văn bản an toàn có mã hóa?',
+    options: ['HTTP', 'HTTPS', 'FTP', 'SMTP'],
+    answer: 1,
+    explanation: 'HTTPS dùng SSL/TLS để mã hóa dữ liệu truyền tải.',
+  },
+];
+
+export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComplete }) => {
+  const questions = quizList?.length ? quizList : FALLBACK_QUIZ;
+  const bossName = config.boss_name || 'Thử thách Tổng hợp';
   const maxHp = config.boss_max_hp || 100;
-  const questions: Question[] = quizList || [
-    {
-      question: 'Giao thức nào truyền tải siêu văn bản an toàn có mã hóa?',
-      options: ['HTTP', 'HTTPS', 'FTP', 'SMTP'],
-      answer: 1,
-      explanation: 'HTTPS sử dụng chứng chỉ SSL/TLS để mã hóa dữ liệu giữa trình duyệt và máy chủ.',
-    },
-    {
-      question: 'Độ phức tạp thuật toán tìm kiếm nhị phân trên mảng đã sắp xếp là:',
-      options: ['O(N)', 'O(log N)', 'O(N^2)', 'O(1)'],
-      answer: 1,
-      explanation: 'Binary Search chia đôi không gian tìm kiếm sau mỗi bước nên đạt O(log N).',
-    },
-    {
-      question: 'Thiết bị nào sau đây vừa là thiết bị vào vừa là thiết bị ra?',
-      options: ['Bàn phím', 'Màn hình cảm ứng', 'Chuột', 'Máy in'],
-      answer: 1,
-      explanation: 'Màn hình cảm ứng vừa hiển thị (ra) vừa nhận thao tác chạm ngón tay (vào).',
-    },
-    {
-      question: 'Dữ liệu được dùng để huấn luyện mô hình trí tuệ nhân tạo gọi là:',
-      options: ['Training data', 'Test data', 'Hidden data', 'Cache data'],
-      answer: 0,
-      explanation: 'Training data (Dữ liệu huấn luyện) dùng để máy học các trọng số và đặc trưng.',
-    },
-  ];
 
   const [qIndex, setQIndex] = useState(0);
-  const [bossHp, setBossHp] = useState(maxHp);
-  const [playerHp, setPlayerHp] = useState(100);
+  const [correctCount, setCorrectCount] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
-  const [answered, setAnswered] = useState(false);
   const [gameOver, setGameOver] = useState(false);
 
   const curQ = questions[qIndex];
+  const { bossHp, percentageDefeated, score } = evaluateBossHit(maxHp, questions.length, correctCount, config.damage_per_hit);
 
-  const handleSelectOption = (idx: number) => {
-    if (answered || gameOver) return;
-    setSelectedOpt(idx);
-    setAnswered(true);
-
-    if (idx === curQ?.answer) {
+  const handleSelect = (optIdx: number) => {
+    if (selectedOpt !== null || gameOver) return;
+    setSelectedOpt(optIdx);
+    const hit = optIdx === curQ.answer;
+    if (hit) {
       sound.playCorrect();
-      const dmg = Math.ceil(maxHp / questions.length);
-      const newBossHp = Math.max(0, bossHp - dmg);
-      setBossHp(newBossHp);
-
-      if (newBossHp <= 0) {
-        sound.playVictory();
-        setGameOver(true);
-        onComplete(1.0);
-      }
+      setCorrectCount((c) => c + 1);
     } else {
       sound.playMistake();
-      setPlayerHp((hp) => Math.max(0, hp - 25));
     }
   };
 
-  const handleNextQuestion = () => {
+  const handleNext = () => {
     sound.playClick();
-    setSelectedOpt(null);
-    setAnswered(false);
     if (qIndex + 1 < questions.length) {
       setQIndex((i) => i + 1);
+      setSelectedOpt(null);
     } else {
       setGameOver(true);
-      onComplete(bossHp <= 0 ? 1.0 : 0.6);
+      sound.playVictory();
+      onComplete(score);
     }
+  };
+
+  const handleRestart = () => {
+    setQIndex(0);
+    setCorrectCount(0);
+    setSelectedOpt(null);
+    setGameOver(false);
   };
 
   return (
-    <div className="flex flex-col gap-6 bg-[#1a1c2c] p-6 border-3 border-[#5a6988]">
-      {/* Giao diện Thử thách Tổng kết */}
-      <div className="flex flex-col md:flex-row items-center justify-between gap-6 bg-[#181425] p-5 border-2 border-[#3a4466]">
-        {/* TinTin Player */}
-        <div className="flex items-center gap-3 w-full md:w-auto">
-          <div className="text-3xl">🤖</div>
-          <div className="flex-1">
-            <div className="font-pixel text-xs text-[#38b764]">TinTin (Level Max)</div>
-            <div className="w-32 h-3 bg-[#262b44] border border-[#5a6988] mt-1 overflow-hidden">
-              <div
-                className="h-full bg-[#38b764] transition-all duration-300"
-                style={{ width: `${playerHp}%` }}
-              ></div>
-            </div>
-            <div className="text-[10px] text-[#8b9bb4] mt-0.5">HP: {playerHp}/100</div>
-          </div>
+    <div className="space-y-4">
+      <div className="et-well rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-semibold text-amber-500">{bossName}</div>
+          <div className="text-[11px] text-[var(--text-muted)]">Hoàn thành từng câu hỏi để chinh phục cột mốc</div>
         </div>
-
-        <div className="font-pixel text-xl text-[#e43b44] animate-pulse">VS</div>
-
-        {/* Glitch Byte Boss */}
-        <div className="flex items-center gap-3 w-full md:w-auto justify-end">
-          <div className="flex-1 text-right">
-            <div className="font-pixel text-xs text-[#f77622]">{bossName}</div>
-            <div className="w-32 h-3 bg-[#262b44] border border-[#5a6988] mt-1 overflow-hidden ml-auto">
-              <div
-                className="h-full bg-[#e43b44] transition-all duration-300"
-                style={{ width: `${(bossHp / maxHp) * 100}%` }}
-              ></div>
-            </div>
-            <div className="text-[10px] text-[#8b9bb4] mt-0.5">HP: {bossHp}/{maxHp}</div>
+        <div className="w-full sm:w-56">
+          <div className="flex justify-between text-[11px] font-mono mb-1">
+            <span>Tiến độ chinh phục</span>
+            <span className="text-emerald-500 font-semibold">{percentageDefeated}%</span>
           </div>
-          <div className="text-3xl animate-bounce">👾</div>
+          <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden">
+            <div className="h-full bg-emerald-500 transition-all duration-300" style={{ width: `${percentageDefeated}%` }} />
+          </div>
         </div>
       </div>
 
-      {/* Màn câu hỏi RPG */}
       {!gameOver && curQ ? (
-        <div className="flex flex-col gap-4">
-          {/* Hộp câu hỏi được highlight nổi bật */}
-          <div className="bg-[#242b45] border-l-4 border-[#fee761] p-4 border-2 border-[#5a6988] shadow-pixel-sm">
-            <div className="flex items-start gap-2.5">
-              <span className="px-2 py-0.5 bg-[#fee761] text-[#181425] font-black text-xs uppercase tracking-wider shrink-0 mt-0.5 shadow-pixel-sm">
-                CÂU HỎI {qIndex + 1}/{questions.length}
-              </span>
-              <span className="text-sm sm:text-base font-bold text-white leading-relaxed">
-                {curQ.question}
-              </span>
-            </div>
+        <div className="space-y-3">
+          <div className="et-well rounded-xl p-4 text-sm font-semibold">
+            <span className="font-mono text-emerald-500 mr-2">Câu {qIndex + 1}/{questions.length}.</span>
+            {curQ.question}
           </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {curQ.options.map((opt, idx) => {
-              const isSelected = selectedOpt === idx;
+              const answered = selectedOpt !== null;
               const isCorrect = idx === curQ.answer;
+              const isSelected = selectedOpt === idx;
               return (
                 <button
                   key={idx}
-                  onClick={() => handleSelectOption(idx)}
                   disabled={answered}
-                  className={`p-3 text-left text-xs font-bold border-2 transition-all ${
+                  onClick={() => handleSelect(idx)}
+                  className={`p-3 rounded-xl border text-left text-xs font-medium transition-all cursor-pointer ${
                     answered
                       ? isCorrect
-                        ? 'bg-[#193c3e] border-[#38b764] text-[#a7f070]'
+                        ? 'border-emerald-500 bg-emerald-500/15 text-emerald-500 font-semibold'
                         : isSelected
-                        ? 'bg-[#3e2731] border-[#e43b44] text-[#f6757a]'
-                        : 'bg-[#262b44] border-[#3a4466] text-[#8b9bb4]'
-                      : 'bg-[#262b44] border-[#5a6988] text-white hover:border-[#fee761]'
+                        ? 'border-rose-500 bg-rose-500/15 text-rose-500'
+                        : 'et-well opacity-55'
+                      : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                   }`}
                 >
                   {opt}
@@ -170,37 +113,27 @@ export const BossQuizGame: React.FC<BossQuizGameProps> = ({ config, quizList, on
               );
             })}
           </div>
-
-          {answered && (
-            <div className="flex items-center justify-between pt-2">
-              <div className="text-xs text-[#c0cbdc] italic">
-                {selectedOpt === curQ.answer ? '✨ Trả lời chính xác!' : '⚠️ Câu trả lời chưa chính xác!'}
-              </div>
-              <PixelButton variant="primary" size="sm" onClick={handleNextQuestion}>
-                Tiếp tục câu hỏi ▶
-              </PixelButton>
+          {selectedOpt !== null && (
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <AlertBanner
+                type={selectedOpt === curQ.answer ? 'success' : 'info'}
+                message={curQ.explanation}
+                className="flex-1"
+              />
+              <Button variant="primary" size="sm" onClick={handleNext} className="shrink-0">
+                <span>Tiếp</span> <ArrowRight size={14} />
+              </Button>
             </div>
           )}
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 py-6 text-center">
-          {bossHp <= 0 ? (
-            <>
-              <Trophy className="text-[#fee761]" size={48} />
-              <div className="text-xl font-black text-[#38b764] uppercase tracking-wider">XUẤT SẮC HOÀN THÀNH THỬ THÁCH TỔNG KẾT!</div>
-              <div className="text-xs text-[#c0cbdc] max-w-md">
-                Chúc mừng em đã hoàn thành xuất sắc toàn bộ nội dung ôn tập và đánh giá năng lực!
-              </div>
-            </>
-          ) : (
-            <>
-              <Skull className="text-[#e43b44]" size={48} />
-              <div className="text-lg font-black text-[#e43b44] uppercase tracking-wider">KẾT THÚC BÀI ĐÁNH GIÁ!</div>
-              <div className="text-xs text-[#c0cbdc]">
-                Điểm số bài làm: {100 - bossHp}%. Em hãy ôn tập lại các bài học để đạt kết quả tốt hơn nhé!
-              </div>
-            </>
-          )}
+        <div className="text-center py-6 space-y-3">
+          <Trophy size={40} className="mx-auto text-amber-500" />
+          <div className="text-base font-bold">
+            Kết quả thử thách: {correctCount}/{questions.length} câu đúng ({Math.round(score * 100)}%)
+          </div>
+          <div className="text-xs text-[var(--text-muted)]">Còn lại HP thử thách: {bossHp}/{maxHp}</div>
+          <Button variant="ghost" size="sm" onClick={handleRestart}><RotateCcw size={13} /> Thử lại</Button>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { ThemeManager, ThemeMode } from '../packages/domain/theme';
+import { PreferencesManager } from '../packages/domain/preferences';
 
 interface ThemeContextType {
   theme: ThemeMode;
@@ -22,6 +23,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 
   useEffect(() => {
+    PreferencesManager.applyCurrent();
     ThemeManager.applyTheme(theme);
     setEffectiveTheme(ThemeManager.getEffectiveTheme(theme));
 
@@ -43,9 +45,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const toggleTheme = () => {
-    const currentEffective = ThemeManager.getEffectiveTheme(theme);
-    const next: ThemeMode = currentEffective === 'light' ? 'dark' : 'light';
-    setTheme(next);
+    const next = ThemeManager.toggleTheme(theme);
+    setThemeState(next);
+    setEffectiveTheme(ThemeManager.getEffectiveTheme(next));
   };
 
   return (

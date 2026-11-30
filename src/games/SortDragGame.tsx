@@ -1,232 +1,119 @@
 import React, { useState } from 'react';
-import { PixelButton } from '../components/PixelButton';
+import { scoreSortDrag } from '../../packages/domain/gameEngine';
+import { Button, AlertBanner } from '../components/ui';
 import { sound } from '../../packages/game-core/audio';
 import { CheckCircle2, RotateCcw, Lightbulb } from 'lucide-react';
 
-interface Group {
-  id: string;
-  name: string;
-}
+interface Group { id: string; name: string; }
+interface Item { id: string; name: string; group: string; icon?: string; }
 
-interface Item {
-  id: string;
-  name: string;
-  group: string;
-  icon?: string;
-}
+const DEFAULT_GROUPS: Group[] = [{ id: 'in', name: 'Thiết bị Vào' }, { id: 'out', name: 'Thiết bị Ra' }];
+const DEFAULT_ITEMS: Item[] = [
+  { id: 'mouse', name: 'Chuột', group: 'in', icon: '🖱️' },
+  { id: 'keyboard', name: 'Bàn phím', group: 'in', icon: '⌨️' },
+  { id: 'monitor', name: 'Màn hình', group: 'out', icon: '🖥️' },
+  { id: 'speaker', name: 'Loa', group: 'out', icon: '🔊' },
+];
 
-interface SortDragGameProps {
-  config: {
-    groups?: Group[];
-    items?: Item[];
-  };
-  onComplete: (score: number) => void;
-}
+export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[] }; onComplete: (score: number) => void }> = ({
+  config, onComplete,
+}) => {
+  const groups = config.groups?.length ? config.groups : DEFAULT_GROUPS;
+  const items = config.items?.length ? config.items : DEFAULT_ITEMS;
 
-export const SortDragGame: React.FC<SortDragGameProps> = ({ config, onComplete }) => {
-  const groups = config.groups || [
-    { id: 'in', name: 'Thiết bị Vào' },
-    { id: 'out', name: 'Thiết bị Ra' },
-  ];
-  const items = config.items || [
-    { id: 'mouse', name: 'Chuột', group: 'in', icon: '🖱️' },
-    { id: 'keyboard', name: 'Bàn phím', group: 'in', icon: '⌨️' },
-    { id: 'monitor', name: 'Màn hình', group: 'out', icon: '🖥️' },
-    { id: 'speaker', name: 'Loa', group: 'out', icon: '🔊' },
-  ];
-
-  const [selectedItemId, setSelectedItemId] = useState<string | null>(items[0]?.id || null);
+  const [selectedId, setSelectedId] = useState<string | null>(items[0]?.id || null);
   const [placements, setPlacements] = useState<Record<string, string>>({});
-  const [hintCount, setHintCount] = useState(3);
+  const [hints, setHints] = useState(3);
   const [submitted, setSubmitted] = useState(false);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ type: 'success' | 'warning'; text: string } | null>(null);
 
-  const handlePlace = (groupId: string) => {
-    if (!selectedItemId) return;
+  const placeIn = (groupId: string) => {
+    if (!selectedId || submitted) return;
     sound.playJump();
-    setPlacements((prev) => ({
-      ...prev,
-      [selectedItemId]: groupId,
-    }));
-
-    // Find next unplaced item
-    const nextUnplaced = items.find((it) => it.id !== selectedItemId && !placements[it.id]);
-    if (nextUnplaced) {
-      setSelectedItemId(nextUnplaced.id);
-    }
+    const next = { ...placements, [selectedId]: groupId };
+    setPlacements(next);
+    const rem = items.find((i) => !next[i.id]);
+    if (rem) setSelectedId(rem.id);
   };
 
-  const handleUseHint = () => {
-    if (hintCount <= 0 || !selectedItemId) return;
-    sound.playClick();
-    const currentItem = items.find((i) => i.id === selectedItemId);
-    if (currentItem) {
-      setPlacements((prev) => ({
-        ...prev,
-        [currentItem.id]: currentItem.group,
-      }));
-      setHintCount((c) => c - 1);
-    }
+  const useHint = () => {
+    if (hints <= 0 || submitted) return;
+    const cand = items.find((i) => i.id === selectedId && placements[i.id] !== i.group) || items.find((i) => placements[i.id] !== i.group);
+    if (!cand) return;
+    const next = { ...placements, [cand.id]: cand.group };
+    setPlacements(next);
+    setHints((h) => h - 1);
+    setSelectedId(items.find((i) => !next[i.id])?.id || cand.id);
   };
 
-  const handleReset = () => {
-    sound.playClick();
-    setPlacements({});
-    setSelectedItemId(items[0]?.id || null);
-    setSubmitted(false);
-    setFeedback(null);
-  };
-
-  const handleSubmit = () => {
-    let correct = 0;
-    items.forEach((it) => {
-      if (placements[it.id] === it.group) {
-        correct++;
-      }
-    });
-
-    const score = correct / items.length;
+  const submit = () => {
+    const score = scoreSortDrag(items, placements);
+    const correct = items.filter((i) => placements[i.id] === i.group).length;
     setSubmitted(true);
-
-    if (score >= 0.8) {
-      sound.playCorrect();
-      setFeedback(`Xuất sắc! Em đã xếp đúng ${correct}/${items.length} món đồ!`);
-    } else {
-      sound.playMistake();
-      setFeedback(`Em đúng được ${correct}/${items.length}. Hãy thử bấm "Làm lại" để đạt 100% nhé!`);
-    }
-
+    if (score >= 0.8) { sound.playCorrect(); setMsg({ type: 'success', text: `Chính xác ${correct}/${items.length} mục!` }); }
+    else { sound.playMistake(); setMsg({ type: 'warning', text: `Đúng ${correct}/${items.length}. Bấm Làm lại để cải thiện nhé.` }); }
     onComplete(score);
   };
 
-  const allPlaced = items.every((it) => placements[it.id]);
+  const reset = () => { setPlacements({}); setSelectedId(items[0]?.id || null); setSubmitted(false); setMsg(null); };
 
   return (
-    <div className="flex flex-col gap-5">
-      {/* Thanh công cụ */}
-      <div className="flex items-center justify-between bg-[#1f2438] p-3 border-2 border-[#3a4466]">
-        <div className="text-xs text-[#8b9bb4]">
-          <span className="text-[#38b764] font-bold">Cách chơi:</span> Chọn món đồ bên dưới rồi bấm vào Nhóm tương ứng.
-        </div>
-        <div className="flex items-center gap-2">
-          <PixelButton
-            variant="ghost"
-            size="sm"
-            onClick={handleUseHint}
-            disabled={hintCount <= 0 || submitted}
-          >
-            <Lightbulb size={14} className="text-[#feae34]" /> Gợi ý ({hintCount})
-          </PixelButton>
-          <PixelButton variant="ghost" size="sm" onClick={handleReset}>
-            <RotateCcw size={14} /> Làm lại
-          </PixelButton>
+    <div className="space-y-4">
+      <div className="et-well rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs text-[var(--text-secondary)]">Chọn thẻ bên dưới rồi nhấp vào nhóm đích tương ứng.</span>
+        <div className="flex gap-2">
+          <Button variant="ghost" size="sm" onClick={useHint} disabled={hints <= 0 || submitted}><Lightbulb size={13} className="text-amber-500" /> Gợi ý ({hints})</Button>
+          <Button variant="ghost" size="sm" onClick={reset}><RotateCcw size={13} /> Làm lại</Button>
         </div>
       </div>
 
-      {/* Danh sách các nhóm đích */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {groups.map((group) => {
-          const placedInThisGroup = items.filter((it) => placements[it.id] === group.id);
+      <div className={`grid grid-cols-1 ${groups.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'} gap-3`}>
+        {groups.map((g) => {
+          const list = items.filter((it) => placements[it.id] === g.id);
           return (
-            <div
-              key={group.id}
-              onClick={() => !submitted && handlePlace(group.id)}
-              className="border-3 border-dashed border-[#5a6988] bg-[#1a1c2c] p-4 min-h-[160px] flex flex-col justify-between cursor-pointer hover:border-[#38b764] transition-colors"
-            >
-              <div className="flex items-center justify-between border-b border-[#3a4466] pb-2 mb-3">
-                <span className="text-xs font-black text-[#fee761] uppercase tracking-wide">{group.name}</span>
-                <span className="text-xs text-[#8b9bb4]">{placedInThisGroup.length} món</span>
+            <div key={g.id} onClick={() => placeIn(g.id)} className="et-well rounded-xl border-dashed border-2 border-[var(--border-strong)] hover:border-emerald-500/60 p-4 min-h-[120px] cursor-pointer">
+              <div className="flex justify-between text-xs font-semibold border-b border-[var(--border-subtle)] pb-2 mb-2.5">
+                <span className="text-emerald-500">{g.name}</span>
+                <span className="font-mono text-[var(--text-muted)]">{list.length}</span>
               </div>
-
-              {/* Items placed in this group */}
-              <div className="flex flex-wrap gap-2">
-                {placedInThisGroup.map((it) => (
-                  <div
-                    key={it.id}
-                    className="flex items-center gap-1.5 bg-[#262b44] border-2 border-[#5a6988] px-2.5 py-1 text-xs text-white"
-                  >
-                    <span>{it.icon || '📦'}</span>
-                    <span className="font-semibold">{it.name}</span>
-                    {submitted && (
-                      <span className="text-xs ml-1">
-                        {it.group === group.id ? '✅' : '❌'}
-                      </span>
-                    )}
-                  </div>
-                ))}
-                {placedInThisGroup.length === 0 && (
-                  <div className="text-xs text-[#5a6988] italic py-6 text-center w-full">
-                    Bấm vào đây để xếp món đang chọn vào nhóm này
-                  </div>
-                )}
-              </div>
-
-              {!submitted && (
-                <div className="mt-2 text-right">
-                  <span className="text-[10px] text-[#38b764] uppercase font-bold">
-                    + Xếp vào nhóm này
+              <div className="flex flex-wrap gap-1.5">
+                {list.map((it) => (
+                  <span key={it.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-xs">
+                    {it.icon || '•'} {it.name} {submitted && (it.group === g.id ? '✓' : '✕')}
                   </span>
-                </div>
-              )}
+                ))}
+                {!list.length && <span className="text-xs text-[var(--text-muted)] italic py-3 w-full text-center">Nhấp vào đây để xếp</span>}
+              </div>
             </div>
           );
         })}
       </div>
 
-      {/* Khay đồ vật cần xếp */}
-      <div>
-        <div className="text-xs font-black text-[#8b9bb4] uppercase tracking-wider mb-2">ĐỒ VẬT CẦN PHÂN LOẠI:</div>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          {items.map((it) => {
-            const isPlaced = !!placements[it.id];
-            const isSelected = selectedItemId === it.id;
-            return (
-              <div
-                key={it.id}
-                onClick={() => {
-                  if (!submitted) {
-                    sound.playClick();
-                    setSelectedItemId(it.id);
-                  }
-                }}
-                className={`p-2.5 border-2 cursor-pointer flex items-center gap-2 transition-all ${
-                  isSelected
-                    ? 'border-[#fee761] bg-[#3a4466] -translate-y-1 shadow-pixel'
-                    : isPlaced
-                    ? 'border-[#3a4466] bg-[#1a1c2c] opacity-60'
-                    : 'border-[#5a6988] bg-[#262b44] hover:border-[#8b9bb4]'
-                }`}
-              >
-                <span className="text-xl">{it.icon || '📦'}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold truncate">{it.name}</div>
-                  <div className="text-[10px] text-[#8b9bb4]">
-                    {isPlaced ? 'Đã xếp' : 'Chưa xếp'}
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {items.map((it) => (
+          <button
+            key={it.id}
+            type="button"
+            disabled={submitted}
+            onClick={() => { sound.playClick(); setSelectedId(it.id); }}
+            className={`p-2.5 rounded-xl border text-left flex items-center gap-2 cursor-pointer ${
+              selectedId === it.id ? 'border-emerald-500 bg-[var(--accent-soft)]' : placements[it.id] ? 'et-well opacity-55' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+            }`}
+          >
+            <span>{it.icon || '📦'}</span>
+            <div className="min-w-0">
+              <div className="text-xs font-semibold truncate">{it.name}</div>
+              <div className="text-[10px] text-[var(--text-muted)]">{placements[it.id] ? 'Đã xếp' : 'Chưa xếp'}</div>
+            </div>
+          </button>
+        ))}
       </div>
 
-      {/* Nút nộp bài & Kết quả */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-        {feedback && (
-          <div className="text-xs font-bold text-[#fee761] bg-[#1f2438] px-3 py-2 border border-[#feae34]">
-            {feedback}
-          </div>
-        )}
-        <div className="ml-auto">
-          <PixelButton
-            variant="primary"
-            size="md"
-            onClick={handleSubmit}
-            disabled={!allPlaced || submitted}
-          >
-            <CheckCircle2 size={16} /> Kiểm tra kết quả
-          </PixelButton>
-        </div>
+      {msg && <AlertBanner type={msg.type} message={msg.text} />}
+      <div className="flex justify-end">
+        <Button variant="primary" size="md" onClick={submit} disabled={!items.every((i) => placements[i.id]) || submitted}>
+          <CheckCircle2 size={14} /> Kiểm tra
+        </Button>
       </div>
     </div>
   );

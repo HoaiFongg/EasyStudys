@@ -4,44 +4,44 @@ import { CurriculumNode, CurriculumWorld, Grade, UserAccount, UserProgressState 
 import { LocalStorageAdapter } from '../packages/domain/storage';
 import { AccountManager } from '../packages/domain/account';
 import { LeitnerManager } from '../packages/domain/mastery';
+import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak';
 import { Header } from './components/Header';
 import { WorldMap } from './components/WorldMap';
 import { AboutPage } from './components/AboutPage';
 import { AmbientPixelCanvas } from './components/AmbientPixelCanvas';
 import { LessonModal } from './components/LessonModal';
 import { LeitnerReviewModal } from './components/LeitnerReviewModal';
-import { TeacherDashboardModal } from './components/TeacherDashboardModal';
-import { ProgressSyncModal } from './components/ProgressSyncModal';
 import { AuthModal } from './components/AuthModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { SettingsModal } from './components/SettingsModal';
 import { sound } from '../packages/game-core/audio';
 import { useI18n } from './i18nContext';
-import { useTheme } from './ThemeContext';
+
+function withUpdatedStreak(state: UserProgressState): UserProgressState {
+  const today = getTodayIsoDate();
+  if (state.lastActiveDate === today) return state;
+  return {
+    ...state,
+    streakDays: computeUpdatedStreak(state.streakDays, state.lastActiveDate, today),
+    lastActiveDate: today,
+  };
+}
 
 export const App: React.FC = () => {
   const { t } = useI18n();
-  const { effectiveTheme } = useTheme();
-  const isLight = effectiveTheme === 'light';
   const [currentView, setCurrentView] = useState<'curriculum' | 'about'>('curriculum');
-  const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() =>
-    AccountManager.getActiveAccount()
-  );
-
+  const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => AccountManager.getActiveAccount());
   const [progress, setProgress] = useState<UserProgressState>(() => {
     const active = AccountManager.getActiveAccount();
-    return active ? active.progress : LocalStorageAdapter.loadProgress();
+    return withUpdatedStreak(active ? active.progress : LocalStorageAdapter.loadProgress());
   });
 
   const [activeNode, setActiveNode] = useState<CurriculumNode | null>(null);
-  const [showReviewModal, setShowReviewModal] = useState<boolean>(false);
-  const [showTeacherModal, setShowTeacherModal] = useState<boolean>(false);
-  const [showSyncModal, setShowSyncModal] = useState<boolean>(false);
-  const [showAuthModal, setShowAuthModal] = useState<boolean>(false);
-  const [showProfileModal, setShowProfileModal] = useState<boolean>(false);
-  const [showSettingsModal, setShowSettingsModal] = useState<boolean>(false);
+  const [showReview, setShowReview] = useState(false);
+  const [showAuth, setShowAuth] = useState(false);
+  const [showProfile, setShowProfile] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
 
-  // Lưu tiến độ học tập tương ứng với tài khoản đăng nhập hoặc chế độ khách
   useEffect(() => {
     if (currentAccount) {
       AccountManager.updateAccountProgress(currentAccount.id, progress);
@@ -52,95 +52,45 @@ export const App: React.FC = () => {
 
   const worlds = curriculumData.worlds as CurriculumWorld[];
   const nodes = curriculumData.nodes as CurriculumNode[];
+  const currentWorld = worlds.find((w) => w.grades.includes(progress.selectedGrade)) || worlds[0];
+  const dueCount = nodes.filter((n) => progress.mastery[n.id] && LeitnerManager.isDueForReview(progress.mastery[n.id], Date.now())).length;
 
-  // Tìm thế giới tương ứng với khối lớp đang chọn
-  const currentWorld =
-    worlds.find((w) => w.grades.includes(progress.selectedGrade)) || worlds[0];
-
-  // Đếm số bài đến hạn ôn tập Leitner hôm nay
-  const dueCount = nodes.filter((n) => {
-    const rec = progress.mastery[n.id];
-    return rec && LeitnerManager.isDueForReview(rec, Date.now());
-  }).length;
-
-  const handleGradeChange = (grade: Grade) => {
-    setProgress((prev) => ({
-      ...prev,
-      selectedGrade: grade,
-    }));
-  };
+  const handleGradeChange = (selectedGrade: Grade) => setProgress((p) => ({ ...p, selectedGrade }));
 
   const handleFinishLesson = (score: number) => {
     if (!activeNode) return;
-    const currentRec =
-      progress.mastery[activeNode.id] || LeitnerManager.createInitialRecord(activeNode.id);
-    const updatedRec = LeitnerManager.processAttempt(currentRec, score, Date.now());
-
-    const gainedXp = Math.round(score * 100);
+    const prevRec = progress.mastery[activeNode.id] || LeitnerManager.createInitialRecord(activeNode.id);
+    const updatedRec = LeitnerManager.processAttempt(prevRec, score, Date.now());
+    const gainedXp = Math.round(Math.max(0, Math.min(1, score)) * 100);
+    const today = getTodayIsoDate();
 
     setProgress((prev) => ({
       ...prev,
       xp: prev.xp + gainedXp,
-      mastery: {
-        ...prev.mastery,
-        [activeNode.id]: updatedRec,
-      },
+      streakDays: computeUpdatedStreak(prev.streakDays, prev.lastActiveDate, today),
+      lastActiveDate: today,
+      mastery: { ...prev.mastery, [activeNode.id]: updatedRec },
     }));
-
     setActiveNode(null);
   };
 
-  const handleAuthSuccess = (account: UserAccount) => {
-    setCurrentAccount(account);
-    setProgress(account.progress);
-    setShowAuthModal(false);
-  };
-
-  const handleLogout = () => {
-    AccountManager.logout();
-    setCurrentAccount(null);
-    setProgress(LocalStorageAdapter.loadProgress());
-    setShowProfileModal(false);
-  };
-
-  const handleSwitchAccount = () => {
-    setShowProfileModal(false);
-    setShowAuthModal(true);
-  };
-
-  const handleProfileUpdate = (updated: UserAccount) => {
-    setCurrentAccount(updated);
-    if (updated.grade !== progress.selectedGrade) {
-      setProgress((prev) => ({
-        ...prev,
-        selectedGrade: updated.grade,
-      }));
-    }
-  };
-
   return (
-    <div className={`min-h-screen flex flex-col relative transition-colors duration-150 ${
-      isLight ? 'bg-[#fafafa] text-[#171717]' : 'bg-[#141415] text-[#ededed]'
-    }`}>
-      {/* Ambient Pixel Particle Starfield */}
+    <div className="min-h-screen flex flex-col relative">
       <AmbientPixelCanvas />
 
-      {/* Header */}
       <Header
         progress={progress}
         dueCount={dueCount}
         currentAccount={currentAccount}
         currentView={currentView}
         onNavigate={setCurrentView}
-        onGradeChange={handleGradeChange}
-        onOpenReview={() => setShowReviewModal(true)}
-        onOpenAuth={() => setShowAuthModal(true)}
-        onOpenProfile={() => setShowProfileModal(true)}
-        onOpenSettings={() => setShowSettingsModal(true)}
+        onOpenReview={() => setShowReview(true)}
+        onOpenAuth={() => setShowAuth(true)}
+        onOpenProfile={() => setShowProfile(true)}
+        onOpenSettings={() => setShowSettings(true)}
       />
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-6">
+      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
         {currentView === 'about' ? (
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
         ) : (
@@ -149,98 +99,75 @@ export const App: React.FC = () => {
             selectedGrade={progress.selectedGrade}
             nodes={nodes}
             mastery={progress.mastery}
-            onSelectNode={(node) => setActiveNode(node)}
+            onSelectNode={setActiveNode}
             onGradeChange={handleGradeChange}
           />
         )}
       </main>
 
-      {/* Footer */}
-      <footer className={`border-t py-4 text-center text-xs w-full transition-colors ${
-        isLight
-          ? 'bg-white border-[#e2e8f0] text-[#737373]'
-          : 'bg-[#0f0f10] border-[rgba(255,255,255,0.08)] text-[#85858b]'
-      }`}>
-        <div className="w-full px-4 sm:px-6 lg:px-8 xl:px-10 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4 px-4 sm:px-6 lg:px-8 text-xs text-[var(--text-muted)]">
+        <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <span>{t('footer_copyright')}</span>
-            <span className="opacity-40">·</span>
+            <span>·</span>
             <button
               onClick={() => {
                 sound.playClick();
                 setCurrentView((v) => (v === 'about' ? 'curriculum' : 'about'));
               }}
-              className={`font-medium hover:underline cursor-pointer ${
-                isLight ? 'text-[#171717]' : 'text-[#ededed]'
-              }`}
+              className="font-medium text-[var(--text-primary)] hover:underline cursor-pointer"
             >
               {currentView === 'about' ? t('nav_curriculum') : t('nav_about')}
             </button>
           </div>
-          <div className={`text-[11px] ${isLight ? 'text-[#a1a1aa]' : 'text-[#71717a]'}`}>
-            {t('footer_standard')}
-          </div>
+          <div className="text-[11px]">{t('footer_standard')}</div>
         </div>
       </footer>
 
-      {/* Modals */}
       {activeNode && (
-        <LessonModal
-          node={activeNode}
-          onClose={() => setActiveNode(null)}
-          onFinishLesson={handleFinishLesson}
-        />
+        <LessonModal node={activeNode} onClose={() => setActiveNode(null)} onFinishLesson={handleFinishLesson} />
       )}
-
-      {showReviewModal && (
+      {showReview && (
         <LeitnerReviewModal
           nodes={nodes}
           mastery={progress.mastery}
-          onClose={() => setShowReviewModal(false)}
-          onStartReviewNode={(node) => {
-            setShowReviewModal(false);
-            setActiveNode(node);
+          onClose={() => setShowReview(false)}
+          onStartReviewNode={(node) => { setShowReview(false); setActiveNode(node); }}
+        />
+      )}
+      {showAuth && (
+        <AuthModal
+          onClose={() => setShowAuth(false)}
+          onAuthSuccess={(acc) => { setCurrentAccount(acc); setProgress(withUpdatedStreak(acc.progress)); setShowAuth(false); }}
+        />
+      )}
+      {showProfile && currentAccount && (
+        <UserProfileModal
+          account={currentAccount}
+          onClose={() => setShowProfile(false)}
+          onLogout={() => { AccountManager.logout(); setCurrentAccount(null); setProgress(LocalStorageAdapter.loadProgress()); setShowProfile(false); }}
+          onSwitchAccount={() => { setShowProfile(false); setShowAuth(true); }}
+          onUpdateSuccess={(updated) => {
+            setCurrentAccount(updated);
+            // Đồng bộ đầy đủ avatar, nickname & selectedGrade vào state tiến độ để tránh auto-save ghi đè ngược (H-07)
+            setProgress((prev) => ({
+              ...prev,
+              selectedGrade: updated.grade,
+              nickname: updated.fullName,
+              avatar: { ...prev.avatar, base: updated.avatarId },
+            }));
           }}
         />
       )}
-
-      {showTeacherModal && (
-        <TeacherDashboardModal onClose={() => setShowTeacherModal(false)} />
-      )}
-
-      {showSyncModal && (
-        <ProgressSyncModal
-          progress={progress}
-          onImportSuccess={(newProg) => setProgress(newProg)}
-          onClose={() => setShowSyncModal(false)}
-        />
-      )}
-
-      {showAuthModal && (
-        <AuthModal
-          onClose={() => setShowAuthModal(false)}
-          onAuthSuccess={handleAuthSuccess}
-        />
-      )}
-
-      {showProfileModal && currentAccount && (
-        <UserProfileModal
-          account={currentAccount}
-          onClose={() => setShowProfileModal(false)}
-          onLogout={handleLogout}
-          onSwitchAccount={handleSwitchAccount}
-          onUpdateSuccess={handleProfileUpdate}
-        />
-      )}
-
-      {showSettingsModal && (
+      {showSettings && (
         <SettingsModal
           progress={progress}
-          onImportSuccess={(newProg) => setProgress(newProg)}
-          onClose={() => setShowSettingsModal(false)}
+          onImportSuccess={setProgress}
+          onClose={() => setShowSettings(false)}
         />
       )}
     </div>
   );
 };
+
 export default App;

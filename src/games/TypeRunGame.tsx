@@ -1,43 +1,33 @@
 import React, { useState } from 'react';
-import { PixelButton } from '../components/PixelButton';
+import { Button } from '../components/ui';
 import { sound } from '../../packages/game-core/audio';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Keyboard } from 'lucide-react';
 
-interface TypeRunGameProps {
+interface TypeRunProps {
+  config?: { words?: string[] };
   onComplete: (score: number) => void;
 }
 
-const WORDS = [
-  'chuot',
-  'ban phim',
-  'man hinh',
-  'thuat toan',
-  'phan cung',
-  'phan mem',
-  'an toan mang',
-];
+const DEFAULT_WORDS = ['chuot', 'ban phim', 'man hinh', 'thuat toan', 'phan cung', 'phan mem', 'an toan mang'];
 
-export const TypeRunGame: React.FC<TypeRunGameProps> = ({ onComplete }) => {
+export const TypeRunGame: React.FC<TypeRunProps> = ({ config, onComplete }) => {
+  const words = config?.words?.length ? config.words : DEFAULT_WORDS;
   const [wordIndex, setWordIndex] = useState(0);
   const [inputVal, setInputVal] = useState('');
-  const [runnerPos, setRunnerPos] = useState(0);
   const [finished, setFinished] = useState(false);
 
-  const currentWord = WORDS[wordIndex] || 'hoan thanh';
+  const currentWord = words[wordIndex] || words[words.length - 1];
+  const progressPct = Math.round((wordIndex / words.length) * 100);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
     setInputVal(val);
-
-    // Normalize comparison
     if (val.trim().toLowerCase() === currentWord.toLowerCase()) {
       sound.playCorrect();
       setInputVal('');
-      const nextIndex = wordIndex + 1;
-      setWordIndex(nextIndex);
-      setRunnerPos((nextIndex / WORDS.length) * 100);
-
-      if (nextIndex >= WORDS.length) {
+      const next = wordIndex + 1;
+      setWordIndex(next);
+      if (next >= words.length) {
         sound.playVictory();
         setFinished(true);
         onComplete(1.0);
@@ -47,64 +37,39 @@ export const TypeRunGame: React.FC<TypeRunGameProps> = ({ onComplete }) => {
     }
   };
 
-  const handleReset = () => {
-    setWordIndex(0);
-    setInputVal('');
-    setRunnerPos(0);
-    setFinished(false);
-  };
-
   return (
-    <div className="flex flex-col gap-6 bg-[#1a1c2c] p-6 border-3 border-[#5a6988]">
-      {/* Đường đua nhân vật pixel */}
-      <div className="relative w-full h-20 bg-[#181425] border-2 border-[#3a4466] overflow-hidden flex items-end px-4 pb-2">
-        {/* Đường chạy */}
-        <div className="absolute bottom-0 left-0 right-0 h-2 bg-[#2b5c3f] border-t border-[#38b764]"></div>
-
-        {/* Cờ đích */}
-        <div className="absolute right-4 bottom-2 text-2xl">🏁</div>
-
-        {/* Chú robot TinTin đang chạy */}
-        <div
-          className="absolute bottom-2 transition-all duration-300 text-2xl"
-          style={{ left: `calc(${runnerPos}% * 0.85)` }}
-        >
-          🤖💨
+    <div className="space-y-5 py-2">
+      <div className="et-well rounded-xl p-4 space-y-2">
+        <div className="flex justify-between text-xs text-[var(--text-muted)]">
+          <span className="flex items-center gap-1.5 font-medium"><Keyboard size={14} /> Tiến độ luyện gõ</span>
+          <span className="font-mono font-semibold text-emerald-500">{wordIndex}/{words.length} từ</span>
+        </div>
+        <div className="w-full h-2.5 rounded-full bg-[var(--bg-surface)] overflow-hidden">
+          <div className="h-full bg-emerald-500 transition-all duration-300" style={{ width: `${progressPct}%` }} />
         </div>
       </div>
 
-      {/* Màn hình gõ chữ */}
       {!finished ? (
         <div className="flex flex-col items-center gap-3">
-          <div className="text-xs text-[#8b9bb4]">TỪ CẦN GÕ TIẾP THEO:</div>
-          <div className="font-mono text-xl font-bold tracking-widest text-[#fee761] uppercase bg-[#262b44] px-6 py-3 border-2 border-[#5a6988]">
+          <span className="text-xs text-[var(--text-muted)]">GÕ CHÍNH XÁC CỤM TỪ SAU:</span>
+          <div className="font-mono text-2xl font-bold tracking-wider et-well px-6 py-3 rounded-xl text-emerald-500">
             {currentWord}
           </div>
-
-          <div className="w-full max-w-sm mt-2">
-            <input
-              type="text"
-              autoFocus
-              value={inputVal}
-              onChange={handleChange}
-              placeholder="Gõ từ trên vào đây..."
-              className="w-full bg-[#181425] border-3 border-[#38b764] px-4 py-2.5 font-bold text-center text-white outline-none focus:border-[#fee761]"
-            />
-          </div>
-
-          <div className="text-xs text-[#8b9bb4]">
-            Tiến độ: {wordIndex} / {WORDS.length} từ
-          </div>
+          <input
+            type="text"
+            autoFocus
+            value={inputVal}
+            onChange={handleChange}
+            placeholder="Nhập từ tại đây..."
+            className="et-input w-full max-w-sm px-4 py-2.5 text-center font-mono font-semibold"
+          />
         </div>
       ) : (
-        <div className="flex flex-col items-center gap-3 py-4">
-          <div className="text-xl font-bold text-[#38b764]">VỀ ĐÍCH THÀNH CÔNG!</div>
-          <div className="text-xs text-[#c0cbdc]">
-            Đôi tay của em gõ phím rất nhanh và chuẩn xác!
-          </div>
-          <PixelButton variant="primary" size="md" onClick={handleReset}>
-            <RotateCcw size={16} /> Chơi lại lần nữa
-          </PixelButton>
+        <div className="text-center space-y-3 py-3">
+          <div className="text-lg font-bold text-emerald-500">Hoàn thành bài luyện gõ phím!</div>
+          <Button variant="ghost" size="sm" onClick={() => { setWordIndex(0); setInputVal(''); setFinished(false); }}>
+            <RotateCcw size={14} /> Thực hành lại
+          </Button>
         </div>
       )}
     </div>

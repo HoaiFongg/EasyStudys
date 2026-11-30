@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grade, UserAccount, UserProgressState } from '../../packages/domain/types';
+import { UserAccount, UserProgressState } from '../../packages/domain/types';
 import { useI18n } from '../i18nContext';
 import { useTheme } from '../ThemeContext';
 import { PixelLogo } from './PixelLogo';
@@ -12,12 +12,9 @@ interface HeaderProps {
   progress: UserProgressState;
   dueCount: number;
   currentAccount: UserAccount | null;
-  currentView?: 'curriculum' | 'about';
-  onNavigate?: (view: 'curriculum' | 'about') => void;
-  onGradeChange?: (grade: Grade) => void;
+  currentView: 'curriculum' | 'about';
+  onNavigate: (view: 'curriculum' | 'about') => void;
   onOpenReview: () => void;
-  onOpenTeacher?: () => void;
-  onOpenSync?: () => void;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
   onOpenSettings: () => void;
@@ -27,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
   progress,
   dueCount,
   currentAccount,
-  currentView = 'curriculum',
+  currentView,
   onNavigate,
   onOpenReview,
   onOpenAuth,
@@ -39,141 +36,81 @@ export const Header: React.FC<HeaderProps> = ({
   const isLight = effectiveTheme === 'light';
 
   return (
-    <header className={`sticky top-0 z-30 border-b px-4 sm:px-6 lg:px-8 py-2 w-full transition-colors ${
-      isLight
-        ? 'bg-white border-[#e2e8f0] text-[#171717]'
-        : 'bg-[#141415] border-[rgba(255,255,255,0.08)] text-[#ededed]'
-    }`}>
-      <div className="w-full flex flex-wrap items-center justify-between gap-3 min-h-[40px]">
-        {/* Logo & Navigation Tabs */}
+    <header className="sticky top-0 z-30 et-glass-header px-4 sm:px-6 lg:px-8 py-2.5 w-full">
+      <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4 flex-wrap">
-          <div
-            className="cursor-pointer transition-opacity hover:opacity-85"
-            onClick={() => {
-              if (onNavigate) {
-                sound.playClick();
-                onNavigate('curriculum');
-              }
-            }}
-            title="EasyTin"
-          >
-            <PixelLogo size="md" />
-          </div>
+          <PixelLogo size="md" onClick={() => onNavigate('curriculum')} />
 
-          {/* Navigation Tabs */}
-          {onNavigate && (
-            <nav className={`flex items-center p-0.5 border rounded ${
-              isLight ? 'bg-[#f4f4f5] border-[#e2e8f0]' : 'bg-[#19191b] border-[rgba(255,255,255,0.08)]'
-            }`}>
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onNavigate('curriculum');
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
-                  currentView === 'curriculum'
-                    ? isLight
-                      ? 'bg-white text-[#171717] shadow-sm font-semibold'
-                      : 'bg-[#232325] text-[#ededed] font-semibold'
-                    : isLight
-                      ? 'text-[#525252] hover:text-[#171717]'
-                      : 'text-[#a1a1a6] hover:text-[#ededed]'
-                }`}
-                title={t('nav_curriculum')}
-              >
-                <PixelMapIcon size={14} />
-                <span>{t('nav_curriculum')}</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onNavigate('about');
-                }}
-                className={`flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
-                  currentView === 'about'
-                    ? isLight
-                      ? 'bg-white text-[#171717] shadow-sm font-semibold'
-                      : 'bg-[#232325] text-[#ededed] font-semibold'
-                    : isLight
-                      ? 'text-[#525252] hover:text-[#171717]'
-                      : 'text-[#a1a1a6] hover:text-[#ededed]'
-                }`}
-                title={t('nav_about')}
-              >
-                <PixelInfoIcon size={14} />
-                <span>{t('nav_about')}</span>
-              </button>
-            </nav>
-          )}
+          <nav className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
+            {([
+              { id: 'curriculum' as const, label: t('nav_curriculum'), icon: <PixelMapIcon size={14} /> },
+              { id: 'about' as const, label: t('nav_about'), icon: <PixelInfoIcon size={14} /> },
+            ]).map((tab) => {
+              const active = currentView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    sound.playClick();
+                    onNavigate(tab.id);
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold shadow-sm'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
+                  }`}
+                >
+                  {tab.icon}
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
-        {/* Stats & Actions */}
-        <div className="flex items-center gap-2">
-          {/* Nút Ôn tập Leitner */}
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={() => {
               sound.playClick();
               onOpenReview();
             }}
-            className={`flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium rounded cursor-pointer transition-colors ${
-              isLight
-                ? 'bg-[#f4f4f5] hover:bg-[#e4e4e7] text-[#171717] border-[#e2e8f0]'
-                : 'bg-[#19191b] hover:bg-[#232325] text-[#ededed] border-[rgba(255,255,255,0.08)]'
-            }`}
+            className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors"
             title={t('review_box_title')}
           >
-            <BookOpen size={14} className={isLight ? 'text-[#737373]' : 'text-[#85858b]'} />
+            <BookOpen size={14} className="text-sky-500" />
             <span>{t('review_button')}</span>
             {dueCount > 0 && (
-              <span className="bg-[#e5484d] text-white text-[10px] px-1.5 py-0.2 rounded font-mono font-medium tabular-nums anim-pulse-glow">
+              <span className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-mono font-semibold tabular-nums anim-pulse-glow">
                 {dueCount}
               </span>
             )}
           </button>
 
-          {/* XP */}
-          <div className={`flex items-center gap-1.5 border px-2.5 py-1 text-xs rounded select-none ${
-            isLight
-              ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
-              : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#ededed]'
-          }`}>
+          <div className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs rounded-lg select-none">
             <PixelXpIcon size={14} />
-            <span className="font-mono tabular-nums font-semibold text-xs text-[#d97706]">{progress.xp}</span>
-            <span className={`text-[10px] ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>{t('xp_label')}</span>
+            <span className="font-mono tabular-nums font-semibold text-amber-500">{progress.xp}</span>
+            <span className="text-[10px] text-[var(--text-muted)]">{t('xp_label')}</span>
           </div>
 
-          {/* Streak */}
-          <div className={`flex items-center gap-1.5 border px-2.5 py-1 text-xs rounded select-none ${
-            isLight
-              ? 'bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
-              : 'bg-[#19191b] border-[rgba(255,255,255,0.08)] text-[#ededed]'
-          }`}>
+          <div className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs rounded-lg select-none">
             <PixelFlameIcon size={14} className="anim-flame" />
-            <span className="font-mono tabular-nums font-semibold text-xs text-[#ea580c]">{progress.streakDays}</span>
-            <span className={`text-[10px] ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>{t('streak_days')}</span>
+            <span className="font-mono tabular-nums font-semibold text-orange-500">{progress.streakDays}</span>
+            <span className="text-[10px] text-[var(--text-muted)]">{t('streak_days')}</span>
           </div>
 
-          {/* Tài khoản Người học */}
           {currentAccount ? (
             <button
               onClick={() => {
                 sound.playClick();
                 onOpenProfile();
               }}
-              className={`flex items-center gap-1.5 border px-2.5 py-1 text-xs rounded cursor-pointer transition-colors shrink-0 ${
-                isLight
-                  ? 'bg-white hover:bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
-                  : 'bg-[#19191b] hover:bg-[#232325] border-[rgba(255,255,255,0.08)] text-[#ededed]'
-              }`}
+              className="flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-2.5 py-1 text-xs rounded-lg cursor-pointer transition-colors"
               title={currentAccount.fullName}
             >
-              <PixelMascot mascotId={currentAccount.avatarId} size={20} animated={true} />
+              <PixelMascot mascotId={currentAccount.avatarId} size={22} animated={false} />
               <div className="flex flex-col text-left leading-tight">
-                <span className={`font-medium text-xs max-w-[95px] truncate ${isLight ? 'text-[#171717]' : 'text-[#ededed]'}`}>
-                  {currentAccount.fullName}
-                </span>
-                <span className={`text-[10px] ${isLight ? 'text-[#737373]' : 'text-[#85858b]'}`}>
+                <span className="font-semibold text-xs max-w-[100px] truncate">{currentAccount.fullName}</span>
+                <span className="text-[10px] text-[var(--text-muted)]">
                   {t('grade_prefix')} {currentAccount.grade}
                 </span>
               </div>
@@ -184,12 +121,7 @@ export const Header: React.FC<HeaderProps> = ({
                 sound.playClick();
                 onOpenAuth();
               }}
-              className={`flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium rounded cursor-pointer transition-colors shrink-0 ${
-                isLight
-                  ? 'bg-[#171717] hover:bg-[#262626] text-white border-[#171717]'
-                  : 'bg-[#ededed] hover:bg-white text-[#171717] border-[#ededed]'
-              }`}
-              title={t('account_button')}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer"
             >
               <UserPlus size={14} />
               <span className="hidden sm:inline">{t('account_button')}</span>
@@ -197,48 +129,31 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Nút Cài đặt */}
           <button
             onClick={() => {
               sound.playClick();
               onOpenSettings();
             }}
-            className={`flex items-center gap-1.5 border px-2.5 py-1.5 text-xs rounded cursor-pointer transition-colors ${
-              isLight
-                ? 'bg-white hover:bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
-                : 'bg-[#19191b] hover:bg-[#232325] border-[rgba(255,255,255,0.08)] text-[#ededed]'
-            }`}
+            className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition-colors"
             title={t('settings_title')}
           >
-            <Settings size={14} className={isLight ? 'text-[#737373]' : 'text-[#85858b]'} />
-            <span className="text-xs font-medium">{t('settings_button')}</span>
-            <span className={`text-[10px] px-1 py-0.2 font-mono rounded ${
-              isLight
-                ? 'bg-[#f4f4f5] text-[#525252]'
-                : 'bg-[#232325] text-[#a1a1a6]'
-            }`}>
-              {language === 'vi' ? 'VI' : 'EN'}
+            <Settings size={14} className="text-[var(--text-muted)]" />
+            <span className="hidden md:inline font-medium">{t('settings_button')}</span>
+            <span className="text-[10px] px-1.5 py-0.5 font-mono rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+              {language.toUpperCase()}
             </span>
           </button>
 
-          {/* Nút Chuyển đổi Giao diện Sáng / Tối */}
           <button
             onClick={() => {
               sound.playClick();
               toggleTheme();
             }}
-            className={`flex items-center justify-center border w-8 h-8 rounded cursor-pointer transition-colors ${
-              isLight
-                ? 'bg-white hover:bg-[#f4f4f5] border-[#e2e8f0] text-[#171717]'
-                : 'bg-[#19191b] hover:bg-[#232325] border-[rgba(255,255,255,0.08)] text-[#ededed]'
-            }`}
+            aria-label={t('theme_toggle_title')}
             title={t('theme_toggle_title')}
+            className="flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] w-8 h-8 rounded-lg cursor-pointer transition-colors"
           >
-            {isLight ? (
-              <Moon size={14} className="text-[#525252]" />
-            ) : (
-              <Sun size={14} className="text-[#a1a1a6]" />
-            )}
+            {isLight ? <Moon size={14} className="text-slate-700" /> : <Sun size={14} className="text-amber-400" />}
           </button>
         </div>
       </div>

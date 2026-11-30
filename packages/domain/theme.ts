@@ -1,8 +1,6 @@
-// packages/domain/theme.ts
 export type ThemeMode = 'dark' | 'light' | 'system';
 
 export const STORAGE_THEME_KEY = 'easytin_theme';
-
 const memoryStore = new Map<string, string>();
 
 function safeGetStorage(key: string): string | null {
@@ -27,10 +25,7 @@ function safeSetStorage(key: string, value: string): void {
 export class ThemeManager {
   static getStoredTheme(): ThemeMode {
     const saved = safeGetStorage(STORAGE_THEME_KEY);
-    if (saved === 'dark' || saved === 'light' || saved === 'system') {
-      return saved;
-    }
-    return 'dark'; // Mặc định phong cách retro pixel tối
+    return saved === 'dark' || saved === 'light' || saved === 'system' ? saved : 'dark';
   }
 
   static setStoredTheme(theme: ThemeMode): void {
@@ -52,20 +47,14 @@ export class ThemeManager {
     if (typeof document === 'undefined') return;
     const effective = this.getEffectiveTheme(theme);
     const root = document.documentElement;
-
-    if (effective === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-      root.setAttribute('data-theme', 'light');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-      root.setAttribute('data-theme', 'dark');
-    }
+    root.classList.remove('light', 'dark');
+    root.classList.add(effective);
+    root.setAttribute('data-theme', effective);
   }
 
   static toggleTheme(current: ThemeMode): ThemeMode {
-    const next: ThemeMode = current === 'light' ? 'dark' : 'light';
+    const effective = this.getEffectiveTheme(current);
+    const next: ThemeMode = effective === 'light' ? 'dark' : 'light';
     this.setStoredTheme(next);
     return next;
   }
