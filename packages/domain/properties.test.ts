@@ -28,7 +28,14 @@ import {
   scoreMathSolve,
   scoreMathOrder,
 } from './gameEngine';
-import { SUBJECT_CATALOG, getSubjectMeta, clampGradeForSubject } from './subjects';
+import {
+  SUBJECT_CATALOG,
+  getSubjectMeta,
+  clampGradeForSubject,
+  inferSubjectFromNodeId,
+  getSubjectMasteryStats,
+  defaultGradeForLevel,
+} from './subjects';
 import { CurriculumNode, Grade, NodeMasteryRecord, SubjectId } from './types';
 
 describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-027)', () => {
@@ -473,6 +480,52 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
         expect(revScore).toBeGreaterThanOrEqual(0);
         expect(revScore).toBeLessThanOrEqual(1);
       }),
+      { numRuns: 100 }
+    );
+  });
+
+  // Home Hub Subject Mastery Stats & Quick Level Jump Invariants
+  it('[HomeHub] inferSubjectFromNodeId, getSubjectMasteryStats & defaultGradeForLevel enforce bounds', () => {
+    expect(inferSubjectFromNodeId('M1-01')).toBe('math');
+    expect(inferSubjectFromNodeId('M12-12')).toBe('math');
+    expect(inferSubjectFromNodeId('G3-01')).toBe('informatics');
+    expect(inferSubjectFromNodeId('G12-15')).toBe('informatics');
+    expect(getSubjectMeta('informatics').totalLessons).toBe(137);
+    expect(getSubjectMeta('math').totalLessons).toBe(144);
+
+    expect(defaultGradeForLevel('elementary', 'math')).toBe(1);
+    expect(defaultGradeForLevel('elementary', 'informatics')).toBe(3);
+    expect(defaultGradeForLevel('middle', 'math')).toBe(6);
+    expect(defaultGradeForLevel('high', 'informatics')).toBe(10);
+
+    fc.assert(
+      fc.property(
+        fc.dictionary(
+          fc.constantFrom('M1-01', 'M5-08', 'M12-12', 'G3-01', 'G7-04', 'G12-15', 'UNKNOWN-9'),
+          fc.record({
+            nodeId: fc.constantFrom('M1-01', 'G3-01'),
+            box: fc.integer({ min: -5, max: 10 }) as fc.Arbitrary<1 | 2 | 3 | 4>,
+            consecutiveSuccess: fc.integer({ min: 0, max: 10 }),
+            stars: fc.integer({ min: -2, max: 9 }),
+            bestScore: fc.double({ min: 0, max: 1, noNaN: true }),
+            lastReviewedAt: fc.integer({ min: 0, max: 1_000_000 }),
+            nextDueAt: fc.integer({ min: 0, max: 1_000_000 }),
+            attemptsCount: fc.integer({ min: 0, max: 10 }),
+            isCompleted: fc.boolean(),
+          })
+        ) as fc.Arbitrary<Record<string, NodeMasteryRecord>>,
+        fc.constantFrom<SubjectId>('informatics', 'math'),
+        (mastery, subjectId) => {
+          const stats = getSubjectMasteryStats(mastery, subjectId);
+          const expectedTotal = getSubjectMeta(subjectId).totalLessons;
+          expect(stats.total).toBe(expectedTotal);
+          expect(stats.completed).toBeGreaterThanOrEqual(0);
+          expect(stats.completed).toBeLessThanOrEqual(stats.total);
+          expect(stats.masteryPct).toBeGreaterThanOrEqual(0);
+          expect(stats.masteryPct).toBeLessThanOrEqual(100);
+          expect(stats.totalStars).toBeGreaterThanOrEqual(0);
+        }
+      ),
       { numRuns: 100 }
     );
   });

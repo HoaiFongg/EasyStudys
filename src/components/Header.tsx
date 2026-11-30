@@ -7,7 +7,7 @@ import { PixelLogo } from './PixelLogo';
 import { PixelMascot } from './PixelMascot';
 import { PixelXpIcon, PixelFlameIcon, PixelMapIcon, PixelInfoIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { BookOpen, UserPlus, Settings, Sun, Moon, Laptop, Calculator } from 'lucide-react';
+import { BookOpen, UserPlus, Settings, Sun, Moon, Laptop, Calculator, Home } from 'lucide-react';
 
 interface HeaderProps {
   progress: UserProgressState;
@@ -15,8 +15,8 @@ interface HeaderProps {
   selectedSubject: SubjectId;
   onSelectSubject: (subjectId: SubjectId) => void;
   currentAccount: UserAccount | null;
-  currentView: 'curriculum' | 'about';
-  onNavigate: (view: 'curriculum' | 'about') => void;
+  currentView: 'home' | 'curriculum' | 'about';
+  onNavigate: (view: 'home' | 'curriculum' | 'about') => void;
   onOpenReview: () => void;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
@@ -44,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="sticky top-0 z-30 et-glass-header px-4 sm:px-6 lg:px-8 py-2.5 w-full">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-          <PixelLogo size="md" onClick={() => onNavigate('curriculum')} />
+          <PixelLogo size="md" onClick={() => onNavigate('home')} />
 
           {/* Multi-Subject Switcher */}
           <div className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]" role="tablist" aria-label="Chọn môn học">
@@ -78,6 +78,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           <nav className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
             {([
+              { id: 'home' as const, label: t('nav_home'), icon: <Home size={14} /> },
               { id: 'curriculum' as const, label: t('nav_curriculum'), icon: <PixelMapIcon size={14} /> },
               { id: 'about' as const, label: t('nav_about'), icon: <PixelInfoIcon size={14} /> },
             ]).map((tab) => {

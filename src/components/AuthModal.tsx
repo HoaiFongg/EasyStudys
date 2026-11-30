@@ -7,6 +7,7 @@ import { sound } from '../../packages/game-core/audio';
 import { UserPlus, LogIn, Users, Eye, EyeOff, Trash2, GraduationCap } from 'lucide-react';
 
 interface AuthModalProps {
+  initialTab?: 'register' | 'login' | 'accounts';
   onClose: () => void;
   onAuthSuccess: (account: UserAccount) => void;
 }
@@ -17,9 +18,11 @@ const LEVELS: Array<{ label: string; grades: Grade[] }> = [
   { label: 'THPT', grades: [10, 11, 12] },
 ];
 
-export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthSuccess }) => {
+export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', onClose, onAuthSuccess }) => {
   const [accounts, setAccounts] = useState(() => AccountManager.getAccounts());
-  const [tab, setTab] = useState<'register' | 'login' | 'accounts'>('register');
+  const [tab, setTab] = useState<'register' | 'login' | 'accounts'>(
+    initialTab === 'accounts' && accounts.length === 0 ? 'login' : initialTab
+  );
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -75,7 +78,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthSuccess }) 
     >
       <div className="flex border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 gap-1 shrink-0">
         {tabs.map(({ id, label, Icon }) => (
-          <button key={id} onClick={() => { sound.playClick(); setTab(id); setAlert(null); }} className={`px-3 py-2 text-xs font-medium flex items-center gap-1.5 border-b-2 cursor-pointer ${tab === id ? 'border-emerald-500 text-emerald-500 font-semibold' : 'border-transparent text-[var(--text-muted)]'}`}>
+          <button key={id} onClick={() => { sound.playClick(); setTab(id); setAlert(null); }} className={`px-3 py-2 text-xs font-medium flex items-center gap-1.5 border-b-2 cursor-pointer ${tab === id ? 'border-[var(--accent)] text-[var(--accent)] font-semibold' : 'border-transparent text-[var(--text-muted)]'}`}>
             <Icon size={14} /> {label}
           </button>
         ))}
@@ -87,7 +90,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthSuccess }) 
           <form onSubmit={handleRegister} className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {AVATAR_OPTIONS.map((av) => (
-                <button key={av.id} type="button" onClick={() => setAvatarId(av.id)} className={`p-2 rounded-xl border flex items-center gap-2 text-left cursor-pointer ${avatarId === av.id ? 'border-emerald-500 bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] et-well'}`}>
+                <button key={av.id} type="button" onClick={() => setAvatarId(av.id)} className={`p-2 rounded-xl border flex items-center gap-2 text-left cursor-pointer ${avatarId === av.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] et-well'}`}>
                   <PixelMascot mascotId={av.id} size={28} animated={false} />
                   <div className="min-w-0"><div className="text-xs font-semibold truncate">{av.name}</div><div className="text-[10px] text-[var(--text-muted)] truncate">{av.role}</div></div>
                 </button>
@@ -109,7 +112,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthSuccess }) 
                 <div key={grp.label} className="et-well rounded-xl p-2 flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-semibold w-20 shrink-0 px-1">{grp.label}:</span>
                   {grp.grades.map((g) => (
-                    <button key={g} type="button" onClick={() => setGrade(g)} className={`px-2.5 py-1 text-xs rounded-lg border cursor-pointer ${grade === g ? 'bg-emerald-600 text-white border-emerald-500' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'}`}>Lớp {g}</button>
+                    <button key={g} type="button" onClick={() => setGrade(g)} className={`px-2.5 py-1 text-xs rounded-lg border cursor-pointer ${grade === g ? 'bg-[var(--accent)] text-white border-[var(--accent-border)]' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'}`}>Lớp {g}</button>
                   ))}
                 </div>
               ))}
@@ -138,11 +141,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthSuccess }) 
         {tab === 'accounts' && (
           <div className="space-y-2">
             {accounts.map((acc) => (
-              <div key={acc.id} onClick={() => { setUsername(acc.username); setTab('login'); setAlert(null); }} className="et-well rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-emerald-500/40">
+              <div key={acc.id} onClick={() => { setUsername(acc.username); setTab('login'); setAlert(null); }} className="et-well rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-[var(--accent-border)]">
                 <div className="flex items-center gap-3">
                   <PixelMascot mascotId={acc.avatarId} size={32} animated={false} />
                   <div>
-                    <div className="text-xs font-semibold">{acc.fullName} <span className="font-mono text-[10px] text-emerald-500">@{acc.username}</span></div>
+                    <div className="text-xs font-semibold">{acc.fullName} <span className="font-mono text-[10px] text-[var(--accent)]">@{acc.username}</span></div>
                     <div className="text-[11px] text-[var(--text-muted)]">Lớp {acc.grade} · {acc.progress.xp} XP</div>
                   </div>
                 </div>

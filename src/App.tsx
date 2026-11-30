@@ -1,12 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import initialInformaticsData from './data/informatics.curriculum.json';
 import { CurriculumNode, CurriculumWorld, Grade, SubjectId, UserAccount, UserProgressState } from '../packages/domain/types';
-import { clampGradeForSubject, loadSubjectCurriculum, SubjectCurriculum } from '../packages/domain/subjects';
+import { clampGradeForSubject, inferSubjectFromNodeId, loadSubjectCurriculum, SubjectCurriculum } from '../packages/domain/subjects';
 import { LocalStorageAdapter } from '../packages/domain/storage';
 import { AccountManager } from '../packages/domain/account';
 import { LeitnerManager } from '../packages/domain/mastery';
 import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak';
 import { Header } from './components/Header';
+import { HomeHub } from './components/HomeHub';
 import { WorldMap } from './components/WorldMap';
 import { AboutPage } from './components/AboutPage';
 import { AmbientPixelCanvas } from './components/AmbientPixelCanvas';
@@ -36,7 +37,7 @@ const DEFAULT_INFORMATICS: SubjectCurriculum = {
 
 export const App: React.FC = () => {
   const { t } = useI18n();
-  const [currentView, setCurrentView] = useState<'curriculum' | 'about'>('curriculum');
+  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'about'>('home');
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => AccountManager.getActiveAccount());
   const [progress, setProgress] = useState<UserProgressState>(() => {
     const active = AccountManager.getActiveAccount();
@@ -53,8 +54,14 @@ export const App: React.FC = () => {
   const [activeNode, setActiveNode] = useState<CurriculumNode | null>(null);
   const [showReview, setShowReview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
+  const [authInitialTab, setAuthInitialTab] = useState<'register' | 'login' | 'accounts'>('register');
   const [showProfile, setShowProfile] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+
+  const openAuthModal = (tab: 'register' | 'login' | 'accounts' = 'register') => {
+    setAuthInitialTab(tab);
+    setShowAuth(true);
+  };
 
   useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -102,17 +109,33 @@ export const App: React.FC = () => {
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
   const currentWorld = worlds.find((w) => w.grades.includes(effectiveGrade)) || worlds[0];
   const allLoadedNodes = [...(curriculaMap.informatics?.nodes || []), ...(curriculaMap.math?.nodes || [])];
-  const dueCount = nodes.filter((n) => progress.mastery[n.id] && LeitnerManager.isDueForReview(progress.mastery[n.id], Date.now())).length;
+  const nowMs = Date.now();
+  const dueCountBySubject: Record<SubjectId, number> = {
+    informatics: 0,
+    math: 0,
+  };
+  for (const [id, rec] of Object.entries(progress.mastery)) {
+    if (rec && LeitnerManager.isDueForReview(rec, nowMs)) {
+      dueCountBySubject[inferSubjectFromNodeId(id)] += 1;
+    }
+  }
+  const dueCount = dueCountBySubject[selectedSubject];
+  const savedAccountsCount = AccountManager.getAccounts().length;
 
   const handleGradeChange = (nextGrade: Grade) =>
     setProgress((p) => ({ ...p, selectedGrade: clampGradeForSubject(nextGrade, p.selectedSubject || 'informatics') }));
 
-  const handleSubjectChange = (nextSubject: SubjectId) => {
+  const handleSubjectChange = (nextSubject: SubjectId, targetGrade?: Grade) => {
     setProgress((p) => ({
       ...p,
       selectedSubject: nextSubject,
-      selectedGrade: clampGradeForSubject(p.selectedGrade, nextSubject),
+      selectedGrade: clampGradeForSubject(targetGrade ?? p.selectedGrade, nextSubject),
     }));
+  };
+
+  const handleSelectSubjectAndEnter = (nextSubject: SubjectId, targetGrade?: Grade) => {
+    handleSubjectChange(nextSubject, targetGrade);
+    setCurrentView('curriculum');
   };
 
   const handleFinishLesson = (score: number) => {
@@ -145,13 +168,30 @@ export const App: React.FC = () => {
         currentView={currentView}
         onNavigate={setCurrentView}
         onOpenReview={() => setShowReview(true)}
-        onOpenAuth={() => setShowAuth(true)}
+        onOpenAuth={() => openAuthModal(savedAccountsCount > 0 ? 'login' : 'register')}
         onOpenProfile={() => setShowProfile(true)}
         onOpenSettings={() => setShowSettings(true)}
       />
 
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
-        {currentView === 'about' ? (
+        {currentView === 'home' ? (
+          <HomeHub
+            selectedSubject={selectedSubject}
+            progress={progress}
+            currentAccount={currentAccount}
+            savedAccountsCount={savedAccountsCount}
+            loadedNodesBySubject={{
+              informatics: curriculaMap.informatics?.nodes,
+              math: curriculaMap.math?.nodes,
+            }}
+            dueCountBySubject={dueCountBySubject}
+            onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
+            onOpenAuth={(tab) => openAuthModal(tab)}
+            onOpenProfile={() => setShowProfile(true)}
+            onOpenReview={() => setShowReview(true)}
+            onOpenAbout={() => setCurrentView('about')}
+          />
+        ) : currentView === 'about' ? (
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
         ) : (
           <WorldMap
@@ -176,11 +216,11 @@ export const App: React.FC = () => {
             <button
               onClick={() => {
                 sound.playClick();
-                setCurrentView((v) => (v === 'about' ? 'curriculum' : 'about'));
+                setCurrentView((v) => (v === 'about' ? 'home' : 'about'));
               }}
               className="font-medium text-[var(--text-primary)] hover:underline cursor-pointer"
             >
-              {currentView === 'about' ? t('nav_curriculum') : t('nav_about')}
+              {currentView === 'about' ? t('nav_home') : t('nav_about')}
             </button>
           </div>
           <div className="text-[11px]">{t('footer_standard')}</div>
@@ -201,16 +241,33 @@ export const App: React.FC = () => {
       )}
       {showAuth && (
         <AuthModal
+          initialTab={authInitialTab}
           onClose={() => setShowAuth(false)}
-          onAuthSuccess={(acc) => { setCurrentAccount(acc); setProgress(withUpdatedStreak(acc.progress)); setShowAuth(false); }}
+          onAuthSuccess={(acc) => {
+            setCurrentAccount(acc);
+            setProgress(withUpdatedStreak(acc.progress));
+            setShowAuth(false);
+            setActiveNode(null);
+            setCurrentView('home');
+          }}
         />
       )}
       {showProfile && currentAccount && (
         <UserProfileModal
           account={currentAccount}
           onClose={() => setShowProfile(false)}
-          onLogout={() => { AccountManager.logout(); setCurrentAccount(null); setProgress(LocalStorageAdapter.loadProgress()); setShowProfile(false); }}
-          onSwitchAccount={() => { setShowProfile(false); setShowAuth(true); }}
+          onLogout={() => {
+            AccountManager.logout();
+            setCurrentAccount(null);
+            setProgress(LocalStorageAdapter.loadProgress());
+            setShowProfile(false);
+            setActiveNode(null);
+            setCurrentView('home');
+          }}
+          onSwitchAccount={() => {
+            setShowProfile(false);
+            openAuthModal('accounts');
+          }}
           onUpdateSuccess={(updated) => {
             setCurrentAccount(updated);
             // Đồng bộ đầy đủ avatar, nickname & selectedGrade vào state tiến độ để tránh auto-save ghi đè ngược (H-07)
