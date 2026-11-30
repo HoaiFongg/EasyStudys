@@ -48,6 +48,21 @@
   color-scheme: light;
 }
 
+:root[data-subject="math"] {
+  --accent: #6366f1;
+  --accent-hover: #4f46e5;
+  --accent-soft: rgba(99, 102, 241, 0.14);
+  --accent-border: rgba(129, 140, 248, 0.34);
+}
+
+:root.light[data-subject="math"],
+:root[data-theme="light"][data-subject="math"] {
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-soft: rgba(79, 70, 229, 0.09);
+  --accent-border: rgba(79, 70, 229, 0.28);
+}
+
 :root[data-font-scale="large"] {
   --font-scale: 1.125;
 }
@@ -141,6 +156,9 @@ body {
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg-app); }
 ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+.katex { font-size: 1.04em; }
+.katex-display { margin: 0.5rem 0; overflow-x: auto; max-width: 100%; }
 
 /* Real reduced-motion compliance (OS + EasyTin Accessibility Setting) */
 @media (prefers-reduced-motion: reduce) {

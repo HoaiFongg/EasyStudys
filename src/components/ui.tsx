@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import clsx from 'clsx';
 import { X, AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
 import { sound } from '../../packages/game-core/audio';
+import { MathText } from './MathText';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'accent' | 'danger' | 'ghost' | 'blue';
@@ -9,7 +10,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BTN_VARIANTS = {
-  primary: 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm border border-emerald-500/40',
+  primary: 'bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white shadow-sm border border-[var(--accent-border)]',
   accent: 'bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm border border-amber-400/50',
   danger: 'bg-rose-600 hover:bg-rose-500 text-white shadow-sm border border-rose-500/40',
   blue: 'bg-sky-600 hover:bg-sky-500 text-white shadow-sm border border-sky-500/40',
@@ -107,7 +108,7 @@ export const AlertBanner: React.FC<{ type: 'error' | 'success' | 'warning' | 'in
   return (
     <div className={clsx('rounded-xl border px-3.5 py-2.5 text-xs flex items-start gap-2.5', styles, className)}>
       <Icon size={15} className="shrink-0 mt-0.5" />
-      <span className="leading-relaxed">{message}</span>
+      <span className="leading-relaxed"><MathText text={message} /></span>
     </div>
   );
 };

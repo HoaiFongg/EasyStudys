@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { scoreBranchStory } from '../../packages/domain/gameEngine';
 import { AlertBanner, Button } from '../components/ui';
+import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
 import { ShieldCheck, ArrowRight } from 'lucide-react';
 
@@ -52,7 +53,7 @@ export const BranchStoryGame: React.FC<{ config: { scenarios?: Scenario[] }; onC
         <ShieldCheck size={16} /> Tình huống {idx + 1}/{scenarios.length}
       </div>
 
-      <div className="et-well rounded-xl p-4 text-sm font-medium leading-relaxed">{cur?.prompt}</div>
+      <div className="et-well rounded-xl p-4 text-sm font-medium leading-relaxed"><MathText text={cur?.prompt} /></div>
 
       <div className="space-y-2.5">
         {cur?.choices.map((c, cIdx) => {
@@ -70,7 +71,7 @@ export const BranchStoryGame: React.FC<{ config: { scenarios?: Scenario[] }; onC
                   : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
               }`}
             >
-              {String.fromCharCode(65 + cIdx)}. {c.text}
+              {String.fromCharCode(65 + cIdx)}. <MathText text={c.text} />
             </button>
           );
         })}

@@ -73,7 +73,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onC
                 <div className="font-bold text-base">{account.fullName}</div>
                 <div className="text-xs text-emerald-500 font-medium">Lớp {account.grade} {account.className ? `· ${account.className}` : ''}</div>
                 <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-amber-500/10 text-amber-500 border border-amber-500/30">
-                  {getRankTitle(account.progress.xp, account.grade)}
+                  {getRankTitle(account.progress.xp, account.grade, account.progress.selectedSubject)}
                 </span>
               </div>
             </div>
@@ -122,7 +122,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onC
             </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Họ tên" required><input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
-              <Field label="Khối lớp"><select value={grade} onChange={(e) => setGrade(Number(e.target.value) as Grade)} className="et-input w-full p-2 text-xs">{[3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => <option key={g} value={g} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">Lớp {g}</option>)}</select></Field>
+              <Field label="Khối lớp"><select value={grade} onChange={(e) => setGrade(Number(e.target.value) as Grade)} className="et-input w-full p-2 text-xs">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => <option key={g} value={g} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">Lớp {g}</option>)}</select></Field>
               <Field label="Trường"><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
               <Field label="Lớp"><input type="text" value={className} onChange={(e) => setClassName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
             </div>

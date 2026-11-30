@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import curriculumData from '../curriculum.json';
-import { CurriculumNode, CurriculumWorld, Grade, UserAccount, UserProgressState } from '../packages/domain/types';
+import React, { useState, useEffect, useRef } from 'react';
+import initialInformaticsData from './data/informatics.curriculum.json';
+import { CurriculumNode, CurriculumWorld, Grade, SubjectId, UserAccount, UserProgressState } from '../packages/domain/types';
+import { clampGradeForSubject, loadSubjectCurriculum, SubjectCurriculum } from '../packages/domain/subjects';
 import { LocalStorageAdapter } from '../packages/domain/storage';
 import { AccountManager } from '../packages/domain/account';
 import { LeitnerManager } from '../packages/domain/mastery';
@@ -27,6 +28,12 @@ function withUpdatedStreak(state: UserProgressState): UserProgressState {
   };
 }
 
+const DEFAULT_INFORMATICS: SubjectCurriculum = {
+  subject: 'informatics',
+  worlds: initialInformaticsData.worlds as CurriculumWorld[],
+  nodes: (initialInformaticsData.nodes as CurriculumNode[]).map((n) => ({ ...n, subject: 'informatics' })),
+};
+
 export const App: React.FC = () => {
   const { t } = useI18n();
   const [currentView, setCurrentView] = useState<'curriculum' | 'about'>('curriculum');
@@ -36,11 +43,50 @@ export const App: React.FC = () => {
     return withUpdatedStreak(active ? active.progress : LocalStorageAdapter.loadProgress());
   });
 
+  const selectedSubject: SubjectId = progress.selectedSubject === 'math' ? 'math' : 'informatics';
+  const [curriculaMap, setCurriculaMap] = useState<Partial<Record<SubjectId, SubjectCurriculum>>>({
+    informatics: DEFAULT_INFORMATICS,
+  });
+  const [loadingSubject, setLoadingSubject] = useState(false);
+  const loadSeqRef = useRef(0);
+
   const [activeNode, setActiveNode] = useState<CurriculumNode | null>(null);
   const [showReview, setShowReview] = useState(false);
   const [showAuth, setShowAuth] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.subject = selectedSubject;
+    }
+  }, [selectedSubject]);
+
+  // Lazy load active subject with race-condition guard
+  useEffect(() => {
+    if (curriculaMap[selectedSubject]) {
+      setLoadingSubject(false);
+      return;
+    }
+    const seq = ++loadSeqRef.current;
+    setLoadingSubject(true);
+    loadSubjectCurriculum(selectedSubject)
+      .then((loaded) => {
+        if (loadSeqRef.current !== seq) return;
+        setCurriculaMap((prev) => ({ ...prev, [selectedSubject]: loaded }));
+        setLoadingSubject(false);
+      })
+      .catch(() => {
+        if (loadSeqRef.current === seq) setLoadingSubject(false);
+      });
+  }, [selectedSubject, curriculaMap]);
+
+  // Ensure math nodes load lazily if user has math mastery when opening review
+  useEffect(() => {
+    if (showReview && !curriculaMap.math) {
+      loadSubjectCurriculum('math').then((loaded) => setCurriculaMap((prev) => ({ ...prev, math: loaded }))).catch(() => {});
+    }
+  }, [showReview, curriculaMap.math]);
 
   useEffect(() => {
     if (currentAccount) {
@@ -50,12 +96,24 @@ export const App: React.FC = () => {
     }
   }, [progress, currentAccount]);
 
-  const worlds = curriculumData.worlds as CurriculumWorld[];
-  const nodes = curriculumData.nodes as CurriculumNode[];
-  const currentWorld = worlds.find((w) => w.grades.includes(progress.selectedGrade)) || worlds[0];
+  const activeCurriculum = curriculaMap[selectedSubject] || DEFAULT_INFORMATICS;
+  const worlds = activeCurriculum.worlds;
+  const nodes = activeCurriculum.nodes;
+  const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
+  const currentWorld = worlds.find((w) => w.grades.includes(effectiveGrade)) || worlds[0];
+  const allLoadedNodes = [...(curriculaMap.informatics?.nodes || []), ...(curriculaMap.math?.nodes || [])];
   const dueCount = nodes.filter((n) => progress.mastery[n.id] && LeitnerManager.isDueForReview(progress.mastery[n.id], Date.now())).length;
 
-  const handleGradeChange = (selectedGrade: Grade) => setProgress((p) => ({ ...p, selectedGrade }));
+  const handleGradeChange = (nextGrade: Grade) =>
+    setProgress((p) => ({ ...p, selectedGrade: clampGradeForSubject(nextGrade, p.selectedSubject || 'informatics') }));
+
+  const handleSubjectChange = (nextSubject: SubjectId) => {
+    setProgress((p) => ({
+      ...p,
+      selectedSubject: nextSubject,
+      selectedGrade: clampGradeForSubject(p.selectedGrade, nextSubject),
+    }));
+  };
 
   const handleFinishLesson = (score: number) => {
     if (!activeNode) return;
@@ -81,6 +139,8 @@ export const App: React.FC = () => {
       <Header
         progress={progress}
         dueCount={dueCount}
+        selectedSubject={selectedSubject}
+        onSelectSubject={handleSubjectChange}
         currentAccount={currentAccount}
         currentView={currentView}
         onNavigate={setCurrentView}
@@ -95,9 +155,12 @@ export const App: React.FC = () => {
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
         ) : (
           <WorldMap
+            selectedSubject={selectedSubject}
+            onSelectSubject={handleSubjectChange}
             currentWorld={currentWorld}
-            selectedGrade={progress.selectedGrade}
+            selectedGrade={effectiveGrade}
             nodes={nodes}
+            loadingSubject={loadingSubject}
             mastery={progress.mastery}
             onSelectNode={setActiveNode}
             onGradeChange={handleGradeChange}
@@ -129,7 +192,8 @@ export const App: React.FC = () => {
       )}
       {showReview && (
         <LeitnerReviewModal
-          nodes={nodes}
+          nodes={allLoadedNodes}
+          selectedSubject={selectedSubject}
           mastery={progress.mastery}
           onClose={() => setShowReview(false)}
           onStartReviewNode={(node) => { setShowReview(false); setActiveNode(node); }}

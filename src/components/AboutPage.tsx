@@ -10,8 +10,8 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
   const { t } = useI18n();
 
   const pillars = [
-    { icon: BookOpen, title: t('about_pillar_1_title'), desc: t('about_pillar_1_desc'), stat: `137 ${t('lessons_suffix')}` },
-    { icon: Laptop, title: t('about_pillar_2_title'), desc: t('about_pillar_2_desc'), stat: '8 Dạng bài tập' },
+    { icon: BookOpen, title: t('about_pillar_1_title'), desc: t('about_pillar_1_desc'), stat: `281 ${t('lessons_suffix')}` },
+    { icon: Laptop, title: t('about_pillar_2_title'), desc: t('about_pillar_2_desc'), stat: '10 Dạng bài tập' },
     { icon: RotateCcw, title: t('about_pillar_3_title'), desc: t('about_pillar_3_desc'), stat: '4 Hộp Leitner' },
     { icon: Smile, title: t('about_pillar_4_title'), desc: t('about_pillar_4_desc'), stat: '6 Linh vật' },
     { icon: Globe2, title: t('about_pillar_5_title'), desc: t('about_pillar_5_desc'), stat: 'VI · EN & Themes' },
@@ -19,7 +19,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
   ];
 
   const worlds = [
-    { badge: 'Lớp 3 – 5', name: t('about_world_elem_title'), sub: t('about_world_elem_sub'), desc: t('about_world_elem_desc'), icon: <PixelElementaryIcon size={26} /> },
+    { badge: 'Lớp 1 – 5', name: t('about_world_elem_title'), sub: t('about_world_elem_sub'), desc: t('about_world_elem_desc'), icon: <PixelElementaryIcon size={26} /> },
     { badge: 'Lớp 6 – 9', name: t('about_world_mid_title'), sub: t('about_world_mid_sub'), desc: t('about_world_mid_desc'), icon: <PixelMiddleSchoolIcon size={26} /> },
     { badge: 'Lớp 10 – 12', name: t('about_world_high_title'), sub: t('about_world_high_sub'), desc: t('about_world_high_desc'), icon: <PixelHighSchoolIcon size={26} /> },
   ];
@@ -43,7 +43,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t('about_hero_title')}</h1>
             <p className="text-sm sm:text-base max-w-2xl leading-relaxed text-[var(--text-secondary)]">{t('about_hero_subtitle')}</p>
             <div className="flex flex-wrap justify-center lg:justify-start gap-2">
-              {['137 bài học', 'Phủ 3 bộ SGK: KNTT · Cánh Diều · CTST', '100% Ngoại tuyến PWA'].map((tag) => (
+              {['Toán (Lớp 1–12 · 144 bài)', 'Tin học (Lớp 3–12 · 137 bài)', '3 bộ SGK: KNTT · Cánh Diều · CTST', 'Sắp mở rộng: Lý · Hóa · Anh'].map((tag) => (
                 <span key={tag} className="px-2.5 py-1 text-xs rounded-lg et-well font-mono text-[var(--text-secondary)]">{tag}</span>
               ))}
             </div>

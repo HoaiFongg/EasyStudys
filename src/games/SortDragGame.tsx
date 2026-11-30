@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { scoreSortDrag } from '../../packages/domain/gameEngine';
 import { Button, AlertBanner } from '../components/ui';
+import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
 import { CheckCircle2, RotateCcw, Lightbulb } from 'lucide-react';
 
@@ -78,8 +79,8 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {list.map((it) => (
-                  <span key={it.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-xs">
-                    {it.icon || '•'} {it.name} {submitted && (it.group === g.id ? '✓' : '✕')}
+                  <span key={it.id} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg px-2 py-1 text-xs inline-flex items-center gap-1">
+                    {it.icon || '•'} <MathText text={it.name} /> {submitted && (it.group === g.id ? '✓' : '✕')}
                   </span>
                 ))}
                 {!list.length && <span className="text-xs text-[var(--text-muted)] italic py-3 w-full text-center">Nhấp vào đây để xếp</span>}
@@ -102,7 +103,7 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
           >
             <span>{it.icon || '📦'}</span>
             <div className="min-w-0">
-              <div className="text-xs font-semibold truncate">{it.name}</div>
+              <div className="text-xs font-semibold truncate"><MathText text={it.name} /></div>
               <div className="text-[10px] text-[var(--text-muted)]">{placements[it.id] ? 'Đã xếp' : 'Chưa xếp'}</div>
             </div>
           </button>

@@ -1,13 +1,19 @@
-import { Grade, UserProgressState } from './types';
+import { Grade, SubjectId, UserProgressState } from './types';
 
 const STORAGE_KEY = 'easytin_user_progress_v1';
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-export function createDefaultProgress(selectedGrade: Grade = 3): UserProgressState {
+const normalizeSubject = (v: unknown): SubjectId => (v === 'math' ? 'math' : 'informatics');
+
+export function createDefaultProgress(
+  selectedGrade: Grade = 3,
+  selectedSubject: SubjectId = 'informatics'
+): UserProgressState {
   return {
     version: '1.0.0',
+    selectedSubject,
     selectedGrade,
     xp: 0,
     streakDays: 1,
@@ -27,12 +33,14 @@ export class LocalStorageAdapter {
       const data = localStorage.getItem(STORAGE_KEY);
       if (!data) return base;
       const parsed = JSON.parse(data) as Partial<UserProgressState>;
-      const grade = typeof parsed.selectedGrade === 'number' && parsed.selectedGrade >= 3 && parsed.selectedGrade <= 12
-        ? (parsed.selectedGrade as Grade)
-        : base.selectedGrade;
+      const grade =
+        typeof parsed.selectedGrade === 'number' && parsed.selectedGrade >= 1 && parsed.selectedGrade <= 12
+          ? (parsed.selectedGrade as Grade)
+          : base.selectedGrade;
       return {
         ...base,
         ...parsed,
+        selectedSubject: normalizeSubject(parsed.selectedSubject),
         selectedGrade: grade,
         xp: typeof parsed.xp === 'number' && Number.isFinite(parsed.xp) && parsed.xp >= 0 ? parsed.xp : 0,
         streakDays: typeof parsed.streakDays === 'number' && parsed.streakDays >= 1 ? parsed.streakDays : 1,
@@ -53,6 +61,7 @@ export class LocalStorageAdapter {
 
   static exportProgressCode(state: UserProgressState): string {
     const compact = {
+      sub: state.selectedSubject || 'informatics',
       g: state.selectedGrade,
       xp: state.xp,
       s: state.streakDays,
@@ -71,14 +80,17 @@ export class LocalStorageAdapter {
 
       const rawG = Number(parsed.g);
       const selectedGrade: Grade =
-        Number.isInteger(rawG) && rawG >= 3 && rawG <= 12 ? (rawG as Grade) : current.selectedGrade;
+        Number.isInteger(rawG) && rawG >= 1 && rawG <= 12 ? (rawG as Grade) : current.selectedGrade;
       const rawXp = Number(parsed.xp);
       const xp = Number.isFinite(rawXp) && rawXp >= 0 ? Math.round(rawXp) : current.xp;
       const rawStreak = Number(parsed.s);
       const streakDays = Number.isInteger(rawStreak) && rawStreak >= 1 ? rawStreak : current.streakDays;
+      const selectedSubject: SubjectId =
+        parsed.sub !== undefined ? normalizeSubject(parsed.sub) : current.selectedSubject || 'informatics';
 
       return {
         ...current,
+        selectedSubject,
         selectedGrade,
         xp,
         streakDays,

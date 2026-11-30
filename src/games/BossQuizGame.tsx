@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { QuizQuestion } from '../../packages/domain/types';
 import { evaluateBossHit } from '../../packages/domain/gameEngine';
 import { AlertBanner, Button } from '../components/ui';
+import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
 import { Trophy, ArrowRight, RotateCcw } from 'lucide-react';
 
@@ -86,7 +87,7 @@ export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComp
         <div className="space-y-3">
           <div className="et-well rounded-xl p-4 text-sm font-semibold">
             <span className="font-mono text-emerald-500 mr-2">Câu {qIndex + 1}/{questions.length}.</span>
-            {curQ.question}
+            <MathText text={curQ.question} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {curQ.options.map((opt, idx) => {
@@ -108,7 +109,7 @@ export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComp
                       : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                   }`}
                 >
-                  {opt}
+                  <MathText text={opt} />
                 </button>
               );
             })}

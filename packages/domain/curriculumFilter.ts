@@ -14,10 +14,11 @@ export function getSchoolLevelForGrade(grade: Grade): SchoolLevel {
   return 'high';
 }
 
-export function getGradesForLevel(level: SchoolLevel): Grade[] {
-  if (level === 'elementary') return [3, 4, 5];
-  if (level === 'middle') return [6, 7, 8, 9];
-  return [10, 11, 12];
+export function getGradesForLevel(level: SchoolLevel, allowedGrades?: Grade[]): Grade[] {
+  const base: Grade[] =
+    level === 'elementary' ? [1, 2, 3, 4, 5] : level === 'middle' ? [6, 7, 8, 9] : [10, 11, 12];
+  if (!allowedGrades) return level === 'elementary' ? [3, 4, 5] : base;
+  return base.filter((g) => allowedGrades.includes(g));
 }
 
 export function countByTextbook(nodes: CurriculumNode[], grade: Grade): Record<TextbookFilterId, number> {
@@ -78,6 +79,8 @@ const TEMPLATE_LABELS: Record<GameTemplateType, string> = {
   'branch-story': 'Xử lý tình huống',
   'bug-hunt': 'Tìm & sửa lỗi',
   'boss-quiz': 'Trắc nghiệm củng cố',
+  'math-solve': 'Giải toán từng bước',
+  'math-order': 'Sắp xếp thứ tự & chứng minh',
 };
 
 export function getTemplateLabel(template: GameTemplateType): string {

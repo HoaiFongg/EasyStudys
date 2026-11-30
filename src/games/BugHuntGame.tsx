@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { AlertBanner, Button } from '../components/ui';
+import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
 import { Bug, CheckCircle2 } from 'lucide-react';
 
@@ -41,7 +42,7 @@ export const BugHuntGame: React.FC<BugHuntProps> = ({ config, onComplete }) => {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-rose-500">
-        <Bug size={16} /> <span>{config?.prompt || 'Truy tìm và sửa dòng lệnh gây lỗi logic trong đoạn mã sau:'}</span>
+        <Bug size={16} /> <MathText text={config?.prompt || 'Truy tìm và sửa dòng lệnh gây lỗi logic trong đoạn mã sau:'} />
       </div>
 
       <div className="rounded-xl bg-slate-950 text-slate-100 border border-slate-800 p-4 font-mono text-xs sm:text-sm space-y-1">
@@ -56,7 +57,7 @@ export const BugHuntGame: React.FC<BugHuntProps> = ({ config, onComplete }) => {
             }`}
           >
             <span className="text-slate-500 w-5 select-none">{l.lineNum}</span>
-            <span className={l.isBug ? 'text-rose-300' : 'text-emerald-300'}>{l.code}</span>
+            <span className={l.isBug ? 'text-rose-300' : 'text-emerald-300'}><MathText text={l.code} /></span>
           </button>
         ))}
       </div>

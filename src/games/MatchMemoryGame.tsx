@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { shuffleFisherYates } from '../../packages/domain/gameEngine';
 import { Button } from '../components/ui';
+import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
 import { RotateCcw } from 'lucide-react';
 
@@ -93,7 +94,7 @@ export const MatchMemoryGame: React.FC<MatchMemoryProps> = ({ config, onComplete
                   : 'et-well hover:border-[var(--border-strong)]'
               }`}
             >
-              {isOpen ? <span className="text-xs leading-snug">{c.label}</span> : <span className="font-mono text-lg text-[var(--text-muted)]">?</span>}
+              {isOpen ? <span className="text-xs leading-snug"><MathText text={c.label} /></span> : <span className="font-mono text-lg text-[var(--text-muted)]">?</span>}
             </button>
           );
         })}

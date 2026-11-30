@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
-import curriculumData from '../../curriculum.json';
+import curriculumData from '../../src/data/informatics.curriculum.json';
 import { LeitnerManager } from './mastery';
 import { LocalStorageAdapter, createDefaultProgress } from './storage';
 import { AccountManager, AVATAR_OPTIONS, resolveMascotId } from './account';
@@ -8,7 +8,12 @@ import { ThemeManager, ThemeMode } from './theme';
 import { TRANSLATIONS, t, TranslationKey } from './i18n';
 import { PreferencesManager } from './preferences';
 import { computeUpdatedStreak } from './streak';
-import { filterAndGroupNodes, getSchoolLevelForGrade, countByTextbook } from './curriculumFilter';
+import {
+  filterAndGroupNodes,
+  getGradesForLevel,
+  getSchoolLevelForGrade,
+  countByTextbook,
+} from './curriculumFilter';
 import {
   computeLessonScore,
   scoreBranchStory,
@@ -19,8 +24,12 @@ import {
   evaluateBossHit,
   shuffleFisherYates,
   computeRepelOffset,
+  normalizeMathAnswer,
+  scoreMathSolve,
+  scoreMathOrder,
 } from './gameEngine';
-import { CurriculumNode, Grade, NodeMasteryRecord } from './types';
+import { SUBJECT_CATALOG, getSubjectMeta, clampGradeForSubject } from './subjects';
+import { CurriculumNode, Grade, NodeMasteryRecord, SubjectId } from './types';
 
 describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-027)', () => {
   beforeEach(() => {
@@ -254,17 +263,19 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
 
     fc.assert(
       fc.property(
-        fc.constantFrom(3, 4, 5, 6, 7, 8, 9, 10, 11, 12) as fc.Arbitrary<Grade>,
+        fc.constantFrom(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12) as fc.Arbitrary<Grade>,
+        fc.constantFrom<SubjectId>('informatics', 'math'),
         fc.integer({ min: 0, max: 100000 }),
         fc.integer({ min: 1, max: 365 }),
-        (grade, xp, streakDays) => {
-          const state = createDefaultProgress(grade);
+        (grade, subject, xp, streakDays) => {
+          const state = createDefaultProgress(grade, subject);
           state.xp = xp;
           state.streakDays = streakDays;
           const code = LocalStorageAdapter.exportProgressCode(state);
           const imported = LocalStorageAdapter.importProgressCode(code, createDefaultProgress(3));
           expect(imported).not.toBeNull();
           expect(imported?.selectedGrade).toBe(grade);
+          expect(imported?.selectedSubject).toBe(subject);
           expect(imported?.xp).toBe(xp);
           expect(imported?.streakDays).toBe(streakDays);
         }
@@ -272,12 +283,13 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
       { numRuns: 50 }
     );
 
-    // Adversarial fuzzing payload: invalid grade 999, negative XP, array mastery
-    const hostileCode = btoa(JSON.stringify({ g: 999, xp: -500, s: -2, m: ['bad'], b: 'not-array' }));
+    // Adversarial fuzzing payload: invalid grade 999 or 0, negative XP, array mastery
+    const hostileCode = btoa(JSON.stringify({ g: 0, xp: -500, s: -2, m: ['bad'], b: 'not-array' }));
     const sanitized = LocalStorageAdapter.importProgressCode(hostileCode, createDefaultProgress(5));
     if (sanitized !== null) {
-      expect(sanitized.selectedGrade).toBeGreaterThanOrEqual(3);
+      expect(sanitized.selectedGrade).toBeGreaterThanOrEqual(1);
       expect(sanitized.selectedGrade).toBeLessThanOrEqual(12);
+      expect(sanitized.selectedSubject).toBe('informatics');
       expect(sanitized.xp).toBeGreaterThanOrEqual(0);
       expect(sanitized.streakDays).toBeGreaterThanOrEqual(1);
       expect(Array.isArray(sanitized.mastery)).toBe(false);
@@ -378,6 +390,90 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
         }
       ),
       { numRuns: 50 }
+    );
+  });
+
+  // Multi-Subject Registry & Grade 1-12 Support
+  it('[Multi-Subject] clampGradeForSubject & getGradesForLevel respect subject bounds', () => {
+    expect(SUBJECT_CATALOG.map((s) => s.id)).toEqual(['informatics', 'math']);
+
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 12 }) as fc.Arbitrary<Grade>,
+        fc.constantFrom<SubjectId>('informatics', 'math'),
+        (grade, subject) => {
+          const meta = getSubjectMeta(subject);
+          const clamped = clampGradeForSubject(grade, subject);
+          expect(meta.availableGrades).toContain(clamped);
+          if (meta.availableGrades.includes(grade)) {
+            expect(clamped).toBe(grade);
+          }
+
+          const elemGrades = getGradesForLevel('elementary', meta.availableGrades);
+          if (subject === 'math') {
+            expect(elemGrades).toEqual([1, 2, 3, 4, 5]);
+          } else {
+            expect(elemGrades).toEqual([3, 4, 5]);
+          }
+        }
+      ),
+      { numRuns: 100 }
+    );
+  });
+
+  // Math Scoring Engines: normalization & bounded finite scoring [0, 1]
+  it('[MathEngine] normalizeMathAnswer, scoreMathSolve & scoreMathOrder enforce [0, 1] invariants', () => {
+    expect(normalizeMathAnswer(' 0,5 ')).toBe('0.5');
+    expect(normalizeMathAnswer(' 2 X + 1 ')).toBe('2x+1');
+    expect(normalizeMathAnswer('3/4')).toBe('3/4');
+    expect(normalizeMathAnswer('12.50')).toBe('12.50');
+
+    expect(scoreMathSolve([], {})).toBe(0);
+    expect(scoreMathOrder([], [])).toBe(0);
+
+    fc.assert(
+      fc.property(
+        fc.array(
+          fc.record({
+            id: fc.string({ minLength: 1, maxLength: 6 }),
+            answer: fc.constantFrom('5', '0.5', '1/2', 'x=3', '12', '-4'),
+          }),
+          { minLength: 1, maxLength: 6 }
+        ),
+        (rawSteps) => {
+          const seen = new Set<string>();
+          const steps = rawSteps.filter((s) => {
+            if (seen.has(s.id)) return false;
+            seen.add(s.id);
+            return true;
+          });
+          if (steps.length === 0) return;
+
+          const exactAnswers: Record<string, string> = {};
+          const commaAnswers: Record<string, string> = {};
+          steps.forEach((s) => {
+            exactAnswers[s.id] = s.answer;
+            commaAnswers[s.id] = ` ${s.answer.replace('.', ',').toUpperCase()} `;
+          });
+
+          expect(scoreMathSolve(steps, exactAnswers)).toBe(1);
+          expect(scoreMathSolve(steps, commaAnswers)).toBe(1);
+          expect(scoreMathSolve(steps, {})).toBe(0);
+        }
+      ),
+      { numRuns: 100 }
+    );
+
+    fc.assert(
+      fc.property(fc.uniqueArray(fc.string({ minLength: 1, maxLength: 5 }), { minLength: 1, maxLength: 8 }), (expected) => {
+        expect(scoreMathOrder(expected, expected)).toBe(1);
+        const reversed = [...expected].reverse();
+        const revScore = scoreMathOrder(reversed, expected);
+        expect(Number.isFinite(revScore)).toBe(true);
+        expect(revScore).toBeGreaterThanOrEqual(0);
+        expect(revScore).toBeLessThanOrEqual(1);
+      }),
+      { numRuns: 100 }
     );
   });
 });

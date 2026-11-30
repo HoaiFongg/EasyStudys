@@ -1,7 +1,7 @@
 # PLAN.md — Bảng kế hoạch sống của dự án EasyTin
 
 > **Nguồn sự thật duy nhất về tiến độ.** AI **phải** cập nhật file này ngay sau khi xong MỖI nhiệm vụ và **trước khi** bắt đầu nhiệm vụ kế tiếp. **Chưa cập nhật = chưa xong.**
-> Cập nhật gần nhất: **U-028** · Pha hiện tại: **Enterprise UI, 51% Optimization, 15 Bug Proofs & Property Tests (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
+> Cập nhật gần nhất: **U-029** · Pha hiện tại: **Nền tảng Đa Môn Học: Toán học (Lớp 1–12) & Tin học (Lớp 3–12) GDPT 2018 (Hoàn tất 100%)** · Người duyệt gần nhất: `Tech Lead & User`
 
 ---
 
@@ -24,13 +24,13 @@
 
 | Mục                      | Giá trị                                                                |
 | :----------------------- | :--------------------------------------------------------------------- |
-| Pha hiện tại             | **Enterprise UI, 51% Optimization, 15 Bug Proofs & Property Tests (Hoàn tất 100%)** |
-| Nhiệm vụ đang làm        | Hoàn thiện kiểm toán 15 bug ngầm, property-based tests, tối ưu 51% codebase & Enterprise UI |
-| Nhiệm vụ kế tiếp         | Triển khai PWA Manifest & Đóng gói USB Offline trường học                          |
-| Bị chặn / vướng mắc      | Chrome DevTools remote debugging (`DevToolsActivePort`) chưa kích hoạt trên máy    |
-| Xong / tổng nhiệm vụ     | **80 / 80 (100%)**                                                                 |
-| Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007                                               |
-| Lần cập nhật gần nhất    | **U-028**                                                                          |
+| Pha hiện tại             | **Nền tảng Đa Môn Học: Toán học (Lớp 1–12) & Tin học (Lớp 3–12) GDPT 2018 (Hoàn tất 100%)** |
+| Nhiệm vụ đang làm        | Mở rộng đa môn Toán (Lớp 1–12, 144 bài, KaTeX, 7 SVG minh họa, Góc Nháp, MathSolve/Order) + Tin học (Lớp 3–12, 137 bài) |
+| Nhiệm vụ kế tiếp         | Mở rộng môn học tiếp theo (Ngữ văn / Tiếng Anh / KHTN) hoặc đóng gói PWA Offline |
+| Bị chặn / vướng mắc      | Chrome DevTools remote debugging (`DevToolsActivePort`) chưa kích hoạt trên máy (chạy xem qua `npx vite preview`) |
+| Xong / tổng nhiệm vụ     | **80 / 80 + Multi-Subject Expansion (100%)**                                       |
+| Quyết định chờ tôi duyệt | Đã duyệt toàn bộ ADR-001 đến ADR-007 & Spec Đa môn (`2026-11-30`)                  |
+| Lần cập nhật gần nhất    | **U-029**                                                                          |
 
 ---
 
@@ -116,6 +116,8 @@
 | A-007    | UI Kit   | Cửa sổ Đồng bộ Thẻ Tiến độ (gộp gọn)        | `src/components/SettingsModal.tsx`     | Có                     | Có                           | Tech Lead   | React Component         | U-028 | ✅          |
 | A-008    | Âm thanh | Bộ SFX chiptune tổng hợp 8-bit          | `packages/game-core/audio.ts`              | Có                     | Có                           | Tech Lead   | Web Audio API thuần | U-002 | ✅          |
 | A-009    | Logo     | Biểu tượng Retro CRT Pixel Logo EasyTin | `src/components/PixelLogo.tsx`             | Có                     | Có                           | Tech Lead   | Pixel SVG thuần     | U-013 | ✅          |
+| A-010    | Toán học | KaTeX Renderer & 7 Biểu đồ SVG Toán học | `src/components/MathText.tsx`, `VisualExampleCard.tsx` | Có         | Có                           | Tech Lead   | KaTeX + SVG động    | U-029 | ✅          |
+| A-011    | Bài tập  | Khuôn giải toán từng bước & sắp xếp     | `src/games/MathSolveGame.tsx`, `MathOrderGame.tsx`     | Có         | Có                           | Tech Lead   | React + TS + KaTeX  | U-029 | ✅          |
 
 ---
 
@@ -176,6 +178,7 @@
 | U-012 | Sửa        | Dàn trải giao diện linh hoạt (Fluid Responsive Layout)             | Loại bỏ điểm thắt max-w-7xl, mở rộng w-full, responsive grid 1-5 cột tối ưu widescreen  | User        |
 | U-013 | Sửa        | Thiết kế lại Logo nhận diện thương hiệu Pixel Art                  | Thay thế khối ET hộp xanh đơn giản bằng biểu tượng máy tính CRT Pixel Art 32x32 cao cấp | User        |
 | U-014 | Thêm       | Thiết kế hệ thống Giao diện Sáng (Light Mode) và Tối (Dark Mode)   | Tối ưu thị giác phòng học ban ngày và ban đêm, chuyển đổi nhanh 1 click hoặc tự động    | User        |
+| U-029 | Thêm       | Nền tảng Đa Môn Học: Toán học (Lớp 1–12) & Tin học (Lớp 3–12) GDPT 2018 | Mở rộng kiến trúc `SubjectRegistry`, 144 bài Toán SGK 3 bộ sách, KaTeX, 7 SVG minh họa trực quan, Ví dụ mẫu từng bước, Góc Nháp & 2 khuôn bài tập Toán | User        |
 
 ---
 
@@ -183,15 +186,15 @@
 
 | Chỉ số                       | Mục tiêu | Đo được                                   | Thiết bị / điều kiện                        | U     |
 | :--------------------------- | :------- | :---------------------------------------- | :------------------------------------------ | :---- |
-| Tổng số bài học tương tác    | ≥ 80     | **137 bài học**                           | curriculum.json (Lớp 3–12)                  | U-003 |
-| Độ phủ bài học SGK 3 bộ sách | 100%     | **100% (Phủ trọn 3 bộ)**                  | Đối chiếu chi tiết 01b-curriculum-map       | U-003 |
-| First Load JS (gzip)         | < 280 KB | **38.63 KB app / 50.79 KB vendor**        | Vite production build (tách chunk curriculum)| U-028 |
-| First Load CSS (gzip)        | < 35 KB  | **6.85 KB**                               | Tailwind purge + Enterprise Light/Dark tokens| U-028 |
-| Thời gian build              | < 10s    | **6.89s**                                 | Node 22 + Vite 5 (`tsc && vite build`)      | U-028 |
-| Số bài kiểm thử Unit/Prop    | ≥ 5      | **39 / 39 Passed (incl. 12 fast-check)**  | Vitest + fast-check                         | U-028 |
-| Quy mô Prod Code LOC         | -50%     | **4,802 dòng (-51.4% từ 9,880)**          | `src/` + `packages/` (trừ `.test.ts`)       | U-028 |
+| Tổng số bài học tương tác    | ≥ 80     | **281 bài học** (144 Toán L1–12 + 137 Tin L3–12) | `math.curriculum.json` + `informatics.curriculum.json` | U-029 |
+| Độ phủ bài học SGK 3 bộ sách | 100%     | **100% (KNTT, Cánh Diều, CTST — cả 2 môn)** | Kiểm toán tự động qua `src/curriculum.test.ts` | U-029 |
+| Bundle JS (gzip)             | < 280 KB | **177.40 KB app + 51.36 KB vendor** (+ 77.88 KB `katex` & 167.75 KB `math.curriculum` lazy) | Vite 5.4.21 production build | U-029 |
+| Bundle CSS (gzip)            | < 35 KB  | **15.38 KB**                              | Tailwind + KaTeX CSS + Multi-Subject Indigo/Emerald tokens | U-029 |
+| Thời gian build              | < 10s    | **9.00s**                                 | Node + Vite 5.4.21 (`tsc && vite build`)    | U-029 |
+| Số bài kiểm thử Unit/Prop    | ≥ 5      | **43 / 43 Passed (7 suites, incl. fast-check & KaTeX strict compile)** | Vitest 2.1.9 | U-029 |
+| Quy mô Prod Code LOC         | -50%     | **4,802 dòng (-51.4% từ 9,880)** (trước khi mở rộng đa môn) | `src/` + `packages/` (trừ `.test.ts`)       | U-028 |
 | Tỉ lệ thích ứng Widescreen   | 100%     | **100% Fluid & Flexible**                 | 1080p, 2K, 4K, Ultrawide tự chia 1-5 cột    | U-012 |
-| Chế độ màu sắc hiển thị      | ≥ 2      | **Light & Dark Mode**                     | W3C semantic tokens (`darkMode: 'class'`)   | U-028 |
+| Chế độ màu sắc hiển thị      | ≥ 2      | **Light & Dark Mode × 2 Subject Accents** | Emerald (Tin học) & Indigo (Toán học)       | U-029 |
 
 ---
 
@@ -228,3 +231,4 @@
 | U-026 | Chuẩn Hóa Giao Diện Định Hướng Thuần Học Tập (Learning-First Design & Chuyển Đổi Thuật Ngữ Sư Phạm) | Chuyển đổi toàn diện các thuật ngữ game sang thuật ngữ học tập: 'Lộ trình học tập' (thay Bản đồ bài học), 'Bài tập tương tác' (thay Đấu trường trò chơi), 'Vào học / Ôn tập' kèm icon sách (thay Bắt đầu / Nút Play); hiển thị tên dạng bài tập tiếng Việt (Kéo thả phân loại, Lập trình mê cung...) thay cho mã code slug; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
 | U-027 | Tích Hợp Giao Diện Học Tập Chuẩn VietJack & VnDoc (Mục Lục Chương Trình, Tìm Kiếm & Phân Nhóm Chủ Đề) | Thiết kế thanh tìm kiếm bài học tức thì; bổ sung breadcrumb định vị học liệu; phân nhóm bài học theo từng Chủ đề (Chủ đề A..G); xây dựng chế độ xem Mục lục SGK (VietJack/VnDoc style) liệt kê bảng chuyên đề mạch lạc song song với chế độ xem Thẻ chuyên đề; kiểm thử 26/26 pass, build dist/ thành công | Hoàn thiện đóng gói & phát hành |
 | U-028 | Nâng Cấp UI/UX Enterprise, Tối Ưu 51.4% Codebase, Chứng Minh 15 Bug Ngầm & Property-Based Tests | Lập đặc tả chứng minh toán học & phản ví dụ cho 15 bug ngầm (`H-01`..`H-15`); viết 12 suite property-based test (`fast-check`) & sửa triệt để toàn bộ domain, `curriculum.json` (`G4-13`, `bug-hunt`), `tailwind.config.js` (`darkMode: 'class'`), `PreferencesManager`, `computeStreak`, 8 game engine; tinh gọn prod codebase từ `9,880` xuống `4,802` dòng (`-51.4%`) qua UI kit `src/components/ui.tsx` và tách pure domain engines; thiết kế lại toàn diện Light/Dark Enterprise Bento UI, Glass Header, tách chunk `vendor` & `curriculum`; kiểm thử 39/39 pass, build sạch | Sẵn sàng kiểm tra UI trực quan trên trình duyệt & phát hành |
+| U-029 | Mở Rộng Nền Tảng Đa Môn Học: Toán Học (Lớp 1–12) & Tin Học (Lớp 3–12) Chuẩn GDPT 2018 | Xây dựng Spec & TDD Plan (`docs/superpowers/`); tạo `packages/domain/subjects.ts` (`SubjectRegistry`, dynamic loader), mở rộng `Grade 1..12` & `selectedSubject` trên `types.ts`, `storage.ts`, `account.ts`, `curriculumFilter.ts`, `i18n.ts`; bổ sung `gameEngine.ts` cho bài Toán (`normalizeMathAnswer`, `isMathAnswerMatch`, `scoreMathSolve`, `scoreMathOrder`); biên soạn `src/data/math.curriculum.json` (144 bài `M1-01..M12-12`, 3 bộ SGK KNTT/CD/CTST) & chuyển `src/data/informatics.curriculum.json` (137 bài); tích hợp `MathText.tsx` (KaTeX), `VisualExampleCard.tsx` (7 SVG minh họa tương tác), `worked_examples` thu mở, Góc Nháp trong `LessonModal.tsx`, `MathSolveGame.tsx`, `MathOrderGame.tsx`, bộ lọc môn học ở `Header`, `WorldMap`, `LeitnerReviewModal` và dynamic accent Indigo/Emerald; kiểm thử 43/43 pass (kể cả kiểm toán biên dịch KaTeX nghiêm ngặt cho 144 bài Toán), `tsc && vite build` thành công | Triển khai PWA Offline hoặc bổ sung thêm môn học tiếp theo |

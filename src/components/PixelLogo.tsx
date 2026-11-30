@@ -59,7 +59,7 @@ export const PixelLogo: React.FC<PixelLogoProps> = ({
       <div className="flex flex-col text-left leading-none">
         <div className={`${TITLE_SIZES[size]} font-bold tracking-tight flex items-center gap-0.5`}>
           <span className="text-[var(--text-primary)]">Easy</span>
-          <span className="text-emerald-500">Tin</span>
+          <span className="text-[var(--accent)]">Tin</span>
           <span className="text-sky-500 font-mono text-sm anim-terminal-cursor ml-0.5">_</span>
         </div>
         {showSubtitle && (

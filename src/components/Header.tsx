@@ -1,16 +1,19 @@
 import React from 'react';
-import { UserAccount, UserProgressState } from '../../packages/domain/types';
+import { SubjectId, UserAccount, UserProgressState } from '../../packages/domain/types';
+import { SUBJECT_CATALOG } from '../../packages/domain/subjects';
 import { useI18n } from '../i18nContext';
 import { useTheme } from '../ThemeContext';
 import { PixelLogo } from './PixelLogo';
 import { PixelMascot } from './PixelMascot';
 import { PixelXpIcon, PixelFlameIcon, PixelMapIcon, PixelInfoIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { BookOpen, UserPlus, Settings, Sun, Moon } from 'lucide-react';
+import { BookOpen, UserPlus, Settings, Sun, Moon, Laptop, Calculator } from 'lucide-react';
 
 interface HeaderProps {
   progress: UserProgressState;
   dueCount: number;
+  selectedSubject: SubjectId;
+  onSelectSubject: (subjectId: SubjectId) => void;
   currentAccount: UserAccount | null;
   currentView: 'curriculum' | 'about';
   onNavigate: (view: 'curriculum' | 'about') => void;
@@ -23,6 +26,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   progress,
   dueCount,
+  selectedSubject,
+  onSelectSubject,
   currentAccount,
   currentView,
   onNavigate,
@@ -38,8 +43,38 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 et-glass-header px-4 sm:px-6 lg:px-8 py-2.5 w-full">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4 flex-wrap">
+        <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
           <PixelLogo size="md" onClick={() => onNavigate('curriculum')} />
+
+          {/* Multi-Subject Switcher */}
+          <div className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]" role="tablist" aria-label="Chọn môn học">
+            {SUBJECT_CATALOG.map((subj) => {
+              const active = selectedSubject === subj.id && currentView === 'curriculum';
+              const Icon = subj.id === 'math' ? Calculator : Laptop;
+              return (
+                <button
+                  key={subj.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    sound.playClick();
+                    onSelectSubject(subj.id);
+                    if (currentView !== 'curriculum') onNavigate('curriculum');
+                  }}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[var(--bg-surface)] text-[var(--accent)] font-semibold shadow-sm border border-[var(--accent-border)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
+                  }`}
+                >
+                  <Icon size={14} />
+                  <span>{language === 'en' ? subj.nameEn : subj.shortName}</span>
+                  <span className="hidden lg:inline text-[10px] font-mono opacity-75">{subj.badgeTag}</span>
+                </button>
+              );
+            })}
+          </div>
 
           <nav className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
             {([
@@ -61,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
                   }`}
                 >
                   {tab.icon}
-                  <span>{tab.label}</span>
+                  <span className="hidden sm:inline">{tab.label}</span>
                 </button>
               );
             })}
@@ -121,7 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
                 sound.playClick();
                 onOpenAuth();
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white shadow-sm transition-colors cursor-pointer"
             >
               <UserPlus size={14} />
               <span className="hidden sm:inline">{t('account_button')}</span>

@@ -3,8 +3,10 @@ import { CurriculumNode } from '../../packages/domain/types';
 import { getTemplateLabel } from '../../packages/domain/curriculumFilter';
 import { computeLessonScore } from '../../packages/domain/gameEngine';
 import { Button, ModalShell, AlertBanner } from './ui';
+import { MathText } from './MathText';
+import { VisualExampleCard } from './VisualExampleCard';
 import { sound } from '../../packages/game-core/audio';
-import { CheckCircle2, BookOpen, Laptop, Trophy, ArrowRight, ArrowLeft, Target, Lightbulb, Bookmark, CheckSquare, Square, HelpCircle } from 'lucide-react';
+import { CheckCircle2, BookOpen, Laptop, Trophy, ArrowRight, ArrowLeft, Target, Lightbulb, Bookmark, CheckSquare, Square, HelpCircle, PenTool, Sparkles, Eye } from 'lucide-react';
 import { SortDragGame } from '../games/SortDragGame';
 import { BlockMazeGame } from '../games/BlockMazeGame';
 import { LogicPuzzleGame } from '../games/LogicPuzzleGame';
@@ -13,14 +15,16 @@ import { MatchMemoryGame } from '../games/MatchMemoryGame';
 import { BranchStoryGame } from '../games/BranchStoryGame';
 import { BugHuntGame } from '../games/BugHuntGame';
 import { BossQuizGame } from '../games/BossQuizGame';
+import { MathSolveGame } from '../games/MathSolveGame';
+import { MathOrderGame } from '../games/MathOrderGame';
 
 type Step = 'hook' | 'theory' | 'game' | 'practice' | 'recap';
 
 const STEPS: Array<{ id: Step; index: number; label: string; shortLabel: string; Icon: React.ElementType }> = [
   { id: 'hook', index: 1, label: 'Khởi động & Mục tiêu', shortLabel: '1. Khởi động', Icon: Target },
-  { id: 'theory', index: 2, label: 'Khám phá Kiến thức', shortLabel: '2. Lí thuyết', Icon: BookOpen },
+  { id: 'theory', index: 2, label: 'Lí thuyết & Ví dụ trực quan', shortLabel: '2. Lí thuyết', Icon: BookOpen },
   { id: 'game', index: 3, label: 'Bài tập Tương tác', shortLabel: '3. Bài tập', Icon: CheckCircle2 },
-  { id: 'practice', index: 4, label: 'Thực hành & Kiểm tra', shortLabel: '4. Thực hành', Icon: Laptop },
+  { id: 'practice', index: 4, label: 'Luyện tập & Kiểm tra', shortLabel: '4. Thực hành', Icon: Laptop },
   { id: 'recap', index: 5, label: 'Ghi nhớ & Tích lũy', shortLabel: '5. Ghi nhớ', Icon: Trophy },
 ];
 
@@ -34,6 +38,8 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [labDone, setLabDone] = useState<Record<number, boolean>>({});
   const [hookReady, setHookReady] = useState(false);
+  const [openSolutions, setOpenSolutions] = useState<Record<number, boolean>>({});
+  const [scratchText, setScratchText] = useState('');
 
   const lesson = node.lesson_data;
   const stepIdx = STEPS.findIndex((s) => s.id === step);
@@ -68,6 +74,8 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
       case 'branch-story': return <BranchStoryGame config={cfg} onComplete={setGameScore} />;
       case 'bug-hunt': return <BugHuntGame config={cfg} onComplete={setGameScore} />;
       case 'boss-quiz': return <BossQuizGame config={cfg} quizList={lesson.quiz} onComplete={setGameScore} />;
+      case 'math-solve': return <MathSolveGame config={cfg} onComplete={setGameScore} />;
+      case 'math-order': return <MathOrderGame config={cfg} onComplete={setGameScore} />;
     }
   };
 
@@ -131,13 +139,16 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
               <div className="font-semibold text-sm flex items-center gap-2"><Target size={16} className="text-emerald-500" /> Mục tiêu bài học</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {node.learning_goals.map((g, i) => (
-                  <div key={i} className="et-well rounded-lg p-3 flex items-start gap-2 text-xs"><CheckCircle2 size={14} className="text-emerald-500 shrink-0 mt-0.5" />{g}</div>
+                  <div key={i} className="et-well rounded-lg p-3 flex items-start gap-2 text-xs">
+                    <CheckCircle2 size={14} className="text-[var(--accent)] shrink-0 mt-0.5" />
+                    <MathText text={g} />
+                  </div>
                 ))}
               </div>
             </div>
             <div className="et-surface rounded-xl p-5 border-amber-500/30 space-y-3">
               <div className="font-semibold text-sm flex items-center gap-2 text-amber-500"><Lightbulb size={16} /> Tình huống khởi động</div>
-              <div className="et-well rounded-xl p-4 text-sm font-medium">{lesson.hook}</div>
+              <div className="et-well rounded-xl p-4 text-sm font-medium leading-relaxed"><MathText text={lesson.hook} /></div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs text-[var(--text-muted)]">{hookReady ? 'Hãy sang phần Lí thuyết để kiểm chứng.' : 'Hãy suy nghĩ câu trả lời trước khi tiếp tục.'}</span>
                 {!hookReady && <Button variant="ghost" size="sm" onClick={() => setHookReady(true)}>Đã sẵn sàng</Button>}
@@ -159,17 +170,65 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
         {step === 'theory' && (
           <div className="max-w-4xl mx-auto space-y-4">
             <div className="et-surface rounded-xl p-5">
-              <h3 className="text-sm font-semibold flex items-center gap-2 mb-2"><BookOpen size={16} className="text-emerald-500" /> Tổng quan kiến thức</h3>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">{lesson.theory?.overview || lesson.concept.summary}</p>
+              <h3 className="text-sm font-semibold flex items-center gap-2 mb-2">
+                <BookOpen size={16} className="text-[var(--accent)]" /> Tổng quan kiến thức
+              </h3>
+              <div className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                <MathText text={lesson.theory?.overview || lesson.concept.summary} />
+              </div>
             </div>
             {lesson.theory?.sections?.map((sec, idx) => (
               <div key={idx} className="et-surface rounded-xl p-5 space-y-3">
-                <h4 className="text-sm font-semibold text-emerald-500">{sec.title}</h4>
-                <div className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">{sec.content}</div>
+                <h4 className="text-sm font-semibold text-[var(--accent)]">
+                  <MathText text={sec.title} />
+                </h4>
+                <div className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+                  <MathText text={sec.content} />
+                </div>
+                {sec.visual && <VisualExampleCard visual={sec.visual} />}
                 {sec.example && <AlertBanner type="success" message={`Ví dụ: ${sec.example}`} />}
                 {sec.tip && <AlertBanner type="warning" message={`Lưu ý: ${sec.tip}`} />}
               </div>
             ))}
+            {lesson.theory?.worked_examples && lesson.theory.worked_examples.length > 0 && (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)] px-1">
+                  <Sparkles size={16} className="text-amber-500" /> Ví dụ giải mẫu từng bước ({lesson.theory.worked_examples.length} ví dụ)
+                </div>
+                {lesson.theory.worked_examples.map((ex, eIdx) => {
+                  const revealed = Boolean(openSolutions[eIdx]);
+                  return (
+                    <div key={eIdx} className="et-surface rounded-xl p-5 space-y-3 border border-[var(--accent-border)]">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <div className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wide">{ex.title}</div>
+                          <div className="text-sm font-medium mt-1"><MathText text={ex.problem} /></div>
+                        </div>
+                        <Button variant="ghost" size="sm" onClick={() => setOpenSolutions((p) => ({ ...p, [eIdx]: !p[eIdx] }))}>
+                          <Eye size={13} /> {revealed ? 'Ẩn lời giải' : 'Xem lời giải'}
+                        </Button>
+                      </div>
+                      {ex.visual && <VisualExampleCard visual={ex.visual} />}
+                      {revealed && (
+                        <div className="et-well rounded-xl p-4 space-y-2 anim-fade-up">
+                          {ex.steps.map((st, sIdx) => (
+                            <div key={sIdx} className="flex items-start gap-2.5 text-xs sm:text-sm">
+                              <span className="w-5 h-5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                                {sIdx + 1}
+                              </span>
+                              <div className="leading-relaxed"><MathText text={st} /></div>
+                            </div>
+                          ))}
+                          <div className="pt-2 border-t border-[var(--border-subtle)] text-xs sm:text-sm font-semibold text-emerald-500">
+                            Đáp số: <MathText text={ex.answer} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             {lesson.theory?.memorize && <AlertBanner type="info" message={`Ghi nhớ trọng tâm: ${lesson.theory.memorize}`} />}
           </div>
         )}
@@ -202,12 +261,31 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
                   {labSteps.map((st, idx) => (
                     <button key={idx} onClick={() => { sound.playClick(); setLabDone((p) => ({ ...p, [idx]: !p[idx] })); }} className={`w-full flex items-start gap-2.5 p-3 rounded-xl border text-left text-xs cursor-pointer ${labDone[idx] ? 'border-emerald-500/40 bg-emerald-500/[0.08]' : 'et-well'}`}>
                       {labDone[idx] ? <CheckSquare size={15} className="text-emerald-500 shrink-0 mt-0.5" /> : <Square size={15} className="text-[var(--text-muted)] shrink-0 mt-0.5" />}
-                      <span className={labDone[idx] ? 'line-through opacity-75' : ''}>{st}</span>
+                      <span className={labDone[idx] ? 'line-through opacity-75' : ''}><MathText text={st} /></span>
                     </button>
                   ))}
                 </div>
               </div>
             )}
+            <div className="et-surface rounded-xl p-5 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xs sm:text-sm font-semibold flex items-center gap-2">
+                  <PenTool size={15} className="text-[var(--accent)]" /> Góc Nháp & Tự Giải Nhanh
+                </h3>
+                {scratchText && (
+                  <button type="button" onClick={() => setScratchText('')} className="text-[11px] text-[var(--text-muted)] hover:underline cursor-pointer">
+                    Xóa nháp
+                  </button>
+                )}
+              </div>
+              <textarea
+                rows={3}
+                value={scratchText}
+                onChange={(e) => setScratchText(e.target.value)}
+                placeholder="Ghi chú công thức, đặt tính hoặc trình bày lời giải nháp của em tại đây trước khi chọn đáp án..."
+                className="et-input w-full p-3 text-xs sm:text-sm font-mono resize-y"
+              />
+            </div>
             <div className="et-surface rounded-xl p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold flex items-center gap-2"><HelpCircle size={16} className="text-sky-500" /> Trắc nghiệm ({lesson.quiz.length} câu)</h3>
@@ -215,16 +293,16 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
               </div>
               {lesson.quiz.map((q, qIdx) => (
                 <div key={qIdx} className="et-well rounded-xl p-4 space-y-3">
-                  <div className="text-xs sm:text-sm font-semibold"><span className="font-mono text-emerald-500 mr-1.5">Câu {qIdx + 1}.</span>{q.question}</div>
+                  <div className="text-xs sm:text-sm font-semibold"><span className="font-mono text-[var(--accent)] mr-1.5">Câu {qIdx + 1}.</span><MathText text={q.question} /></div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {q.options.map((opt, oIdx) => {
                       const sel = quizAnswers[qIdx] === oIdx;
                       const cor = oIdx === q.answer;
                       const cls = quizSubmitted
                         ? cor ? 'bg-emerald-500/15 border-emerald-500 text-emerald-500 font-semibold' : sel ? 'bg-rose-500/15 border-rose-500 text-rose-500' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] opacity-55'
-                        : sel ? 'bg-[var(--accent-soft)] border-emerald-500 font-semibold' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]';
+                        : sel ? 'bg-[var(--accent-soft)] border-[var(--accent)] font-semibold' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]';
                       return (
-                        <button key={oIdx} disabled={quizSubmitted} onClick={() => { sound.playClick(); setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx })); }} className={`p-3 rounded-lg border text-left text-xs cursor-pointer ${cls}`}>{opt}</button>
+                        <button key={oIdx} disabled={quizSubmitted} onClick={() => { sound.playClick(); setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx })); }} className={`p-3 rounded-lg border text-left text-xs cursor-pointer ${cls}`}><MathText text={opt} /></button>
                       );
                     })}
                   </div>
@@ -247,7 +325,7 @@ export const LessonModal: React.FC<{ node: CurriculumNode; onClose: () => void; 
               <h3 className="text-lg font-bold">Tổng kết kết quả bài học</h3>
               <p className="text-xs text-[var(--text-muted)] mt-1">{isPassing ? 'Đạt chuẩn kiến thức (>= 80%).' : 'Điểm chưa đạt 80%. Hãy hoàn thành bài tập & trắc nghiệm ở chặng 3–4.'}</p>
             </div>
-            <div className="et-surface rounded-xl p-4 text-left text-xs sm:text-sm">{lesson.recap}</div>
+            <div className="et-surface rounded-xl p-4 text-left text-xs sm:text-sm"><MathText text={lesson.recap} /></div>
             <div className="grid grid-cols-3 gap-3">
               {[
                 { lbl: 'Bài tập', val: `${Math.round(gameScore * 100)}%`, cls: 'text-emerald-500' },

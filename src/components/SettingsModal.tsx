@@ -180,10 +180,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
             <div className="space-y-4">
               <div className="et-well rounded-xl p-5 flex justify-center"><PixelLogo size="lg" /></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs et-well rounded-xl p-4">
-                <div><span className="text-[var(--text-muted)]">Nền tảng:</span> <strong>EasyTin Enterprise</strong></div>
-                <div><span className="text-[var(--text-muted)]">Chương trình:</span> <strong>Lớp 3–12 (137 bài)</strong></div>
+                <div><span className="text-[var(--text-muted)]">Nền tảng:</span> <strong>EasyTin Multi-Subject</strong></div>
+                <div><span className="text-[var(--text-muted)]">Chương trình:</span> <strong>Toán 1–12 (144) · Tin 3–12 (137)</strong></div>
                 <div><span className="text-[var(--text-muted)]">Sách giáo khoa:</span> <strong>KNTT · Cánh Diều · CTST</strong></div>
-                <div><span className="text-[var(--text-muted)]">Kiến trúc:</span> <strong>Offline PWA Ready</strong></div>
+                <div><span className="text-[var(--text-muted)]">Công thức & Đồ họa:</span> <strong>KaTeX & Interactive SVG</strong></div>
               </div>
             </div>
           )}

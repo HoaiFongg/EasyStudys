@@ -1,4 +1,4 @@
-import { AvatarOption, Grade, UserAccount, UserProgressState } from './types';
+import { AvatarOption, Grade, SubjectId, UserAccount, UserProgressState } from './types';
 import { createDefaultProgress } from './storage';
 
 export const AVATAR_OPTIONS: AvatarOption[] = [
@@ -51,9 +51,16 @@ export function hashPassword(password: string): string {
   }
 }
 
-export function getRankTitle(xp: number, grade: Grade): string {
+export function getRankTitle(xp: number, grade: Grade, subjectId: SubjectId = 'informatics'): string {
   const isElem = grade <= 5;
   const isMid = grade >= 6 && grade <= 9;
+  if (subjectId === 'math') {
+    if (xp < 300) return isElem ? 'Mầm non Toán học' : 'Khởi đầu Tư duy';
+    if (xp < 1000) return isElem ? 'Thám hiểm Con số' : 'Chinh phục Đại số';
+    if (xp < 2500) return isElem ? 'Chiến sĩ Hình học' : isMid ? 'Cao thủ Phương trình' : 'Kỹ sư Giải tích';
+    if (xp < 5000) return isElem ? 'Thần đồng Tính nhanh' : isMid ? 'Chuyên gia Chứng minh' : 'Bậc thầy Tọa độ';
+    return isElem ? 'Trạng nguyên Toán nhí' : 'Đại sứ Tri thức Toán';
+  }
   if (xp < 300) return isElem ? 'Mầm non Công nghệ' : 'Tập sự Khởi đầu';
   if (xp < 1000) return isElem ? 'Nhà Thám hiểm Nhí' : 'Trinh sát Dữ liệu';
   if (xp < 2500) return isElem ? 'Chiến sĩ Số hóa' : isMid ? 'Chiến binh Mã nguồn' : 'Kỹ sư Thuật toán';
@@ -114,8 +121,8 @@ export class AccountManager {
       return { success: false, error: 'Tên đăng nhập từ 3 ký tự, chỉ gồm chữ không dấu, số, gạch dưới hoặc gạch ngang.' };
     }
     if (password.length < 4) return { success: false, error: 'Mật khẩu phải có ít nhất 4 ký tự.' };
-    if (!params.grade || params.grade < 3 || params.grade > 12) {
-      return { success: false, error: 'Vui lòng chọn khối lớp hợp lệ từ Lớp 3 đến Lớp 12.' };
+    if (!params.grade || params.grade < 1 || params.grade > 12) {
+      return { success: false, error: 'Vui lòng chọn khối lớp hợp lệ từ Lớp 1 đến Lớp 12.' };
     }
 
     const accounts = this.getAccounts();

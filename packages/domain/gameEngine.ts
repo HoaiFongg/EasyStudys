@@ -162,3 +162,67 @@ export function computeRepelOffset(
   }
   return { rx: 0, ry: 0, extraAlpha: dist <= 0.001 ? 0.2 : 0 };
 }
+
+export interface MathSolveStep {
+  id: string;
+  answer: string;
+}
+
+/**
+ * Chuẩn hóa đáp số Toán học: bỏ khoảng trắng, đổi dấu phẩy thập phân VN sang chấm, chữ thường.
+ */
+export function normalizeMathAnswer(raw: string): string {
+  return String(raw || '')
+    .trim()
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/−/g, '-')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+
+function parseNumericOrFraction(norm: string): number | null {
+  if (/^[+-]?\d+(\.\d+)?$/.test(norm)) {
+    const n = Number(norm);
+    return Number.isFinite(n) ? n : null;
+  }
+  const frac = norm.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+  if (frac) {
+    const den = Number(frac[2]);
+    if (den === 0) return null;
+    const val = Number(frac[1]) / den;
+    return Number.isFinite(val) ? val : null;
+  }
+  return null;
+}
+
+export function isMathAnswerMatch(userInput: string, expected: string): boolean {
+  const u = normalizeMathAnswer(userInput);
+  const e = normalizeMathAnswer(expected);
+  if (!u || !e) return false;
+  if (u === e) return true;
+  const uNum = parseNumericOrFraction(u);
+  const eNum = parseNumericOrFraction(e);
+  if (uNum !== null && eNum !== null) {
+    return Math.abs(uNum - eNum) < 1e-6;
+  }
+  return false;
+}
+
+export function scoreMathSolve(steps: MathSolveStep[], answers: Record<string, string>): number {
+  if (steps.length === 0) return 0;
+  let correct = 0;
+  for (const s of steps) {
+    if (isMathAnswerMatch(answers[s.id] || '', s.answer)) correct++;
+  }
+  return clamp01(correct / steps.length);
+}
+
+export function scoreMathOrder(orderedIds: string[], expectedIds: string[]): number {
+  if (expectedIds.length === 0 || orderedIds.length === 0) return 0;
+  let matches = 0;
+  const len = Math.min(orderedIds.length, expectedIds.length);
+  for (let i = 0; i < len; i++) {
+    if (orderedIds[i] === expectedIds[i]) matches++;
+  }
+  return clamp01(matches / expectedIds.length);
+}

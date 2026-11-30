@@ -43,7 +43,7 @@ export const AmbientPixelCanvas: React.FC = () => {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const CHARS = ['0', '1', '{', '}', '</>', '#'];
+    const CHARS = ['0', '1', '{ }', '</>', 'π', '∑', 'Δ', '∞', '√'];
     const COLORS = isLight
       ? ['#059669', '#0284c7', '#4f46e5', '#64748b']
       : ['#10b981', '#38bdf8', '#818cf8', '#71717a'];

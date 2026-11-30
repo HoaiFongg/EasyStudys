@@ -160,5 +160,16 @@ describe('AccountManager Unit Tests', () => {
     expect(getRankTitle(500, 4)).toBe('Nhà Thám hiểm Nhí');
     expect(getRankTitle(1200, 7)).toBe('Chiến binh Mã nguồn');
     expect(getRankTitle(8000, 10)).toBe('Đại sứ Tri thức Số');
+
+    // Toán học hỗ trợ tạo tài khoản từ Lớp 1 & danh hiệu Toán học
+    const grade1Res = AccountManager.createAccount({
+      username: 'math_kid_1',
+      password: 'pass1234',
+      fullName: 'Nguyễn An Nhiên',
+      grade: 1,
+    });
+    expect(grade1Res.success).toBe(true);
+    expect(grade1Res.account?.grade).toBe(1);
+    expect(getRankTitle(50, 1, 'math')).toBe('Mầm non Toán học');
   });
 });

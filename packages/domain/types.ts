@@ -1,4 +1,6 @@
-export type Grade = 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+export type SubjectId = 'informatics' | 'math';
+
+export type Grade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 export interface CurriculumWorld {
   id: string;
@@ -16,7 +18,9 @@ export type GameTemplateType =
   | 'match-memory'
   | 'branch-story'
   | 'bug-hunt'
-  | 'boss-quiz';
+  | 'boss-quiz'
+  | 'math-solve'
+  | 'math-order';
 
 export interface QuizQuestion {
   question: string;
@@ -25,11 +29,33 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface VisualDiagramSpec {
+  kind:
+    | 'number-line'
+    | 'fraction-bar'
+    | 'geometry-triangle'
+    | 'coordinate-graph'
+    | 'bar-chart'
+    | 'clock-face'
+    | 'set-venn';
+  caption?: string;
+  data: Record<string, unknown>;
+}
+
+export interface WorkedExample {
+  title: string;
+  problem: string;
+  steps: string[];
+  answer: string;
+  visual?: VisualDiagramSpec;
+}
+
 export interface TheorySection {
   title: string;
   content: string;
   example?: string;
   tip?: string;
+  visual?: VisualDiagramSpec;
 }
 
 export interface PracticeMission {
@@ -49,6 +75,7 @@ export interface LessonData {
   theory?: {
     overview: string;
     sections: TheorySection[];
+    worked_examples?: WorkedExample[];
     memorize?: string;
   };
   practice?: {
@@ -62,6 +89,7 @@ export interface LessonData {
 
 export interface CurriculumNode {
   id: string;
+  subject?: SubjectId;
   world_id: string;
   grade: number;
   title: string;
@@ -92,6 +120,7 @@ export interface NodeMasteryRecord {
 
 export interface UserProgressState {
   version: string;
+  selectedSubject?: SubjectId;
   selectedGrade: Grade;
   xp: number;
   streakDays: number;

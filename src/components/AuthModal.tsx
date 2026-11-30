@@ -12,7 +12,7 @@ interface AuthModalProps {
 }
 
 const LEVELS: Array<{ label: string; grades: Grade[] }> = [
-  { label: 'Tiểu học', grades: [3, 4, 5] },
+  { label: 'Tiểu học', grades: [1, 2, 3, 4, 5] },
   { label: 'THCS', grades: [6, 7, 8, 9] },
   { label: 'THPT', grades: [10, 11, 12] },
 ];
@@ -71,7 +71,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onClose, onAuthSuccess }) 
       icon={<GraduationCap size={18} />}
       onClose={onClose}
       maxWidthClass="max-w-2xl"
-      footer={<><span className="text-xs text-[var(--text-muted)]">Lớp 3 – Lớp 12</span><button onClick={onClose} className="text-xs text-emerald-500 hover:underline cursor-pointer">Học chế độ Khách &gt;</button></>}
+      footer={<><span className="text-xs text-[var(--text-muted)]">Lớp 1 – Lớp 12</span><button onClick={onClose} className="text-xs text-[var(--accent)] hover:underline cursor-pointer">Học chế độ Khách &gt;</button></>}
     >
       <div className="flex border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 gap-1 shrink-0">
         {tabs.map(({ id, label, Icon }) => (
