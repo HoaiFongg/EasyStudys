@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { scoreSortDrag } from '../../packages/domain/gameEngine';
+import { useI18n } from '../i18nContext';
 import { Button, AlertBanner } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -19,7 +20,9 @@ const DEFAULT_ITEMS: Item[] = [
 export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[] }; onComplete: (score: number) => void }> = ({
   config, onComplete,
 }) => {
-  const groups = config.groups?.length ? config.groups : DEFAULT_GROUPS;
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
+  const groups = config.groups?.length ? config.groups : (isEn ? [{ id: 'in', name: 'Input Devices' }, { id: 'out', name: 'Output Devices' }] : DEFAULT_GROUPS);
   const items = config.items?.length ? config.items : DEFAULT_ITEMS;
 
   const [selectedId, setSelectedId] = useState<string | null>(items[0]?.id || null);
@@ -51,8 +54,8 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
     const score = scoreSortDrag(items, placements);
     const correct = items.filter((i) => placements[i.id] === i.group).length;
     setSubmitted(true);
-    if (score >= 0.8) { sound.playCorrect(); setMsg({ type: 'success', text: `Chính xác ${correct}/${items.length} mục!` }); }
-    else { sound.playMistake(); setMsg({ type: 'warning', text: `Đúng ${correct}/${items.length}. Bấm Làm lại để cải thiện nhé.` }); }
+    if (score >= 0.8) { sound.playCorrect(); setMsg({ type: 'success', text: isEn ? `Accurate: ${correct}/${items.length} items!` : `Chính xác ${correct}/${items.length} mục!` }); }
+    else { sound.playMistake(); setMsg({ type: 'warning', text: isEn ? `${correct}/${items.length} correct. Click Reset to improve.` : `Đúng ${correct}/${items.length}. Bấm Làm lại để cải thiện nhé.` }); }
     onComplete(score);
   };
 
@@ -61,10 +64,10 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
   return (
     <div className="space-y-4">
       <div className="et-well rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs text-[var(--text-secondary)]">Chọn thẻ bên dưới rồi nhấp vào nhóm đích tương ứng.</span>
+        <span className="text-xs text-[var(--text-secondary)]">{isEn ? 'Select an item below, then click its target group.' : 'Chọn thẻ bên dưới rồi nhấp vào nhóm đích tương ứng.'}</span>
         <div className="flex gap-2">
-          <Button variant="ghost" size="sm" onClick={useHint} disabled={hints <= 0 || submitted}><Lightbulb size={13} className="text-amber-500" /> Gợi ý ({hints})</Button>
-          <Button variant="ghost" size="sm" onClick={reset}><RotateCcw size={13} /> Làm lại</Button>
+          <Button variant="ghost" size="sm" onClick={useHint} disabled={hints <= 0 || submitted}><Lightbulb size={13} className="text-amber-500" /> {t('game_hint')} ({hints})</Button>
+          <Button variant="ghost" size="sm" onClick={reset}><RotateCcw size={13} /> {t('game_reset')}</Button>
         </div>
       </div>
 
@@ -72,9 +75,9 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
         {groups.map((g) => {
           const list = items.filter((it) => placements[it.id] === g.id);
           return (
-            <div key={g.id} onClick={() => placeIn(g.id)} className="et-well rounded-xl border-dashed border-2 border-[var(--border-strong)] hover:border-emerald-500/60 p-4 min-h-[120px] cursor-pointer">
+            <div key={g.id} onClick={() => placeIn(g.id)} className="et-well rounded-xl border-dashed border-2 border-[var(--border-strong)] hover:border-[var(--accent)] p-4 min-h-[120px] cursor-pointer">
               <div className="flex justify-between text-xs font-semibold border-b border-[var(--border-subtle)] pb-2 mb-2.5">
-                <span className="text-emerald-500">{g.name}</span>
+                <span className="text-[var(--accent)]"><MathText text={g.name} /></span>
                 <span className="font-mono text-[var(--text-muted)]">{list.length}</span>
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -83,7 +86,7 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
                     {it.icon || '•'} <MathText text={it.name} /> {submitted && (it.group === g.id ? '✓' : '✕')}
                   </span>
                 ))}
-                {!list.length && <span className="text-xs text-[var(--text-muted)] italic py-3 w-full text-center">Nhấp vào đây để xếp</span>}
+                {!list.length && <span className="text-xs text-[var(--text-muted)] italic py-3 w-full text-center">{isEn ? 'Click here to place' : 'Nhấp vào đây để xếp'}</span>}
               </div>
             </div>
           );
@@ -98,13 +101,13 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
             disabled={submitted}
             onClick={() => { sound.playClick(); setSelectedId(it.id); }}
             className={`p-2.5 rounded-xl border text-left flex items-center gap-2 cursor-pointer ${
-              selectedId === it.id ? 'border-emerald-500 bg-[var(--accent-soft)]' : placements[it.id] ? 'et-well opacity-55' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+              selectedId === it.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : placements[it.id] ? 'et-well opacity-55' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
             }`}
           >
             <span>{it.icon || '📦'}</span>
             <div className="min-w-0">
               <div className="text-xs font-semibold truncate"><MathText text={it.name} /></div>
-              <div className="text-[10px] text-[var(--text-muted)]">{placements[it.id] ? 'Đã xếp' : 'Chưa xếp'}</div>
+              <div className="text-[10px] text-[var(--text-muted)]">{placements[it.id] ? (isEn ? 'Placed' : 'Đã xếp') : (isEn ? 'Unplaced' : 'Chưa xếp')}</div>
             </div>
           </button>
         ))}
@@ -113,7 +116,7 @@ export const SortDragGame: React.FC<{ config: { groups?: Group[]; items?: Item[]
       {msg && <AlertBanner type={msg.type} message={msg.text} />}
       <div className="flex justify-end">
         <Button variant="primary" size="md" onClick={submit} disabled={!items.every((i) => placements[i.id]) || submitted}>
-          <CheckCircle2 size={14} /> Kiểm tra
+          <CheckCircle2 size={14} /> {t('game_check')}
         </Button>
       </div>
     </div>

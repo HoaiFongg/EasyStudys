@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import fc from 'fast-check';
 import curriculumData from '../../src/data/informatics.curriculum.json';
+import mathCurriculumData from '../../src/data/math.curriculum.json';
 import { LeitnerManager } from './mastery';
 import { LocalStorageAdapter, createDefaultProgress } from './storage';
 import { AccountManager, AVATAR_OPTIONS, resolveMascotId } from './account';
@@ -10,9 +11,12 @@ import { PreferencesManager } from './preferences';
 import { computeUpdatedStreak } from './streak';
 import {
   filterAndGroupNodes,
+  getFirstLessonOfGrade,
   getGradesForLevel,
+  getNodeLockState,
   getSchoolLevelForGrade,
   countByTextbook,
+  isNodeLocked,
 } from './curriculumFilter';
 import {
   computeLessonScore,
@@ -35,6 +39,7 @@ import {
   inferSubjectFromNodeId,
   getSubjectMasteryStats,
   defaultGradeForLevel,
+  loadLocalizedSubjectCurriculum,
 } from './subjects';
 import { CurriculumNode, Grade, NodeMasteryRecord, SubjectId } from './types';
 
@@ -327,20 +332,36 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
     }
   });
 
-  // H-12: Accessibility & sound preferences persist cleanly
-  it('[H-12] PreferencesManager persists reducedMotion, largeFont, soundMuted cleanly', () => {
+  // H-12: Accessibility, sound & textbook preferences persist cleanly (defaulting textbook to 'kntt')
+  it('[H-12] PreferencesManager persists reducedMotion, largeFont, soundMuted & selectedTextbook cleanly', () => {
+    expect(PreferencesManager.getPreferences().selectedTextbook).toBe('kntt');
+
     fc.assert(
-      fc.property(fc.boolean(), fc.boolean(), fc.boolean(), (rm, lf, sm) => {
-        PreferencesManager.setReducedMotion(rm);
-        PreferencesManager.setLargeFont(lf);
-        PreferencesManager.setSoundMuted(sm);
-        expect(PreferencesManager.getPreferences()).toEqual({
-          reducedMotion: rm,
-          largeFont: lf,
-          soundMuted: sm,
-        });
-      })
+      fc.property(
+        fc.boolean(),
+        fc.boolean(),
+        fc.boolean(),
+        fc.constantFrom<'all' | 'kntt' | 'canhdieu' | 'ctst'>('all', 'kntt', 'canhdieu', 'ctst'),
+        (rm, lf, sm, book) => {
+          PreferencesManager.setReducedMotion(rm);
+          PreferencesManager.setLargeFont(lf);
+          PreferencesManager.setSoundMuted(sm);
+          PreferencesManager.setSelectedTextbook(book);
+          expect(PreferencesManager.getPreferences()).toEqual({
+            reducedMotion: rm,
+            largeFont: lf,
+            soundMuted: sm,
+            selectedTextbook: book,
+          });
+        }
+      )
     );
+
+    // Corrupted/invalid textbook value falls back safely to default 'kntt'
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('easytin_preferences_v1', JSON.stringify({ selectedTextbook: 'invalid_book' }));
+      expect(PreferencesManager.getPreferences().selectedTextbook).toBe('kntt');
+    }
   });
 
   // U-005, U-009, U-022, U-026, H-15: i18n parity, pedagogical compliance, mascot resolution, 4 Leitner boxes
@@ -528,5 +549,182 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
       ),
       { numRuns: 100 }
     );
+  });
+
+  // Grade-entry unlock policy: First lesson of every grade is always unlocked (all levels open),
+  // while subsequent lessons in a grade require completing Lesson 1 + same-grade prerequisites.
+  it('[GradeUnlock] getNodeLockState enforces Lesson 1 gate while allowing all grades/levels', () => {
+    const infoNodes = curriculumData.nodes as CurriculumNode[];
+    const mathNodes = mathCurriculumData.nodes as CurriculumNode[];
+
+    for (const nodes of [infoNodes, mathNodes]) {
+      const grades = [...new Set(nodes.map((n) => n.grade as Grade))];
+      for (const grade of grades) {
+        const gradeNodes = nodes.filter((n) => n.grade === grade);
+        const first = getFirstLessonOfGrade(gradeNodes, grade);
+        expect(first).toBeDefined();
+
+        // Empty mastery: first lesson MUST be unlocked (even with cross-grade prerequisites),
+        // and all later lessons in that grade MUST be locked with reason 'first-lesson'.
+        expect(isNodeLocked(first!, gradeNodes, {})).toBe(false);
+        for (const node of gradeNodes.slice(1)) {
+          const state = getNodeLockState(node, gradeNodes, {});
+          expect(state.locked).toBe(true);
+          expect(state.reason).toBe('first-lesson');
+        }
+
+        // After completing ONLY the first lesson, no cross-grade prereq blocks reachability:
+        // every subsequent lesson with only first-lesson or empty same-grade prereqs unlocks immediately.
+        const afterFirstMastery: Record<string, NodeMasteryRecord> = {
+          [first!.id]: {
+            ...LeitnerManager.createInitialRecord(first!.id),
+            isCompleted: true,
+          },
+        };
+        const unlockedAfterFirst = gradeNodes
+          .slice(1)
+          .filter((n) => !isNodeLocked(n, gradeNodes, afterFirstMastery));
+        expect(unlockedAfterFirst.length).toBeGreaterThan(0);
+
+        // Full reachability simulation from Lesson 1 alone (ignoring lower grades)
+        const simMastery: Record<string, NodeMasteryRecord> = {};
+        let progress = true;
+        while (progress) {
+          progress = false;
+          for (const node of gradeNodes) {
+            if (simMastery[node.id]?.isCompleted) continue;
+            if (!isNodeLocked(node, gradeNodes, simMastery)) {
+              simMastery[node.id] = {
+                ...LeitnerManager.createInitialRecord(node.id),
+                isCompleted: true,
+              };
+              progress = true;
+            }
+          }
+        }
+        expect(Object.keys(simMastery).length).toBe(gradeNodes.length);
+      }
+    }
+
+    // Property test: arbitrary subset mastery never unlocks non-first lessons if Lesson 1 is incomplete,
+    // and first lesson remains unlocked under shuffled grade orderings and cross-grade prerequisites.
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 12 }),
+        fc.array(fc.integer({ min: 1, max: 6 }), { minLength: 2, maxLength: 6 }),
+        fc.boolean(),
+        (gradeVal, rawNums, firstCompleted) => {
+          const grade = gradeVal as Grade;
+          const nums = [...new Set(rawNums)].sort((a, b) => a - b);
+          if (nums.length < 2) return;
+
+          const syntheticNodes: CurriculumNode[] = nums.map((num, idx) => ({
+            id: `M${grade}-${String(num).padStart(2, '0')}`,
+            world_id: 'w1',
+            grade,
+            title: `Lesson ${num}`,
+            standard_domain: 'Math',
+            template: 'boss-quiz',
+            // Inject a cross-grade prerequisite on Lesson 1 to ensure it never locks grade entry
+            prerequisites: idx === 0 ? [`M${Math.max(1, grade - 1)}-99`] : idx === nums.length - 1 ? [`M${grade}-${String(nums[0]).padStart(2, '0')}`] : [],
+            estimated_minutes: 5,
+            learning_goals: [],
+            lesson_data: {
+              hook: '',
+              concept: { summary: '', key_points: [] },
+              game_config: {},
+              quiz: [],
+              recap: '',
+            },
+          }));
+
+          const mastery: Record<string, NodeMasteryRecord> = {};
+          if (firstCompleted) {
+            mastery[syntheticNodes[0].id] = {
+              ...LeitnerManager.createInitialRecord(syntheticNodes[0].id),
+              isCompleted: true,
+            };
+          }
+
+          // Shuffled input order still identifies lowest numeric lesson ID as the grade gate
+          const reversed = [...syntheticNodes].reverse();
+          expect(isNodeLocked(syntheticNodes[0], reversed, mastery)).toBe(false);
+
+          for (const later of syntheticNodes.slice(1)) {
+            const state = getNodeLockState(later, reversed, mastery);
+            if (!firstCompleted) {
+              expect(state.locked).toBe(true);
+              expect(state.reason).toBe('first-lesson');
+            } else {
+              expect(state.locked).toBe(false);
+            }
+          }
+        }
+      ),
+      { numRuns: 100 }
+    );
+  });
+
+  // Bilingual curriculum translation integrity: English mode covers worlds, titles, theory,
+  // worked examples, quizzes, and game prompts while preserving IDs and gradable answers.
+  it('[i18nCurriculum] loadLocalizedSubjectCurriculum translates Informatics & Math EN completely', async () => {
+    for (const subject of ['informatics', 'math'] as SubjectId[]) {
+      const viCurr = await loadLocalizedSubjectCurriculum(subject, 'vi');
+      const enCurr = await loadLocalizedSubjectCurriculum(subject, 'en');
+
+      expect(enCurr.worlds.length).toBe(viCurr.worlds.length);
+      expect(enCurr.nodes.length).toBe(viCurr.nodes.length);
+
+      const viRegex = /[\u0102-\u0111\u01A0-\u01B0\u1EA0-\u1EF9]/;
+
+      for (let i = 0; i < enCurr.worlds.length; i++) {
+        expect(enCurr.worlds[i].name).not.toBe(viCurr.worlds[i].name);
+        expect(enCurr.worlds[i].description).not.toBe(viCurr.worlds[i].description);
+      }
+
+      for (let i = 0; i < enCurr.nodes.length; i++) {
+        const viNode = viCurr.nodes[i];
+        const enNode = enCurr.nodes[i];
+        expect(enNode.id).toBe(viNode.id);
+        expect(enNode.grade).toBe(viNode.grade);
+        expect(enNode.template).toBe(viNode.template);
+        expect(enNode.prerequisites).toEqual(viNode.prerequisites);
+
+        if (viRegex.test(viNode.title)) expect(enNode.title).not.toBe(viNode.title);
+        if (viRegex.test(viNode.standard_domain)) expect(enNode.standard_domain).not.toBe(viNode.standard_domain);
+        if (viRegex.test(viNode.lesson_data.hook)) expect(enNode.lesson_data.hook).not.toBe(viNode.lesson_data.hook);
+        if (viRegex.test(viNode.lesson_data.recap)) expect(enNode.lesson_data.recap).not.toBe(viNode.lesson_data.recap);
+        if (viRegex.test(viNode.lesson_data.concept.summary)) {
+          expect(enNode.lesson_data.concept.summary).not.toBe(viNode.lesson_data.concept.summary);
+        }
+
+        const viOverview = viNode.lesson_data.theory?.overview || '';
+        const enOverview = enNode.lesson_data.theory?.overview || '';
+        if (viRegex.test(viOverview)) expect(enOverview).not.toBe(viOverview);
+
+        const viSections = viNode.lesson_data.theory?.sections || [];
+        const enSections = enNode.lesson_data.theory?.sections || [];
+        expect(enSections.length).toBe(viSections.length);
+        for (let s = 0; s < viSections.length; s++) {
+          if (viRegex.test(viSections[s].title)) expect(enSections[s].title).not.toBe(viSections[s].title);
+          if (viRegex.test(viSections[s].content)) expect(enSections[s].content).not.toBe(viSections[s].content);
+        }
+
+        const viExamples = viNode.lesson_data.theory?.worked_examples || [];
+        const enExamples = enNode.lesson_data.theory?.worked_examples || [];
+        expect(enExamples.length).toBe(viExamples.length);
+        for (let ex = 0; ex < viExamples.length; ex++) {
+          if (viRegex.test(viExamples[ex].title)) expect(enExamples[ex].title).not.toBe(viExamples[ex].title);
+          if (viRegex.test(viExamples[ex].problem)) expect(enExamples[ex].problem).not.toBe(viExamples[ex].problem);
+          const ansOutsideMath = viExamples[ex].answer.replace(/\$[^$]*\$/g, '');
+          if (viRegex.test(ansOutsideMath)) expect(enExamples[ex].answer).not.toBe(viExamples[ex].answer);
+        }
+
+        // Gradable numeric/algebraic answers inside game_config.steps MUST remain identical
+        const viSteps = (viNode.lesson_data.game_config?.steps as Array<{ answer?: string }> | undefined) || [];
+        const enSteps = (enNode.lesson_data.game_config?.steps as Array<{ answer?: string }> | undefined) || [];
+        expect(enSteps.map((s) => s.answer)).toEqual(viSteps.map((s) => s.answer));
+      }
+    }
   });
 });

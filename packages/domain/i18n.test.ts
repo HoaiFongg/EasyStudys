@@ -8,7 +8,7 @@ describe('i18n Domain Unit Tests', () => {
 
   it('mặc định ngôn ngữ khởi tạo là tiếng Việt (vi)', () => {
     expect(getStoredLanguage()).toBe('vi');
-    expect(t('app_title', 'vi')).toBe('EasyTin');
+    expect(t('app_title', 'vi')).toBe('EasyLearn');
     expect(t('level_elementary', 'vi')).toBe('Tiểu học');
   });
 

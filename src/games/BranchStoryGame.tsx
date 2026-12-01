@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { scoreBranchStory } from '../../packages/domain/gameEngine';
+import { useI18n } from '../i18nContext';
 import { AlertBanner, Button } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -19,11 +20,24 @@ const DEFAULT_SCENARIOS: Scenario[] = [
   },
 ];
 
+const DEFAULT_SCENARIOS_EN: Scenario[] = [
+  {
+    id: 'sc1',
+    prompt: 'A stranger messages you offering a gift if you share your family members’ phone numbers.',
+    choices: [
+      { text: 'Share the details right away to claim the gift', is_correct: false, feedback: 'Risky! Never share personal details with strangers.' },
+      { text: 'Refuse and tell your parents or teacher immediately', is_correct: true, feedback: 'Smart choice! Always protect personal data online.' },
+    ],
+  },
+];
+
 export const BranchStoryGame: React.FC<{ config: { scenarios?: Scenario[] }; onComplete: (score: number) => void }> = ({
   config,
   onComplete,
 }) => {
-  const scenarios = config.scenarios?.length ? config.scenarios : DEFAULT_SCENARIOS;
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
+  const scenarios = config.scenarios?.length ? config.scenarios : isEn ? DEFAULT_SCENARIOS_EN : DEFAULT_SCENARIOS;
   const [idx, setIdx] = useState(0);
   const [outcomes, setOutcomes] = useState<Record<number, Choice>>({});
 
@@ -50,7 +64,7 @@ export const BranchStoryGame: React.FC<{ config: { scenarios?: Scenario[] }; onC
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-emerald-500">
-        <ShieldCheck size={16} /> Tình huống {idx + 1}/{scenarios.length}
+        <ShieldCheck size={16} /> {isEn ? 'Scenario' : 'Tình huống'} {idx + 1}/{scenarios.length}
       </div>
 
       <div className="et-well rounded-xl p-4 text-sm font-medium leading-relaxed"><MathText text={cur?.prompt} /></div>
@@ -82,7 +96,7 @@ export const BranchStoryGame: React.FC<{ config: { scenarios?: Scenario[] }; onC
           <AlertBanner type={selected.is_correct ? 'success' : 'warning'} message={selected.feedback} />
           <div className="flex justify-end">
             <Button variant="primary" size="sm" onClick={handleNext}>
-              <span>{idx + 1 < scenarios.length ? 'Tình huống tiếp theo' : 'Hoàn thành'}</span>
+              <span>{idx + 1 < scenarios.length ? (isEn ? 'Next scenario' : 'Tình huống tiếp theo') : t('game_complete')}</span>
               <ArrowRight size={14} />
             </Button>
           </div>

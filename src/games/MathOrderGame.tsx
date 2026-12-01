@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { scoreMathOrder, shuffleFisherYates } from '../../packages/domain/gameEngine';
+import { useI18n } from '../i18nContext';
 import { AlertBanner, Button } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -29,8 +30,21 @@ const DEFAULT_ORDER = {
   correct_order: ['1', '2', '3'],
 };
 
+const DEFAULT_ORDER_EN = {
+  instruction: 'Order the steps to evaluate the expression $2 + 3 \\times 4$ from start to finish:',
+  items: [
+    { id: '1', label: 'Multiply first: $3 \\times 4 = 12$' },
+    { id: '2', label: 'Add next: $2 + 12 = 14$' },
+    { id: '3', label: 'Conclude the expression equals $14$' },
+  ],
+  correct_order: ['1', '2', '3'],
+};
+
 export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) => {
-  const baseItems = useMemo(() => (config?.items?.length ? config.items : DEFAULT_ORDER.items), [config]);
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
+  const fallback = isEn ? DEFAULT_ORDER_EN : DEFAULT_ORDER;
+  const baseItems = useMemo(() => (config?.items?.length ? config.items : fallback.items), [config, fallback]);
   const expectedOrder = useMemo(
     () => (config?.correct_order?.length ? config.correct_order : baseItems.map((i) => i.id)),
     [config, baseItems]
@@ -38,6 +52,10 @@ export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) 
 
   const [ordered, setOrdered] = useState<OrderItem[]>(() => shuffleFisherYates(baseItems));
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setOrdered(shuffleFisherYates(baseItems));
+  }, [baseItems]);
 
   const score = scoreMathOrder(
     ordered.map((o) => o.id),
@@ -72,10 +90,10 @@ export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) 
       <div className="et-well rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
         <div className="text-xs sm:text-sm font-medium flex items-center gap-2">
           <ListOrdered size={16} className="text-[var(--accent)] shrink-0" />
-          <MathText text={config?.instruction || DEFAULT_ORDER.instruction} />
+          <MathText text={config?.instruction || fallback.instruction} />
         </div>
         <Button variant="ghost" size="sm" onClick={handleReset}>
-          <RotateCcw size={13} /> Xáo lại
+          <RotateCcw size={13} /> {t('game_shuffle')}
         </Button>
       </div>
 
@@ -108,7 +126,7 @@ export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) 
                     type="button"
                     disabled={idx === 0}
                     onClick={() => move(idx, -1)}
-                    aria-label="Di chuyển lên"
+                    aria-label={isEn ? 'Move up' : 'Di chuyển lên'}
                     className="p-1.5 rounded-lg et-well hover:border-[var(--border-strong)] disabled:opacity-35 cursor-pointer"
                   >
                     <ArrowUp size={13} />
@@ -117,7 +135,7 @@ export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) 
                     type="button"
                     disabled={idx === ordered.length - 1}
                     onClick={() => move(idx, 1)}
-                    aria-label="Di chuyển xuống"
+                    aria-label={isEn ? 'Move down' : 'Di chuyển xuống'}
                     className="p-1.5 rounded-lg et-well hover:border-[var(--border-strong)] disabled:opacity-35 cursor-pointer"
                   >
                     <ArrowDown size={13} />
@@ -132,14 +150,18 @@ export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) 
       {submitted && (
         <AlertBanner
           type={score >= 0.8 ? 'success' : 'warning'}
-          message={`Đúng ${Math.round(score * 100)}% vị trí thứ tự.`}
+          message={
+            isEn
+              ? `${Math.round(score * 100)}% of positions are in the right order.`
+              : `Đúng ${Math.round(score * 100)}% vị trí thứ tự.`
+          }
         />
       )}
 
       {!submitted && (
         <div className="flex justify-end">
           <Button variant="primary" size="md" onClick={handleCheck}>
-            <CheckCircle2 size={14} /> Kiểm tra thứ tự
+            <CheckCircle2 size={14} /> {isEn ? 'Check Order' : 'Kiểm tra thứ tự'}
           </Button>
         </div>
       )}

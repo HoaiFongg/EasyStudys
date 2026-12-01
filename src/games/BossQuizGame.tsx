@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { QuizQuestion } from '../../packages/domain/types';
 import { evaluateBossHit } from '../../packages/domain/gameEngine';
+import { useI18n } from '../i18nContext';
 import { AlertBanner, Button } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -21,9 +22,20 @@ const FALLBACK_QUIZ: QuizQuestion[] = [
   },
 ];
 
+const FALLBACK_QUIZ_EN: QuizQuestion[] = [
+  {
+    question: 'Which protocol transfers hypertext securely with encryption?',
+    options: ['HTTP', 'HTTPS', 'FTP', 'SMTP'],
+    answer: 1,
+    explanation: 'HTTPS uses SSL/TLS to encrypt transmitted data.',
+  },
+];
+
 export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComplete }) => {
-  const questions = quizList?.length ? quizList : FALLBACK_QUIZ;
-  const bossName = config.boss_name || 'Thử thách Tổng hợp';
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
+  const questions = quizList?.length ? quizList : isEn ? FALLBACK_QUIZ_EN : FALLBACK_QUIZ;
+  const bossName = config.boss_name || (isEn ? 'Mastery Challenge' : 'Thử thách Tổng hợp');
   const maxHp = config.boss_max_hp || 100;
 
   const [qIndex, setQIndex] = useState(0);
@@ -70,11 +82,13 @@ export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComp
       <div className="et-well rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="text-xs font-semibold text-amber-500">{bossName}</div>
-          <div className="text-[11px] text-[var(--text-muted)]">Hoàn thành từng câu hỏi để chinh phục cột mốc</div>
+          <div className="text-[11px] text-[var(--text-muted)]">
+            {isEn ? 'Answer each question to conquer this milestone' : 'Hoàn thành từng câu hỏi để chinh phục cột mốc'}
+          </div>
         </div>
         <div className="w-full sm:w-56">
           <div className="flex justify-between text-[11px] font-mono mb-1">
-            <span>Tiến độ chinh phục</span>
+            <span>{isEn ? 'Conquest progress' : 'Tiến độ chinh phục'}</span>
             <span className="text-emerald-500 font-semibold">{percentageDefeated}%</span>
           </div>
           <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden">
@@ -86,7 +100,7 @@ export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComp
       {!gameOver && curQ ? (
         <div className="space-y-3">
           <div className="et-well rounded-xl p-4 text-sm font-semibold">
-            <span className="font-mono text-emerald-500 mr-2">Câu {qIndex + 1}/{questions.length}.</span>
+            <span className="font-mono text-emerald-500 mr-2">{t('lesson_question_prefix')} {qIndex + 1}/{questions.length}.</span>
             <MathText text={curQ.question} />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -122,7 +136,7 @@ export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComp
                 className="flex-1"
               />
               <Button variant="primary" size="sm" onClick={handleNext} className="shrink-0">
-                <span>Tiếp</span> <ArrowRight size={14} />
+                <span>{t('game_next')}</span> <ArrowRight size={14} />
               </Button>
             </div>
           )}
@@ -131,10 +145,14 @@ export const BossQuizGame: React.FC<BossQuizProps> = ({ config, quizList, onComp
         <div className="text-center py-6 space-y-3">
           <Trophy size={40} className="mx-auto text-amber-500" />
           <div className="text-base font-bold">
-            Kết quả thử thách: {correctCount}/{questions.length} câu đúng ({Math.round(score * 100)}%)
+            {isEn
+              ? `Challenge result: ${correctCount}/${questions.length} correct (${Math.round(score * 100)}%)`
+              : `Kết quả thử thách: ${correctCount}/${questions.length} câu đúng (${Math.round(score * 100)}%)`}
           </div>
-          <div className="text-xs text-[var(--text-muted)]">Còn lại HP thử thách: {bossHp}/{maxHp}</div>
-          <Button variant="ghost" size="sm" onClick={handleRestart}><RotateCcw size={13} /> Thử lại</Button>
+          <div className="text-xs text-[var(--text-muted)]">
+            {isEn ? `Remaining challenge HP: ${bossHp}/${maxHp}` : `Còn lại HP thử thách: ${bossHp}/${maxHp}`}
+          </div>
+          <Button variant="ghost" size="sm" onClick={handleRestart}><RotateCcw size={13} /> {t('game_retry')}</Button>
         </div>
       )}
     </div>

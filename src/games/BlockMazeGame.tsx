@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useI18n } from '../i18nContext';
 import { Button } from '../components/ui';
 import { sound } from '../../packages/game-core/audio';
 import { Play, RotateCcw, ArrowUp, RotateCcw as TurnLeft, RotateCw as TurnRight, Repeat } from 'lucide-react';
@@ -20,6 +21,8 @@ const DIRS: readonly MazeDirection[] = ['N', 'E', 'S', 'W'];
 const ARROWS: Record<MazeDirection, string> = { N: '↑', E: '→', S: '↓', W: '←' };
 
 export const BlockMazeGame: React.FC<BlockMazeProps> = ({ config, onComplete }) => {
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
   const N = config.grid_size || 4;
   const start = config.start || { x: 0, y: 0, dir: 'E' };
   const target = config.target || { x: 2, y: 2 };
@@ -39,7 +42,7 @@ export const BlockMazeGame: React.FC<BlockMazeProps> = ({ config, onComplete }) 
     if (!cmds.length || running) return;
     const id = ++timerRef.current;
     setRunning(true);
-    setMsg('Đang chạy thuật toán...');
+    setMsg(isEn ? 'Running algorithm...' : 'Đang chạy thuật toán...');
     const cur = { ...start };
     setPos(cur);
 
@@ -54,7 +57,7 @@ export const BlockMazeGame: React.FC<BlockMazeProps> = ({ config, onComplete }) 
         const ny = cur.y + (cur.dir === 'S' ? 1 : cur.dir === 'N' ? -1 : 0);
         if (nx < 0 || nx >= N || ny < 0 || ny >= N || walls.some((w) => w.x === nx && w.y === ny)) {
           sound.playMistake();
-          setMsg('Robot va phải chướng ngại vật!');
+          setMsg(isEn ? 'Robot hit an obstacle!' : 'Robot va phải chướng ngại vật!');
           setRunning(false);
           return;
         }
@@ -64,18 +67,18 @@ export const BlockMazeGame: React.FC<BlockMazeProps> = ({ config, onComplete }) 
     }
     if (timerRef.current !== id) return;
     const ok = cur.x === target.x && cur.y === target.y;
-    if (ok) { sound.playVictory(); setMsg('Hoàn thành! Robot đã đến đích.'); onComplete(1); }
-    else { sound.playMistake(); setMsg('Robot chưa tới đích.'); onComplete(0.4); }
+    if (ok) { sound.playVictory(); setMsg(isEn ? 'Success! Robot reached the target.' : 'Hoàn thành! Robot đã đến đích.'); onComplete(1); }
+    else { sound.playMistake(); setMsg(isEn ? 'Robot did not reach the target yet.' : 'Robot chưa tới đích.'); onComplete(0.4); }
     setRunning(false);
   };
 
   const reset = () => { timerRef.current++; setRunning(false); setPos(start); setCmds([]); setMsg(null); };
 
   const palette: Array<[MazeCommand, string, React.ElementType, 'blue' | 'ghost' | 'accent']> = [
-    ['forward', 'Đi tới', ArrowUp, 'blue'],
-    ['turn_left', 'Quay trái', TurnLeft, 'ghost'],
-    ['turn_right', 'Quay phải', TurnRight, 'ghost'],
-    ...(allowed.has('repeat_2') ? [['repeat_2', 'Lặp 2x', Repeat, 'accent'] as [MazeCommand, string, React.ElementType, 'accent']] : []),
+    ['forward', isEn ? 'Move Forward' : 'Đi tới', ArrowUp, 'blue'],
+    ['turn_left', isEn ? 'Turn Left' : 'Quay trái', TurnLeft, 'ghost'],
+    ['turn_right', isEn ? 'Turn Right' : 'Quay phải', TurnRight, 'ghost'],
+    ...(allowed.has('repeat_2') ? [['repeat_2', isEn ? 'Repeat 2x' : 'Lặp 2x', Repeat, 'accent'] as [MazeCommand, string, React.ElementType, 'accent']] : []),
   ];
 
   return (
@@ -106,18 +109,18 @@ export const BlockMazeGame: React.FC<BlockMazeProps> = ({ config, onComplete }) 
           ))}
         </div>
         <div className="et-well rounded-xl p-3 min-h-[110px]">
-          <div className="flex justify-between text-[11px] text-[var(--text-muted)] mb-2"><span>Chương trình</span><span className="font-mono">{cmds.length}/{maxBlocks}</span></div>
+          <div className="flex justify-between text-[11px] text-[var(--text-muted)] mb-2"><span>{isEn ? 'Program' : 'Chương trình'}</span><span className="font-mono">{cmds.length}/{maxBlocks}</span></div>
           <div className="flex flex-wrap gap-1.5">
             {cmds.map((c, i) => (
               <button key={i} disabled={running} onClick={() => setCmds((p) => p.filter((_, idx) => idx !== i))} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] px-2 py-1 rounded text-xs cursor-pointer">
-                {i + 1}. {c === 'forward' ? 'Tới' : c === 'turn_left' ? 'Trái' : c === 'turn_right' ? 'Phải' : '2x'}
+                {i + 1}. {c === 'forward' ? (isEn ? 'Fwd' : 'Tới') : c === 'turn_left' ? (isEn ? 'Left' : 'Trái') : c === 'turn_right' ? (isEn ? 'Right' : 'Phải') : '2x'}
               </button>
             ))}
           </div>
         </div>
         <div className="flex justify-end gap-2">
-          <Button variant="ghost" size="sm" onClick={reset}><RotateCcw size={13} /> Đặt lại</Button>
-          <Button variant="primary" size="sm" onClick={runCode} disabled={running || !cmds.length}><Play size={13} /> Chạy</Button>
+          <Button variant="ghost" size="sm" onClick={reset}><RotateCcw size={13} /> {t('game_reset')}</Button>
+          <Button variant="primary" size="sm" onClick={runCode} disabled={running || !cmds.length}><Play size={13} /> {isEn ? 'Run' : 'Chạy'}</Button>
         </div>
       </div>
     </div>

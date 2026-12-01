@@ -1,7 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import initialInformaticsData from './data/informatics.curriculum.json';
 import { CurriculumNode, CurriculumWorld, Grade, SubjectId, UserAccount, UserProgressState } from '../packages/domain/types';
-import { clampGradeForSubject, inferSubjectFromNodeId, loadSubjectCurriculum, SubjectCurriculum } from '../packages/domain/subjects';
+import {
+  clampGradeForSubject,
+  inferSubjectFromNodeId,
+  loadLocalizedSubjectCurriculum,
+  loadSubjectCurriculum,
+  SubjectCurriculum,
+} from '../packages/domain/subjects';
 import { LocalStorageAdapter } from '../packages/domain/storage';
 import { AccountManager } from '../packages/domain/account';
 import { LeitnerManager } from '../packages/domain/mastery';
@@ -9,13 +15,16 @@ import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak
 import { Header } from './components/Header';
 import { HomeHub } from './components/HomeHub';
 import { WorldMap } from './components/WorldMap';
+import { Geometry3DLab } from './components/Geometry3DLab';
 import { AboutPage } from './components/AboutPage';
 import { AmbientPixelCanvas } from './components/AmbientPixelCanvas';
 import { LessonModal } from './components/LessonModal';
 import { LeitnerReviewModal } from './components/LeitnerReviewModal';
 import { AuthModal } from './components/AuthModal';
 import { UserProfileModal } from './components/UserProfileModal';
-import { SettingsModal } from './components/SettingsModal';
+import { SettingsModal, SettingsTabId } from './components/SettingsModal';
+import { PreferencesManager } from '../packages/domain/preferences';
+import { TextbookFilterId } from '../packages/domain/curriculumFilter';
 import { sound } from '../packages/game-core/audio';
 import { useI18n } from './i18nContext';
 
@@ -36,8 +45,8 @@ const DEFAULT_INFORMATICS: SubjectCurriculum = {
 };
 
 export const App: React.FC = () => {
-  const { t } = useI18n();
-  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'about'>('home');
+  const { t, language } = useI18n();
+  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'about'>('home');
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => AccountManager.getActiveAccount());
   const [progress, setProgress] = useState<UserProgressState>(() => {
     const active = AccountManager.getActiveAccount();
@@ -48,6 +57,7 @@ export const App: React.FC = () => {
   const [curriculaMap, setCurriculaMap] = useState<Partial<Record<SubjectId, SubjectCurriculum>>>({
     informatics: DEFAULT_INFORMATICS,
   });
+  const [enCurriculaMap, setEnCurriculaMap] = useState<Partial<Record<SubjectId, SubjectCurriculum>>>({});
   const [loadingSubject, setLoadingSubject] = useState(false);
   const loadSeqRef = useRef(0);
 
@@ -57,17 +67,31 @@ export const App: React.FC = () => {
   const [authInitialTab, setAuthInitialTab] = useState<'register' | 'login' | 'accounts'>('register');
   const [showProfile, setShowProfile] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTabId>('language');
+  const [selectedBook, setSelectedBook] = useState<TextbookFilterId>(
+    () => PreferencesManager.getPreferences().selectedTextbook
+  );
 
   const openAuthModal = (tab: 'register' | 'login' | 'accounts' = 'register') => {
     setAuthInitialTab(tab);
     setShowAuth(true);
   };
 
+  const openSettingsModal = (tab: SettingsTabId = 'language') => {
+    setSettingsInitialTab(tab);
+    setShowSettings(true);
+  };
+
+  const handleSelectBook = (book: TextbookFilterId) => {
+    const next = PreferencesManager.setSelectedTextbook(book);
+    setSelectedBook(next.selectedTextbook);
+  };
+
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.dataset.subject = selectedSubject;
+      document.documentElement.dataset.subject = currentView === 'geometry3d' ? 'math' : selectedSubject;
     }
-  }, [selectedSubject]);
+  }, [selectedSubject, currentView]);
 
   // Lazy load active subject with race-condition guard
   useEffect(() => {
@@ -88,6 +112,25 @@ export const App: React.FC = () => {
       });
   }, [selectedSubject, curriculaMap]);
 
+  // Lazy load English curriculum dictionaries when language === 'en'
+  useEffect(() => {
+    if (language !== 'en') return;
+    let cancelled = false;
+    const subjectsToLoad: SubjectId[] = ['informatics', 'math'];
+    for (const subj of subjectsToLoad) {
+      if ((subj === selectedSubject || curriculaMap[subj] || showReview) && !enCurriculaMap[subj]) {
+        loadLocalizedSubjectCurriculum(subj, 'en')
+          .then((loc) => {
+            if (!cancelled) setEnCurriculaMap((prev) => ({ ...prev, [subj]: loc }));
+          })
+          .catch(() => {});
+      }
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [language, selectedSubject, curriculaMap, enCurriculaMap, showReview]);
+
   // Ensure math nodes load lazily if user has math mastery when opening review
   useEffect(() => {
     if (showReview && !curriculaMap.math) {
@@ -103,12 +146,20 @@ export const App: React.FC = () => {
     }
   }, [progress, currentAccount]);
 
-  const activeCurriculum = curriculaMap[selectedSubject] || DEFAULT_INFORMATICS;
+  const activeCurriculum =
+    (language === 'en' ? enCurriculaMap[selectedSubject] : undefined) ||
+    curriculaMap[selectedSubject] ||
+    DEFAULT_INFORMATICS;
   const worlds = activeCurriculum.worlds;
   const nodes = activeCurriculum.nodes;
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
   const currentWorld = worlds.find((w) => w.grades.includes(effectiveGrade)) || worlds[0];
-  const allLoadedNodes = [...(curriculaMap.informatics?.nodes || []), ...(curriculaMap.math?.nodes || [])];
+  const infoNodes = (language === 'en' ? enCurriculaMap.informatics?.nodes : undefined) || curriculaMap.informatics?.nodes;
+  const mathNodes = (language === 'en' ? enCurriculaMap.math?.nodes : undefined) || curriculaMap.math?.nodes;
+  const allLoadedNodes = [...(infoNodes || []), ...(mathNodes || [])];
+  const localizedActiveNode = activeNode
+    ? allLoadedNodes.find((n) => n.id === activeNode.id) || activeNode
+    : null;
   const nowMs = Date.now();
   const dueCountBySubject: Record<SubjectId, number> = {
     informatics: 0,
@@ -170,7 +221,7 @@ export const App: React.FC = () => {
         onOpenReview={() => setShowReview(true)}
         onOpenAuth={() => openAuthModal(savedAccountsCount > 0 ? 'login' : 'register')}
         onOpenProfile={() => setShowProfile(true)}
-        onOpenSettings={() => setShowSettings(true)}
+        onOpenSettings={() => openSettingsModal('language')}
       />
 
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
@@ -181,8 +232,8 @@ export const App: React.FC = () => {
             currentAccount={currentAccount}
             savedAccountsCount={savedAccountsCount}
             loadedNodesBySubject={{
-              informatics: curriculaMap.informatics?.nodes,
-              math: curriculaMap.math?.nodes,
+              informatics: infoNodes,
+              math: mathNodes,
             }}
             dueCountBySubject={dueCountBySubject}
             onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
@@ -190,12 +241,24 @@ export const App: React.FC = () => {
             onOpenProfile={() => setShowProfile(true)}
             onOpenReview={() => setShowReview(true)}
             onOpenAbout={() => setCurrentView('about')}
+            onOpenGeometry3D={() => {
+              handleSubjectChange('math');
+              setCurrentView('geometry3d');
+            }}
+          />
+        ) : currentView === 'geometry3d' ? (
+          <Geometry3DLab
+            onBackToMath={() => {
+              handleSubjectChange('math');
+              setCurrentView('curriculum');
+            }}
           />
         ) : currentView === 'about' ? (
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
         ) : (
           <WorldMap
             selectedSubject={selectedSubject}
+            selectedBook={selectedBook}
             onSelectSubject={handleSubjectChange}
             currentWorld={currentWorld}
             selectedGrade={effectiveGrade}
@@ -204,6 +267,11 @@ export const App: React.FC = () => {
             mastery={progress.mastery}
             onSelectNode={setActiveNode}
             onGradeChange={handleGradeChange}
+            onOpenTextbookSettings={() => openSettingsModal('textbook')}
+            onOpenGeometry3D={() => {
+              handleSubjectChange('math');
+              setCurrentView('geometry3d');
+            }}
           />
         )}
       </main>
@@ -227,8 +295,8 @@ export const App: React.FC = () => {
         </div>
       </footer>
 
-      {activeNode && (
-        <LessonModal node={activeNode} onClose={() => setActiveNode(null)} onFinishLesson={handleFinishLesson} />
+      {localizedActiveNode && (
+        <LessonModal node={localizedActiveNode} onClose={() => setActiveNode(null)} onFinishLesson={handleFinishLesson} />
       )}
       {showReview && (
         <LeitnerReviewModal
@@ -283,6 +351,11 @@ export const App: React.FC = () => {
       {showSettings && (
         <SettingsModal
           progress={progress}
+          selectedBook={selectedBook}
+          selectedGrade={effectiveGrade}
+          nodes={nodes}
+          initialTab={settingsInitialTab}
+          onSelectBook={handleSelectBook}
           onImportSuccess={setProgress}
           onClose={() => setShowSettings(false)}
         />

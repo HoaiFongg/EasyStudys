@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { UserProgressState } from '../../packages/domain/types';
+import { CurriculumNode, Grade, UserProgressState } from '../../packages/domain/types';
+import { countByTextbook, TextbookFilterId } from '../../packages/domain/curriculumFilter';
 import { LocalStorageAdapter } from '../../packages/domain/storage';
 import { PreferencesManager } from '../../packages/domain/preferences';
 import { useI18n } from '../i18nContext';
@@ -7,20 +8,35 @@ import { useTheme } from '../ThemeContext';
 import { AlertBanner, Button, ModalShell } from './ui';
 import { PixelLogo } from './PixelLogo';
 import { sound } from '../../packages/game-core/audio';
-import { Settings, Globe, Volume2, VolumeX, Share2, GraduationCap, Sliders, Info, Copy, Check, Upload, Play, Key, Plus, Sun, Moon, Monitor, AlertTriangle } from 'lucide-react';
+import { Settings, Globe, BookOpen, Volume2, VolumeX, Share2, GraduationCap, Sliders, Info, Copy, Check, Upload, Play, Key, Plus, Sun, Moon, Monitor, AlertTriangle } from 'lucide-react';
+
+export type SettingsTabId = 'language' | 'textbook' | 'sound' | 'backup' | 'teacher' | 'accessibility' | 'about';
 
 interface SettingsModalProps {
   progress: UserProgressState;
+  selectedBook: TextbookFilterId;
+  selectedGrade: Grade;
+  nodes: CurriculumNode[];
+  initialTab?: SettingsTabId;
+  onSelectBook: (book: TextbookFilterId) => void;
   onImportSuccess: (newProgress: UserProgressState) => void;
   onClose: () => void;
 }
 
-type TabId = 'language' | 'sound' | 'backup' | 'teacher' | 'accessibility' | 'about';
-
-export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImportSuccess, onClose }) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({
+  progress,
+  selectedBook,
+  selectedGrade,
+  nodes,
+  initialTab = 'language',
+  onSelectBook,
+  onImportSuccess,
+  onClose,
+}) => {
   const { language, setLanguage, t } = useI18n();
+  const isEn = language === 'en';
   const { theme, setTheme } = useTheme();
-  const [tab, setTab] = useState<TabId>('language');
+  const [tab, setTab] = useState<SettingsTabId>(initialTab);
   const [isMuted, setIsMuted] = useState(() => sound.getMuted());
   const [prefs, setPrefs] = useState(() => PreferencesManager.getPreferences());
   const [copied, setCopied] = useState(false);
@@ -29,13 +45,29 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
   const [classCode, setClassCode] = useState('TIN402');
 
   const backupCode = LocalStorageAdapter.exportProgressCode(progress);
+  const counts = countByTextbook(nodes, selectedGrade);
+  const textbookOptions: Array<{
+    id: TextbookFilterId;
+    fullName: string;
+    publisher: string;
+    count: number;
+    dot: string;
+    isDefault?: boolean;
+  }> = [
+    { id: 'kntt', fullName: t('textbook_list_kntt'), publisher: t('textbook_list_kntt_desc'), count: counts.kntt, dot: 'bg-emerald-500', isDefault: true },
+    { id: 'canhdieu', fullName: t('textbook_list_canhdieu'), publisher: t('textbook_list_canhdieu_desc'), count: counts.canhdieu, dot: 'bg-amber-500' },
+    { id: 'ctst', fullName: t('textbook_list_ctst'), publisher: t('textbook_list_ctst_desc'), count: counts.ctst, dot: 'bg-sky-500' },
+    { id: 'all', fullName: t('textbook_list_all'), publisher: t('textbook_list_all_desc'), count: counts.all, dot: 'bg-indigo-500' },
+  ];
+
   const notify = (msg: string, type: 'success' | 'error' = 'success') => {
     setAlert({ type, msg });
     setTimeout(() => setAlert(null), 2500);
   };
 
-  const navItems: Array<{ id: TabId; label: string; Icon: React.ElementType }> = [
+  const navItems: Array<{ id: SettingsTabId; label: string; Icon: React.ElementType }> = [
     { id: 'language', label: t('settings_nav_language'), Icon: Globe },
+    { id: 'textbook', label: t('settings_nav_textbook'), Icon: BookOpen },
     { id: 'sound', label: t('settings_nav_sound'), Icon: Volume2 },
     { id: 'backup', label: t('settings_nav_backup'), Icon: Share2 },
     { id: 'teacher', label: t('settings_nav_teacher'), Icon: GraduationCap },
@@ -46,11 +78,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
   return (
     <ModalShell
       title={t('settings_heading')}
-      subtitle="Cấu hình giao diện, trợ năng, âm thanh và quản lý dữ liệu"
+      subtitle={isEn ? 'Configure theme, accessibility, sound, and study data' : 'Cấu hình giao diện, trợ năng, âm thanh và quản lý dữ liệu'}
       icon={<Settings size={18} />}
       onClose={onClose}
       maxWidthClass="max-w-4xl"
-      footer={<><span className="text-xs text-[var(--text-muted)]">EasyTin © 2026</span><Button variant="primary" size="sm" onClick={onClose}>{t('btn_save_settings')}</Button></>}
+      footer={<><span className="text-xs text-[var(--text-muted)]">EasyLearn © 2026</span><Button variant="primary" size="sm" onClick={onClose}>{t('btn_save_settings')}</Button></>}
     >
       {alert && <div className="px-5 pt-3"><AlertBanner type={alert.type} message={alert.msg} /></div>}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
@@ -59,9 +91,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
             <button
               key={id}
               onClick={() => { sound.playClick(); setTab(id); }}
-              className={`px-3 py-2 rounded-lg text-left text-xs flex items-center gap-2 shrink-0 cursor-pointer ${
-                tab === id ? 'bg-[var(--bg-surface)] text-emerald-500 font-semibold border border-[var(--border-subtle)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-              }`}
+              className={`px-3 py-2 rounded-lg text-left text-xs flex items-center gap-2 shrink-0 cursor-pointer ${tab === id ? 'bg-[var(--bg-surface)] text-emerald-500 font-semibold border border-[var(--border-subtle)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
             >
               <Icon size={14} /> <span>{label}</span>
             </button>
@@ -73,7 +104,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
             <>
               <div><h3 className="font-semibold text-sm">{t('settings_language_label')}</h3><p className="text-xs text-[var(--text-muted)]">{t('settings_language_desc')}</p></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {([{ id: 'vi' as const, code: 'VN', name: 'Tiếng Việt', desc: 'Mặc định GDPT Việt Nam' }, { id: 'en' as const, code: 'EN', name: 'English', desc: 'International & Bilingual' }]).map((l) => (
+                {([
+                  { id: 'vi' as const, code: 'VN', name: 'Tiếng Việt', desc: isEn ? 'Vietnam K-12 Standard' : 'Mặc định GDPT Việt Nam' },
+                  { id: 'en' as const, code: 'EN', name: 'English', desc: 'International & Bilingual' },
+                ]).map((l) => (
                   <button key={l.id} onClick={() => { sound.playClick(); setLanguage(l.id); notify(t('settings_saved_msg')); }} className={`p-3.5 rounded-xl border text-left flex items-center gap-3 cursor-pointer ${language === l.id ? 'border-emerald-500 bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] et-well'}`}>
                     <span className="w-9 h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center font-mono font-bold text-xs">{l.code}</span>
                     <div><div className="text-sm font-semibold">{l.name}</div><div className="text-[11px] text-[var(--text-muted)]">{l.desc}</div></div>
@@ -83,19 +117,71 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
             </>
           )}
 
+          {tab === 'textbook' && (
+            <>
+              <div>
+                <h3 className="font-semibold text-sm">{t('settings_textbook_label')}</h3>
+                <p className="text-xs text-[var(--text-muted)]">{t('settings_textbook_desc')}</p>
+              </div>
+              <div className="space-y-2.5">
+                {textbookOptions.map((opt) => {
+                  const selected = selectedBook === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onSelectBook(opt.id);
+                        notify(t('settings_saved_msg'));
+                      }}
+                      className={`w-full p-3.5 rounded-xl border text-left flex items-center justify-between gap-3 cursor-pointer transition-all ${
+                        selected
+                          ? 'border-[var(--accent-border)] bg-[var(--accent-soft)]'
+                          : 'border-[var(--border-subtle)] et-well hover:border-[var(--border-strong)]'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${selected ? opt.dot : 'bg-[var(--border-strong)]'}`} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-semibold truncate">{opt.fullName}</span>
+                            {opt.isDefault && (
+                              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                                {t('settings_textbook_default_badge')}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)] truncate">{opt.publisher}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
+                          {t('grade_prefix')} {selectedGrade}: {opt.count} {t('lessons_suffix')}
+                        </span>
+                        {selected && <Check size={16} className="text-[var(--accent)]" />}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="text-[11px] text-[var(--text-muted)]">{t('textbook_footer_hint')}</div>
+            </>
+          )}
+
           {tab === 'sound' && (
             <>
               <div><h3 className="font-semibold text-sm">{t('settings_sound_label')}</h3><p className="text-xs text-[var(--text-muted)]">{t('settings_sound_desc')}</p></div>
               <div className="et-well rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium">Trạng thái âm thanh tương tác</span>
+                  <span className="text-xs font-medium">{isEn ? 'Interactive audio state' : 'Trạng thái âm thanh tương tác'}</span>
                   <Button variant={isMuted ? 'danger' : 'primary'} size="sm" onClick={() => { const n = !isMuted; sound.setMuted(n); setIsMuted(n); if (!n) sound.playClick(); notify(n ? t('settings_sound_off') : t('settings_sound_on')); }}>
                     {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />} {isMuted ? t('settings_sound_off') : t('settings_sound_on')}
                   </Button>
                 </div>
                 {!isMuted && (
                   <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center gap-2">
-                    <span className="text-xs text-[var(--text-muted)]">Thử:</span>
+                    <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Test:' : 'Thử:'}</span>
                     <Button variant="ghost" size="sm" onClick={() => sound.playVictory()}><Play size={12} /> Victory</Button>
                     <Button variant="ghost" size="sm" onClick={() => sound.playJump()}><Play size={12} /> Jump</Button>
                   </div>
@@ -131,11 +217,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
                 <span className="flex items-center gap-2 text-xs font-medium"><Key size={14} className="text-amber-500" /> {t('settings_teacher_code_title')}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-bold text-emerald-500 bg-[var(--bg-surface)] px-3 py-1 rounded-lg border border-emerald-500/30">{classCode}</span>
-                  <Button variant="ghost" size="sm" onClick={() => setClassCode(`TIN${Math.floor(100 + Math.random() * 900)}`)}><Plus size={13} /> Đổi mã</Button>
+                  <Button variant="ghost" size="sm" onClick={() => setClassCode(`TIN${Math.floor(100 + Math.random() * 900)}`)}><Plus size={13} /> {isEn ? 'New code' : 'Đổi mã'}</Button>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[['Nhầm lẫn thiết bị Vào / Ra', '32% học sinh chọn màn hình cảm ứng chỉ là thiết bị xuất.'], ['Cấu trúc rẽ nhánh (If - Else)', '24% học sinh quên điều kiện ngược ở nhánh Else.']].map(([ttl, dsc]) => (
+                {(isEn
+                  ? [
+                      ['Input vs. Output Confusion', '32% of students classify touchscreens solely as output devices.'],
+                      ['Branching Logic (If - Else)', '24% of students forget the inverse condition in the Else branch.'],
+                    ]
+                  : [
+                      ['Nhầm lẫn thiết bị Vào / Ra', '32% học sinh chọn màn hình cảm ứng chỉ là thiết bị xuất.'],
+                      ['Cấu trúc rẽ nhánh (If - Else)', '24% học sinh quên điều kiện ngược ở nhánh Else.'],
+                    ]
+                ).map(([ttl, dsc]) => (
                   <div key={ttl} className="et-well rounded-xl p-3 flex items-start gap-2 border border-amber-500/30">
                     <AlertTriangle size={15} className="text-amber-500 shrink-0 mt-0.5" />
                     <div><div className="text-xs font-semibold">{ttl}</div><div className="text-[11px] text-[var(--text-muted)]">{dsc}</div></div>
@@ -149,7 +244,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
             <>
               <div><h3 className="font-semibold text-sm">{t('settings_theme_label')}</h3><p className="text-xs text-[var(--text-muted)]">{t('settings_theme_desc')}</p></div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {([{ id: 'dark' as const, label: 'Tối (Obsidian)', Icon: Moon }, { id: 'light' as const, label: 'Sáng (Daylight)', Icon: Sun }, { id: 'system' as const, label: 'Tự động', Icon: Monitor }]).map(({ id, label, Icon }) => (
+                {([
+                  { id: 'dark' as const, label: isEn ? 'Dark (Obsidian)' : 'Tối (Obsidian)', Icon: Moon },
+                  { id: 'light' as const, label: isEn ? 'Light (Daylight)' : 'Sáng (Daylight)', Icon: Sun },
+                  { id: 'system' as const, label: isEn ? 'System Auto' : 'Tự động', Icon: Monitor },
+                ]).map(({ id, label, Icon }) => (
                   <button key={id} onClick={() => { sound.playClick(); setTheme(id); notify(label); }} className={`p-3 rounded-xl border text-left flex items-center gap-2 cursor-pointer ${theme === id ? 'border-emerald-500 bg-[var(--accent-soft)] font-semibold' : 'border-[var(--border-subtle)] et-well'}`}>
                     <Icon size={15} className={theme === id ? 'text-emerald-500' : 'text-[var(--text-muted)]'} /> <span className="text-xs">{label}</span>
                   </button>
@@ -180,10 +279,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ progress, onImport
             <div className="space-y-4">
               <div className="et-well rounded-xl p-5 flex justify-center"><PixelLogo size="lg" /></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs et-well rounded-xl p-4">
-                <div><span className="text-[var(--text-muted)]">Nền tảng:</span> <strong>EasyTin Multi-Subject</strong></div>
-                <div><span className="text-[var(--text-muted)]">Chương trình:</span> <strong>Toán 1–12 (144) · Tin 3–12 (137)</strong></div>
-                <div><span className="text-[var(--text-muted)]">Sách giáo khoa:</span> <strong>KNTT · Cánh Diều · CTST</strong></div>
-                <div><span className="text-[var(--text-muted)]">Công thức & Đồ họa:</span> <strong>KaTeX & Interactive SVG</strong></div>
+                <div><span className="text-[var(--text-muted)]">{isEn ? 'Platform:' : 'Nền tảng:'}</span> <strong>EasyLearn Multi-Subject</strong></div>
+                <div><span className="text-[var(--text-muted)]">{isEn ? 'Curricula:' : 'Chương trình:'}</span> <strong>{isEn ? 'Math G1–12 (144) · Info G3–12 (137)' : 'Toán 1–12 (144) · Tin 3–12 (137)'}</strong></div>
+                <div><span className="text-[var(--text-muted)]">{isEn ? 'Textbooks:' : 'Sách giáo khoa:'}</span> <strong>KNTT · Cánh Diều · CTST</strong></div>
+                <div><span className="text-[var(--text-muted)]">{isEn ? 'Formulas & Visuals:' : 'Công thức & Đồ họa:'}</span> <strong>KaTeX & Interactive SVG</strong></div>
               </div>
             </div>
           )}

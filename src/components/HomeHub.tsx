@@ -23,6 +23,7 @@ import { sound } from '../../packages/game-core/audio';
 import {
   ArrowRight,
   BookOpen,
+  Box,
   Calculator,
   CheckCircle2,
   GraduationCap,
@@ -47,6 +48,7 @@ interface HomeHubProps {
   onOpenProfile: () => void;
   onOpenReview: () => void;
   onOpenAbout: () => void;
+  onOpenGeometry3D?: () => void;
 }
 
 const LEVELS: SchoolLevel[] = ['elementary', 'middle', 'high'];
@@ -63,12 +65,13 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onOpenProfile,
   onOpenReview,
   onOpenAbout,
+  onOpenGeometry3D,
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
   const totalDue = (dueCountBySubject.informatics || 0) + (dueCountBySubject.math || 0);
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
-  const rankTitle = getRankTitle(progress.xp, effectiveGrade, selectedSubject);
+  const rankTitle = getRankTitle(progress.xp, effectiveGrade, selectedSubject, language);
 
   const levelLabel = (lvl: SchoolLevel): string => {
     if (lvl === 'elementary') return t('level_elementary');
@@ -141,7 +144,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     @{currentAccount.username}
                   </span>
                   <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                    {currentAccount.schoolName || 'EasyTin Learner'}
+                    {currentAccount.schoolName || 'EasyLearn Learner'}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -348,21 +351,36 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   })}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    onSelectSubjectAndEnter(subj.id, targetGrade);
-                  }}
-                  className="w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
-                  style={{ backgroundColor: subj.accentHex }}
-                >
-                  <span>
-                    {stats.completed > 0 ? t('home_continue_subject') : t('home_enter_subject')} · {t('grade_prefix')}{' '}
-                    {targetGrade}
-                  </span>
-                  <ArrowRight size={16} />
-                </button>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      onSelectSubjectAndEnter(subj.id, targetGrade);
+                    }}
+                    className="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
+                    style={{ backgroundColor: subj.accentHex }}
+                  >
+                    <span>
+                      {stats.completed > 0 ? t('home_continue_subject') : t('home_enter_subject')} · {t('grade_prefix')}{' '}
+                      {targetGrade}
+                    </span>
+                    <ArrowRight size={16} />
+                  </button>
+                  {isMath && onOpenGeometry3D && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onOpenGeometry3D();
+                      }}
+                      className="px-3.5 py-2.5 rounded-xl border border-indigo-500/35 bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/15 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                    >
+                      <Box size={15} />
+                      <span>{isEn ? '3D Geometry Lab' : 'Xưởng Hình học 3D'}</span>
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
           );

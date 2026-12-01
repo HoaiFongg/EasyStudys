@@ -1,5 +1,6 @@
 import React from 'react';
 import { VisualDiagramSpec } from '../../packages/domain/types';
+import { useI18n } from '../i18nContext';
 import { Eye } from 'lucide-react';
 import { MathText } from './MathText';
 
@@ -8,6 +9,8 @@ interface VisualExampleCardProps {
 }
 
 export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) => {
+  const { t, language } = useI18n();
+  const isEn = language === 'en';
   const { kind, caption, data } = visual;
 
   const renderSvg = () => {
@@ -90,7 +93,7 @@ export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) 
                   <div className="flex justify-between text-xs font-mono">
                     <span className="font-semibold">{item.label || `${item.num}/${den}`}</span>
                     <span className="text-[var(--text-muted)]">
-                      {item.num} phần trong {den} phần bằng nhau
+                      {isEn ? `${item.num} out of ${den} equal parts` : `${item.num} phần trong ${den} phần bằng nhau`}
                     </span>
                   </div>
                   <div className="grid gap-1 h-7 rounded-lg overflow-hidden p-0.5 bg-[var(--bg-surface)] border border-[var(--border-subtle)]" style={{ gridTemplateColumns: `repeat(${den}, minmax(0, 1fr))` }}>
@@ -271,7 +274,7 @@ export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) 
   return (
     <div className="et-well rounded-xl p-4 space-y-2 border border-[var(--accent-border)]">
       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-        <Eye size={13} /> Hình ảnh minh họa trực quan
+        <Eye size={13} /> {t('visual_diagram_title')}
       </div>
       <div className="py-1">{renderSvg()}</div>
       {caption && (

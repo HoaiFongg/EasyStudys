@@ -80,7 +80,7 @@ export const ModalShell: React.FC<{
           </div>
           <button
             onClick={() => { sound.playClick(); onClose(); }}
-            aria-label="Đóng"
+            aria-label="Close"
             className="p-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
           >
             <X size={16} />

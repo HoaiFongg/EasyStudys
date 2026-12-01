@@ -2,13 +2,17 @@ import { AvatarOption, Grade, SubjectId, UserAccount, UserProgressState } from '
 import { createDefaultProgress } from './storage';
 
 export const AVATAR_OPTIONS: AvatarOption[] = [
-  { id: 'tin_bot', name: 'Tin Bot', role: 'Robot Bạn Nhỏ', icon: '🤖', badgeColor: '#38b764' },
-  { id: 'cat_explorer', name: 'Miu Thám Hiểm', role: 'Nhà Khám Phá', icon: '🐱', badgeColor: '#feae34' },
-  { id: 'wizard_algo', name: 'Pháp Sư Logic', role: 'Bậc Thầy Thuật Toán', icon: '🧙‍♂️', badgeColor: '#2ce8f5' },
-  { id: 'astro_coder', name: 'Phi Hành Gia Coder', role: 'Du Hành Vũ Trụ', icon: '🚀', badgeColor: '#fca3ca' },
-  { id: 'fox_clever', name: 'Cáo Thông Thái', role: 'Tư Duy Nhạy Bén', icon: '🦊', badgeColor: '#f77622' },
-  { id: 'owl_scholar', name: 'Cú Trí Tuệ', role: 'Học Giả Uyên Bác', icon: '🦉', badgeColor: '#eb564b' },
+  { id: 'tin_bot', name: 'Tin Bot', role: 'Robot Bạn Nhỏ', roleEn: 'Friendly Bot', icon: '🤖', badgeColor: '#38b764' },
+  { id: 'cat_explorer', name: 'Miu Thám Hiểm', role: 'Nhà Khám Phá', roleEn: 'Curious Explorer', icon: '🐱', badgeColor: '#feae34' },
+  { id: 'wizard_algo', name: 'Pháp Sư Logic', role: 'Bậc Thầy Thuật Toán', roleEn: 'Algorithm Wizard', icon: '🧙‍♂️', badgeColor: '#2ce8f5' },
+  { id: 'astro_coder', name: 'Phi Hành Gia Coder', role: 'Du Hành Vũ Trụ', roleEn: 'Space Coder', icon: '🚀', badgeColor: '#fca3ca' },
+  { id: 'fox_clever', name: 'Cáo Thông Thái', role: 'Tư Duy Nhạy Bén', roleEn: 'Clever Thinker', icon: '🦊', badgeColor: '#f77622' },
+  { id: 'owl_scholar', name: 'Cú Trí Tuệ', role: 'Học Giả Uyên Bác', roleEn: 'Wise Scholar', icon: '🦉', badgeColor: '#eb564b' },
 ];
+
+export function getAvatarRole(avatar: AvatarOption, lang: 'vi' | 'en' = 'vi'): string {
+  return lang === 'en' && avatar.roleEn ? avatar.roleEn : avatar.role;
+}
 
 const MASCOT_ALIASES: Record<string, string> = {
   tinbot: 'tin_bot',
@@ -51,9 +55,28 @@ export function hashPassword(password: string): string {
   }
 }
 
-export function getRankTitle(xp: number, grade: Grade, subjectId: SubjectId = 'informatics'): string {
+export function getRankTitle(
+  xp: number,
+  grade: Grade,
+  subjectId: SubjectId = 'informatics',
+  lang: 'vi' | 'en' = 'vi'
+): string {
   const isElem = grade <= 5;
   const isMid = grade >= 6 && grade <= 9;
+  if (lang === 'en') {
+    if (subjectId === 'math') {
+      if (xp < 300) return isElem ? 'Math Sprout' : 'Problem Starter';
+      if (xp < 1000) return isElem ? 'Number Explorer' : 'Algebra Seeker';
+      if (xp < 2500) return isElem ? 'Geometry Knight' : isMid ? 'Equation Master' : 'Calculus Engineer';
+      if (xp < 5000) return isElem ? 'Speed Calculator' : isMid ? 'Proof Specialist' : 'Coordinate Master';
+      return isElem ? 'Junior Math Scholar' : 'Math Ambassador';
+    }
+    if (xp < 300) return isElem ? 'Tech Sprout' : 'Digital Starter';
+    if (xp < 1000) return isElem ? 'Junior Explorer' : 'Data Scout';
+    if (xp < 2500) return isElem ? 'Digital Knight' : isMid ? 'Code Warrior' : 'Algorithm Engineer';
+    if (xp < 5000) return isElem ? 'Bug Hunter' : isMid ? 'Algorithm Expert' : 'Systems Architect';
+    return isElem ? 'Informatics Champion' : 'Digital Ambassador';
+  }
   if (subjectId === 'math') {
     if (xp < 300) return isElem ? 'Mầm non Toán học' : 'Khởi đầu Tư duy';
     if (xp < 1000) return isElem ? 'Thám hiểm Con số' : 'Chinh phục Đại số';

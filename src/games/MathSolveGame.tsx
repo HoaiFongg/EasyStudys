@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { isMathAnswerMatch, scoreMathSolve } from '../../packages/domain/gameEngine';
+import { useI18n } from '../i18nContext';
 import { AlertBanner, Button } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -31,12 +32,24 @@ const DEFAULT_SOLVE: { title: string; problem: string; steps: SolveStep[] } = {
   ],
 };
 
+const DEFAULT_SOLVE_EN: { title: string; problem: string; steps: SolveStep[] } = {
+  title: 'Solve Linear Equation',
+  problem: 'Find the value of $x$ given $2x + 4 = 12$.',
+  steps: [
+    { id: 's1', prompt: 'Step 1: Subtract $4$ from both sides to get $2x = ?$', answer: '8', hint: 'Compute $12 - 4$' },
+    { id: 's2', prompt: 'Step 2: Divide both sides by $2$ to get $x = ?$', answer: '4', hint: 'Compute $8 / 2$' },
+  ],
+};
+
 const QUICK_KEYS = ['-', '/', '.', '0', '1', '2', '5', 'x='];
 
 export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) => {
-  const title = config?.title || DEFAULT_SOLVE.title;
-  const problem = config?.problem || DEFAULT_SOLVE.problem;
-  const steps: SolveStep[] = config?.steps?.length ? config.steps : DEFAULT_SOLVE.steps;
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
+  const fallback = isEn ? DEFAULT_SOLVE_EN : DEFAULT_SOLVE;
+  const title = config?.title || fallback.title;
+  const problem = config?.problem || fallback.problem;
+  const steps: SolveStep[] = config?.steps?.length ? config.steps : fallback.steps;
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [activeId, setActiveId] = useState<string>(steps[0]?.id || '');
@@ -75,7 +88,7 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
             <Calculator size={15} /> {title}
           </span>
           <Button variant="ghost" size="sm" onClick={handleReset}>
-            <RotateCcw size={13} /> Làm lại
+            <RotateCcw size={13} /> {t('game_reset')}
           </Button>
         </div>
         <div className="text-sm sm:text-base font-medium leading-relaxed text-[var(--text-primary)]">
@@ -84,7 +97,7 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        <span className="text-[var(--text-muted)] mr-1">Chèn nhanh:</span>
+        <span className="text-[var(--text-muted)] mr-1">{isEn ? 'Quick insert:' : 'Chèn nhanh:'}</span>
         {QUICK_KEYS.map((k) => (
           <button
             key={k}
@@ -116,7 +129,7 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="text-xs sm:text-sm font-medium">
-                  <span className="font-mono font-bold text-[var(--accent)] mr-1.5">Bước {idx + 1}.</span>
+                  <span className="font-mono font-bold text-[var(--accent)] mr-1.5">{t('game_step')} {idx + 1}.</span>
                   <MathText text={st.prompt} />
                 </div>
                 {st.hint && !submitted && (
@@ -125,7 +138,7 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
                     onClick={() => setShownHints((p) => ({ ...p, [st.id]: !p[st.id] }))}
                     className="inline-flex items-center gap-1 text-[11px] text-amber-500 hover:underline shrink-0 cursor-pointer"
                   >
-                    <Lightbulb size={12} /> Gợi ý
+                    <Lightbulb size={12} /> {t('game_hint')}
                   </button>
                 )}
               </div>
@@ -141,7 +154,7 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
                   disabled={submitted}
                   onFocus={() => setActiveId(st.id)}
                   onChange={(e) => setAnswers((p) => ({ ...p, [st.id]: e.target.value }))}
-                  placeholder="Nhập đáp số (ví dụ: 5 hoặc 3/4 hoặc 0,5)..."
+                  placeholder={isEn ? 'Enter answer (e.g. 5, 3/4, or 0.5)...' : 'Nhập đáp số (ví dụ: 5 hoặc 3/4 hoặc 0,5)...'}
                   className="et-input flex-1 px-3 py-2 text-xs sm:text-sm font-mono"
                 />
                 {st.unit && <span className="text-xs text-[var(--text-muted)] shrink-0">{st.unit}</span>}
@@ -149,7 +162,7 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
 
               {submitted && (
                 <div className={`text-xs font-medium ${ok ? 'text-emerald-500' : 'text-rose-500'}`}>
-                  {ok ? '✓ Chính xác!' : `✗ Đáp số đúng là: ${st.answer}`}
+                  {ok ? (isEn ? '✓ Correct!' : '✓ Chính xác!') : `${isEn ? '✗ Correct answer:' : '✗ Đáp số đúng là:'} ${st.answer}`}
                 </div>
               )}
             </div>
@@ -160,14 +173,18 @@ export const MathSolveGame: React.FC<MathSolveProps> = ({ config, onComplete }) 
       {submitted && (
         <AlertBanner
           type={finalScore >= 0.8 ? 'success' : 'warning'}
-          message={`Kết quả: Hoàn thành ${Math.round(finalScore * 100)}% các bước giải.`}
+          message={
+            isEn
+              ? `Result: Completed ${Math.round(finalScore * 100)}% of solution steps.`
+              : `Kết quả: Hoàn thành ${Math.round(finalScore * 100)}% các bước giải.`
+          }
         />
       )}
 
       {!submitted && (
         <div className="flex justify-end">
           <Button variant="primary" size="md" onClick={handleCheck} disabled={!allFilled}>
-            <CheckCircle2 size={14} /> Kiểm tra bài giải
+            <CheckCircle2 size={14} /> {isEn ? 'Check Solution' : 'Kiểm tra bài giải'}
           </Button>
         </div>
       )}

@@ -154,6 +154,7 @@ export interface AvatarOption {
   id: string;
   name: string;
   role: string;
+  roleEn?: string;
   icon: string;
   badgeColor: string;
 }

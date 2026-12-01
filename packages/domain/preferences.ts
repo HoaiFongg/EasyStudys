@@ -1,18 +1,29 @@
+import type { TextbookFilterId } from './curriculumFilter';
+
 const STORAGE_PREFS_KEY = 'easytin_preferences_v1';
+const VALID_TEXTBOOKS: readonly TextbookFilterId[] = ['all', 'kntt', 'canhdieu', 'ctst'];
 
 export interface AppPreferences {
   reducedMotion: boolean;
   largeFont: boolean;
   soundMuted: boolean;
+  selectedTextbook: TextbookFilterId;
 }
 
 const DEFAULT_PREFS: AppPreferences = {
   reducedMotion: false,
   largeFont: false,
   soundMuted: false,
+  selectedTextbook: 'kntt',
 };
 
 let memoryPrefs: AppPreferences = { ...DEFAULT_PREFS };
+
+function sanitizeTextbook(value: unknown): TextbookFilterId {
+  return typeof value === 'string' && VALID_TEXTBOOKS.includes(value as TextbookFilterId)
+    ? (value as TextbookFilterId)
+    : DEFAULT_PREFS.selectedTextbook;
+}
 
 function readPrefs(): AppPreferences {
   try {
@@ -24,6 +35,7 @@ function readPrefs(): AppPreferences {
           reducedMotion: Boolean(parsed.reducedMotion),
           largeFont: Boolean(parsed.largeFont),
           soundMuted: Boolean(parsed.soundMuted),
+          selectedTextbook: sanitizeTextbook(parsed.selectedTextbook),
         };
       }
     }
@@ -67,6 +79,13 @@ export class PreferencesManager {
 
   static setSoundMuted(value: boolean): AppPreferences {
     const next = { ...readPrefs(), soundMuted: value };
+    writePrefs(next);
+    return next;
+  }
+
+  /** Persist active textbook series filter ('kntt' by default). */
+  static setSelectedTextbook(value: TextbookFilterId): AppPreferences {
+    const next = { ...readPrefs(), selectedTextbook: sanitizeTextbook(value) };
     writePrefs(next);
     return next;
   }

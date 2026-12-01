@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { shuffleFisherYates } from '../../packages/domain/gameEngine';
+import { useI18n } from '../i18nContext';
 import { Button } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -19,6 +20,8 @@ const DEFAULT_PAIRS = [
 ];
 
 export const MatchMemoryGame: React.FC<MatchMemoryProps> = ({ config, onComplete }) => {
+  const { language, t } = useI18n();
+  const isEn = language === 'en';
   const baseCards: FlatCard[] = useMemo(() => {
     const pairs = config?.cards?.length ? config.cards : DEFAULT_PAIRS;
     return pairs.flatMap((p) => [
@@ -73,8 +76,8 @@ export const MatchMemoryGame: React.FC<MatchMemoryProps> = ({ config, onComplete
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
-        <span className="text-xs text-[var(--text-secondary)]">Lật 2 thẻ có khái niệm tương ứng để ghép cặp:</span>
-        <Button variant="ghost" size="sm" onClick={handleReset}><RotateCcw size={13} /> Xáo lại</Button>
+        <span className="text-xs text-[var(--text-secondary)]">{isEn ? 'Flip 2 cards with matching concepts to pair them:' : 'Lật 2 thẻ có khái niệm tương ứng để ghép cặp:'}</span>
+        <Button variant="ghost" size="sm" onClick={handleReset}><RotateCcw size={13} /> {t('game_shuffle')}</Button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -86,13 +89,12 @@ export const MatchMemoryGame: React.FC<MatchMemoryProps> = ({ config, onComplete
               key={c.id}
               type="button"
               onClick={() => handleCardClick(c)}
-              className={`min-h-[88px] rounded-xl border p-2.5 flex items-center justify-center text-center transition-all cursor-pointer ${
-                isMatched
-                  ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-500 font-semibold'
-                  : isOpen
+              className={`min-h-[88px] rounded-xl border p-2.5 flex items-center justify-center text-center transition-all cursor-pointer ${isMatched
+                ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-500 font-semibold'
+                : isOpen
                   ? 'border-amber-500 bg-amber-500/10 font-semibold'
                   : 'et-well hover:border-[var(--border-strong)]'
-              }`}
+                }`}
             >
               {isOpen ? <span className="text-xs leading-snug"><MathText text={c.label} /></span> : <span className="font-mono text-lg text-[var(--text-muted)]">?</span>}
             </button>
@@ -102,7 +104,7 @@ export const MatchMemoryGame: React.FC<MatchMemoryProps> = ({ config, onComplete
 
       {matched.length === cards.length && cards.length > 0 && (
         <div className="text-center text-sm font-semibold text-emerald-500">
-          Chúc mừng! Em đã ghép đúng toàn bộ cặp thẻ thuật ngữ.
+          {isEn ? 'Great job! You matched every concept pair.' : 'Chúc mừng! Em đã ghép đúng toàn bộ cặp thẻ thuật ngữ.'}
         </div>
       )}
     </div>

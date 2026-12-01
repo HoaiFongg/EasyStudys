@@ -7,7 +7,7 @@ import { PixelLogo } from './PixelLogo';
 import { PixelMascot } from './PixelMascot';
 import { PixelXpIcon, PixelFlameIcon, PixelMapIcon, PixelInfoIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { BookOpen, UserPlus, Settings, Sun, Moon, Laptop, Calculator, Home } from 'lucide-react';
+import { BookOpen, Box, UserPlus, Settings, Sun, Moon, Laptop, Calculator, Home } from 'lucide-react';
 
 interface HeaderProps {
   progress: UserProgressState;
@@ -15,8 +15,8 @@ interface HeaderProps {
   selectedSubject: SubjectId;
   onSelectSubject: (subjectId: SubjectId) => void;
   currentAccount: UserAccount | null;
-  currentView: 'home' | 'curriculum' | 'about';
-  onNavigate: (view: 'home' | 'curriculum' | 'about') => void;
+  currentView: 'home' | 'curriculum' | 'geometry3d' | 'about';
+  onNavigate: (view: 'home' | 'curriculum' | 'geometry3d' | 'about') => void;
   onOpenReview: () => void;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
@@ -80,6 +80,7 @@ export const Header: React.FC<HeaderProps> = ({
             {([
               { id: 'home' as const, label: t('nav_home'), icon: <Home size={14} /> },
               { id: 'curriculum' as const, label: t('nav_curriculum'), icon: <PixelMapIcon size={14} /> },
+              { id: 'geometry3d' as const, label: t('nav_geometry3d'), icon: <Box size={14} className="text-indigo-500" /> },
               { id: 'about' as const, label: t('nav_about'), icon: <PixelInfoIcon size={14} /> },
             ]).map((tab) => {
               const active = currentView === tab.id;

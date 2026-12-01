@@ -1,7 +1,97 @@
-import { CurriculumNode, GameTemplateType, Grade } from './types';
+import { CurriculumNode, GameTemplateType, Grade, NodeMasteryRecord } from './types';
 
 export type SchoolLevel = 'elementary' | 'middle' | 'high';
 export type TextbookFilterId = 'all' | 'kntt' | 'canhdieu' | 'ctst';
+export type NodeLockReason = 'none' | 'first-lesson' | 'prerequisite';
+
+export interface NodeLockState {
+  locked: boolean;
+  reason: NodeLockReason;
+  firstLesson: CurriculumNode | undefined;
+  missingSameGradePrereqIds: string[];
+}
+
+function parseNodeOrder(id: string): number {
+  const match = /-(\d+)$/.exec(id);
+  return match ? Number.parseInt(match[1], 10) : Number.MAX_SAFE_INTEGER;
+}
+
+/** Sort nodes of a grade by numeric ID suffix ascending while preserving input order on ties. */
+export function sortGradeNodes(nodes: CurriculumNode[]): CurriculumNode[] {
+  return [...nodes].sort((a, b) => parseNodeOrder(a.id) - parseNodeOrder(b.id));
+}
+
+/** Return the canonical first lesson for a grade, or undefined if the grade has no lessons. */
+export function getFirstLessonOfGrade(
+  nodes: CurriculumNode[],
+  grade: Grade
+): CurriculumNode | undefined {
+  const inGrade = nodes.filter((n) => n.grade === grade);
+  if (inGrade.length === 0) return undefined;
+  return sortGradeNodes(inGrade)[0];
+}
+
+/**
+ * Evaluate whether a lesson node is locked under the grade-entry unlock policy:
+ * 1) Any grade/level is open to start — its first lesson is always unlocked (cross-grade prerequisites never block entry).
+ * 2) Subsequent lessons require completing the grade's first lesson AND any same-grade prerequisites.
+ */
+export function getNodeLockState(
+  node: CurriculumNode,
+  nodesInScope: CurriculumNode[],
+  mastery: Record<string, NodeMasteryRecord>
+): NodeLockState {
+  const inGrade = nodesInScope.filter((n) => n.grade === node.grade);
+  const firstLesson = inGrade.length > 0 ? sortGradeNodes(inGrade)[0] : undefined;
+
+  if (!firstLesson || node.id === firstLesson.id) {
+    return {
+      locked: false,
+      reason: 'none',
+      firstLesson,
+      missingSameGradePrereqIds: [],
+    };
+  }
+
+  const inGradeIds = new Set(inGrade.map((n) => n.id));
+  const missingSameGradePrereqIds = node.prerequisites.filter(
+    (prereqId) => inGradeIds.has(prereqId) && !mastery[prereqId]?.isCompleted
+  );
+
+  if (!mastery[firstLesson.id]?.isCompleted) {
+    return {
+      locked: true,
+      reason: 'first-lesson',
+      firstLesson,
+      missingSameGradePrereqIds,
+    };
+  }
+
+  if (missingSameGradePrereqIds.length > 0) {
+    return {
+      locked: true,
+      reason: 'prerequisite',
+      firstLesson,
+      missingSameGradePrereqIds,
+    };
+  }
+
+  return {
+    locked: false,
+    reason: 'none',
+    firstLesson,
+    missingSameGradePrereqIds: [],
+  };
+}
+
+/** Convenience boolean check mirroring getNodeLockState(node, nodesInScope, mastery).locked. */
+export function isNodeLocked(
+  node: CurriculumNode,
+  nodesInScope: CurriculumNode[],
+  mastery: Record<string, NodeMasteryRecord>
+): boolean {
+  return getNodeLockState(node, nodesInScope, mastery).locked;
+}
 
 export interface TopicGroup {
   domain: string;
@@ -83,6 +173,20 @@ const TEMPLATE_LABELS: Record<GameTemplateType, string> = {
   'math-order': 'Sắp xếp thứ tự & chứng minh',
 };
 
-export function getTemplateLabel(template: GameTemplateType): string {
-  return TEMPLATE_LABELS[template] || 'Bài tập tương tác';
+const TEMPLATE_LABELS_EN: Record<GameTemplateType, string> = {
+  'sort-drag': 'Sort & Classify',
+  'block-maze': 'Algorithm Maze',
+  'logic-puzzle': 'Binary & Logic Puzzle',
+  'type-run': 'Keyboard Fluency',
+  'match-memory': 'Concept Matching',
+  'branch-story': 'Scenario Decision',
+  'bug-hunt': 'Bug Hunt & Fix',
+  'boss-quiz': 'Mastery Challenge',
+  'math-solve': 'Step-by-Step Math Solver',
+  'math-order': 'Order & Proof Builder',
+};
+
+export function getTemplateLabel(template: GameTemplateType, lang: 'vi' | 'en' = 'vi'): string {
+  const table = lang === 'en' ? TEMPLATE_LABELS_EN : TEMPLATE_LABELS;
+  return table[template] || (lang === 'en' ? 'Interactive Exercise' : 'Bài tập tương tác');
 }

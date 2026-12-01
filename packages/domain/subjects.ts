@@ -114,6 +114,99 @@ export function getSubjectMasteryStats(
 }
 
 const curriculumCache = new Map<SubjectId, SubjectCurriculum>();
+const enDictCache = new Map<SubjectId, Record<string, string>>();
+const localizedCurriculumCache = new Map<string, SubjectCurriculum>();
+
+const SKIP_TRANSLATION_KEYS = new Set([
+  'id',
+  'world_id',
+  'template',
+  'prerequisites',
+  'correct_order',
+  'group',
+  'dir',
+  'kind',
+  'icon',
+  'color',
+  'subject',
+  'allowed_blocks',
+  'words',
+  'unit',
+]);
+
+/** Translate curriculum text fields recursively using a string dictionary while keeping structural IDs/answers intact. */
+function translateValue(
+  value: unknown,
+  dict: Record<string, string>,
+  key = '',
+  inGameStep = false
+): unknown {
+  if (SKIP_TRANSLATION_KEYS.has(key)) return value;
+  // Never alter gradable numeric/algebraic answers inside game_config.steps
+  if (key === 'answer' && inGameStep) return value;
+
+  if (typeof value === 'string') {
+    return Object.prototype.hasOwnProperty.call(dict, value) ? dict[value] : value;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => translateValue(item, dict, key, inGameStep));
+  }
+  if (value && typeof value === 'object') {
+    const obj = value as Record<string, unknown>;
+    const out: Record<string, unknown> = {};
+    const insideGameConfig = key === 'game_config';
+    for (const [k, v] of Object.entries(obj)) {
+      const childInGameStep = insideGameConfig ? k === 'steps' : inGameStep;
+      out[k] = translateValue(v, dict, k, childInGameStep);
+    }
+    return out;
+  }
+  return value;
+}
+
+/** Apply an English dictionary to a loaded SubjectCurriculum with caching. */
+export function applyCurriculumDictionary(
+  curriculum: SubjectCurriculum,
+  dict: Record<string, string>
+): SubjectCurriculum {
+  return {
+    subject: curriculum.subject,
+    worlds: translateValue(curriculum.worlds, dict) as CurriculumWorld[],
+    nodes: translateValue(curriculum.nodes, dict) as CurriculumNode[],
+  };
+}
+
+/** Lazily load the English translation dictionary for a subject. */
+export async function loadSubjectEnDictionary(subjectId: SubjectId): Promise<Record<string, string>> {
+  const cached = enDictCache.get(subjectId);
+  if (cached) return cached;
+
+  const mod =
+    subjectId === 'informatics'
+      ? await import('../../src/data/informatics.en.json')
+      : await import('../../src/data/math.en.json');
+  const dict = ((mod as { default?: Record<string, string> }).default || mod) as Record<string, string>;
+  enDictCache.set(subjectId, dict);
+  return dict;
+}
+
+/** Load and return a curriculum localized to the requested language ('vi' | 'en'). */
+export async function loadLocalizedSubjectCurriculum(
+  subjectId: SubjectId,
+  lang: 'vi' | 'en'
+): Promise<SubjectCurriculum> {
+  const base = await loadSubjectCurriculum(subjectId);
+  if (lang !== 'en') return base;
+
+  const cacheKey = `${subjectId}:en`;
+  const cached = localizedCurriculumCache.get(cacheKey);
+  if (cached) return cached;
+
+  const dict = await loadSubjectEnDictionary(subjectId);
+  const localized = applyCurriculumDictionary(base, dict);
+  localizedCurriculumCache.set(cacheKey, localized);
+  return localized;
+}
 
 type RawCurriculumModule = {
   worlds: CurriculumWorld[];
@@ -125,6 +218,7 @@ const customLoaders = new Map<SubjectId, () => Promise<RawCurriculumModule>>();
 export function registerSubjectLoader(subjectId: SubjectId, loader: () => Promise<RawCurriculumModule>): void {
   customLoaders.set(subjectId, loader);
   curriculumCache.delete(subjectId);
+  localizedCurriculumCache.delete(`${subjectId}:en`);
 }
 
 export async function loadSubjectCurriculum(subjectId: SubjectId): Promise<SubjectCurriculum> {

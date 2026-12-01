@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useI18n } from '../i18nContext';
 import { AlertBanner, Button } from '../components/ui';
 import { MathText } from '../components/MathText';
 import { sound } from '../../packages/game-core/audio';
@@ -18,11 +19,17 @@ const DEFAULT_CODE: CodeLine[] = [
 ];
 
 export const BugHuntGame: React.FC<BugHuntProps> = ({ config, onComplete }) => {
+  const { language } = useI18n();
+  const isEn = language === 'en';
   const initialLines = useMemo(() => (config?.codeLines?.length ? config.codeLines : DEFAULT_CODE), [config]);
   const [lines, setLines] = useState<CodeLine[]>(initialLines);
   const [selectedLine, setSelectedLine] = useState<number | null>(null);
   const [fixed, setFixed] = useState(false);
   const [mistakeMsg, setMistakeMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLines(initialLines);
+  }, [initialLines]);
 
   const handleFix = () => {
     const target = lines.find((l) => l.lineNum === selectedLine);
@@ -35,14 +42,26 @@ export const BugHuntGame: React.FC<BugHuntProps> = ({ config, onComplete }) => {
       onComplete(1.0);
     } else {
       sound.playMistake();
-      setMistakeMsg(`Dòng ${target.lineNum} đang hoạt động đúng. Hãy kiểm tra lại dòng khác nhé!`);
+      setMistakeMsg(
+        isEn
+          ? `Line ${target.lineNum} works properly. Inspect another line!`
+          : `Dòng ${target.lineNum} đang hoạt động đúng. Hãy kiểm tra lại dòng khác nhé!`
+      );
     }
   };
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2 text-xs font-semibold text-rose-500">
-        <Bug size={16} /> <MathText text={config?.prompt || 'Truy tìm và sửa dòng lệnh gây lỗi logic trong đoạn mã sau:'} />
+        <Bug size={16} />{' '}
+        <MathText
+          text={
+            config?.prompt ||
+            (isEn
+              ? 'Find and fix the line of code causing a logic bug below:'
+              : 'Truy tìm và sửa dòng lệnh gây lỗi logic trong đoạn mã sau:')
+          }
+        />
       </div>
 
       <div className="rounded-xl bg-slate-950 text-slate-100 border border-slate-800 p-4 font-mono text-xs sm:text-sm space-y-1">
@@ -66,15 +85,21 @@ export const BugHuntGame: React.FC<BugHuntProps> = ({ config, onComplete }) => {
 
       <div className="flex items-center justify-between">
         <span className="text-xs text-[var(--text-muted)]">
-          {selectedLine ? `Đang chọn dòng ${selectedLine}` : 'Nhấp vào dòng lệnh có lỗi'}
+          {selectedLine
+            ? isEn
+              ? `Selected line ${selectedLine}`
+              : `Đang chọn dòng ${selectedLine}`
+            : isEn
+            ? 'Click the buggy line of code'
+            : 'Nhấp vào dòng lệnh có lỗi'}
         </span>
         {!fixed ? (
           <Button variant="danger" size="sm" onClick={handleFix} disabled={!selectedLine}>
-            <Bug size={14} /> Sửa lỗi dòng này
+            <Bug size={14} /> {isEn ? 'Fix this line' : 'Sửa lỗi dòng này'}
           </Button>
         ) : (
           <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-500">
-            <CheckCircle2 size={16} /> Đã khắc phục lỗi chính xác!
+            <CheckCircle2 size={16} /> {isEn ? 'Bug fixed accurately!' : 'Đã khắc phục lỗi chính xác!'}
           </span>
         )}
       </div>

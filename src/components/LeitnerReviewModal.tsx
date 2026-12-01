@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { CurriculumNode, NodeMasteryRecord, SubjectId } from '../../packages/domain/types';
 import { LeitnerManager } from '../../packages/domain/mastery';
+import { useI18n } from '../i18nContext';
 import { Button, ModalShell } from './ui';
 import { MathText } from './MathText';
 import { BookOpen, ArrowRight } from 'lucide-react';
@@ -20,6 +21,8 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
   onClose,
   onStartReviewNode,
 }) => {
+  const { t, language } = useI18n();
+  const isEn = language === 'en';
   const [scope, setScope] = useState<'current' | 'all'>('current');
   const scopedNodes = scope === 'all' ? nodes : nodes.filter((n) => (n.subject || 'informatics') === selectedSubject);
 
@@ -34,16 +37,16 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
   const dueNodes = scopedNodes.filter((n) => mastery[n.id] && LeitnerManager.isDueForReview(mastery[n.id], now));
 
   const boxes = [
-    { box: 1 as const, interval: '1 ngày', tone: 'text-rose-500' },
-    { box: 2 as const, interval: '3 ngày', tone: 'text-amber-500' },
-    { box: 3 as const, interval: '7 ngày', tone: 'text-sky-500' },
-    { box: 4 as const, interval: '21 ngày (Thuần thục)', tone: 'text-emerald-500' },
+    { box: 1 as const, interval: `1 ${t('leitner_day')}`, tone: 'text-rose-500' },
+    { box: 2 as const, interval: `3 ${t('leitner_day')}`, tone: 'text-amber-500' },
+    { box: 3 as const, interval: `7 ${t('leitner_day')}`, tone: 'text-sky-500' },
+    { box: 4 as const, interval: t('leitner_mastered'), tone: 'text-emerald-500' },
   ];
 
   return (
     <ModalShell
-      title="Hộp ôn tập thông minh (Leitner 4 hộp)"
-      subtitle="Phương pháp lặp lại ngắt quãng giúp ghi nhớ kiến thức bền vững đa môn"
+      title={t('leitner_title')}
+      subtitle={t('leitner_subtitle')}
       icon={<BookOpen size={18} />}
       onClose={onClose}
       maxWidthClass="max-w-3xl"
@@ -52,36 +55,35 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex p-1 rounded-lg et-well gap-1">
             {([
-              { id: 'current' as const, label: selectedSubject === 'math' ? 'Chỉ Toán học' : 'Chỉ Tin học' },
-              { id: 'all' as const, label: 'Tất cả môn học' },
+              { id: 'current' as const, label: selectedSubject === 'math' ? t('leitner_only_math') : t('leitner_only_info') },
+              { id: 'all' as const, label: t('leitner_all_subjects') },
             ]).map((opt) => (
               <button
                 key={opt.id}
                 onClick={() => setScope(opt.id)}
-                className={`px-3 py-1 text-xs rounded-md cursor-pointer ${
-                  scope === opt.id ? 'bg-[var(--bg-surface)] font-semibold shadow-sm text-[var(--accent)]' : 'text-[var(--text-muted)]'
-                }`}
+                className={`px-3 py-1 text-xs rounded-md cursor-pointer ${scope === opt.id ? 'bg-[var(--bg-surface)] font-semibold shadow-sm text-[var(--accent)]' : 'text-[var(--text-muted)]'
+                  }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-          <span className="text-xs text-[var(--text-muted)] font-mono">{scopedNodes.length} bài trong phạm vi</span>
+          <span className="text-xs text-[var(--text-muted)] font-mono">{scopedNodes.length} {t('leitner_in_scope')}</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {boxes.map((b) => (
             <div key={b.box} className="et-well rounded-xl p-3.5 text-center">
-              <div className="text-xs font-semibold">Hộp {b.box}</div>
+              <div className="text-xs font-semibold">{t('leitner_box')} {b.box}</div>
               <div className={`font-mono text-2xl font-bold my-1 ${b.tone}`}>{boxCounts[b.box]}</div>
-              <div className="text-[11px] text-[var(--text-muted)]">Chu kỳ: {b.interval}</div>
+              <div className="text-[11px] text-[var(--text-muted)]">{t('leitner_cycle')} {b.interval}</div>
             </div>
           ))}
         </div>
 
         <div>
           <h3 className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-3">
-            Bài học cần ôn tập hôm nay ({dueNodes.length})
+            {t('leitner_due_today')} ({dueNodes.length})
           </h3>
           <div className="flex flex-col gap-2.5">
             {dueNodes.map((node) => {
@@ -91,14 +93,14 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${isMath ? 'bg-indigo-500/15 text-indigo-400' : 'bg-emerald-500/15 text-emerald-500'}`}>
-                        {isMath ? 'Toán' : 'Tin'}
+                        {isMath ? (isEn ? 'Math' : 'Toán') : (isEn ? 'Info' : 'Tin')}
                       </span>
                       <div className="font-semibold text-xs sm:text-sm truncate"><MathText text={node.title} /></div>
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">Lớp {node.grade} · {node.standard_domain}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{t('grade_prefix')} {node.grade} · {node.standard_domain}</div>
                   </div>
                   <Button variant="primary" size="sm" onClick={() => onStartReviewNode(node)}>
-                    <span>Ôn ngay</span>
+                    <span>{t('leitner_review_now')}</span>
                     <ArrowRight size={13} />
                   </Button>
                 </div>
@@ -106,7 +108,7 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
             })}
             {dueNodes.length === 0 && (
               <div className="et-well rounded-xl text-center py-8 text-xs text-[var(--text-muted)]">
-                Bạn đã hoàn thành mọi lượt ôn tập đến hạn cho hôm nay.
+                {t('leitner_empty')}
               </div>
             )}
           </div>

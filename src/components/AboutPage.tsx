@@ -7,27 +7,28 @@ import { PixelElementaryIcon, PixelMiddleSchoolIcon, PixelHighSchoolIcon, PixelM
 import { BookOpen, Laptop, RotateCcw, Smile, Globe2, ShieldCheck, Users, ArrowRight, School, CheckCircle2, Award } from 'lucide-react';
 
 export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBackToCurriculum }) => {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const isEn = language === 'en';
 
   const pillars = [
     { icon: BookOpen, title: t('about_pillar_1_title'), desc: t('about_pillar_1_desc'), stat: `281 ${t('lessons_suffix')}` },
-    { icon: Laptop, title: t('about_pillar_2_title'), desc: t('about_pillar_2_desc'), stat: '10 Dạng bài tập' },
-    { icon: RotateCcw, title: t('about_pillar_3_title'), desc: t('about_pillar_3_desc'), stat: '4 Hộp Leitner' },
-    { icon: Smile, title: t('about_pillar_4_title'), desc: t('about_pillar_4_desc'), stat: '6 Linh vật' },
+    { icon: Laptop, title: t('about_pillar_2_title'), desc: t('about_pillar_2_desc'), stat: isEn ? '10 Exercise Types' : '10 Dạng bài tập' },
+    { icon: RotateCcw, title: t('about_pillar_3_title'), desc: t('about_pillar_3_desc'), stat: isEn ? '4 Leitner Boxes' : '4 Hộp Leitner' },
+    { icon: Smile, title: t('about_pillar_4_title'), desc: t('about_pillar_4_desc'), stat: isEn ? '6 Companions' : '6 Linh vật' },
     { icon: Globe2, title: t('about_pillar_5_title'), desc: t('about_pillar_5_desc'), stat: 'VI · EN & Themes' },
     { icon: ShieldCheck, title: t('about_pillar_6_title'), desc: t('about_pillar_6_desc'), stat: '100% Offline' },
   ];
 
   const worlds = [
-    { badge: 'Lớp 1 – 5', name: t('about_world_elem_title'), sub: t('about_world_elem_sub'), desc: t('about_world_elem_desc'), icon: <PixelElementaryIcon size={26} /> },
-    { badge: 'Lớp 6 – 9', name: t('about_world_mid_title'), sub: t('about_world_mid_sub'), desc: t('about_world_mid_desc'), icon: <PixelMiddleSchoolIcon size={26} /> },
-    { badge: 'Lớp 10 – 12', name: t('about_world_high_title'), sub: t('about_world_high_sub'), desc: t('about_world_high_desc'), icon: <PixelHighSchoolIcon size={26} /> },
+    { badge: isEn ? 'Grades 1–5' : 'Lớp 1 – 5', name: t('about_world_elem_title'), sub: t('about_world_elem_sub'), desc: t('about_world_elem_desc'), icon: <PixelElementaryIcon size={26} /> },
+    { badge: isEn ? 'Grades 6–9' : 'Lớp 6 – 9', name: t('about_world_mid_title'), sub: t('about_world_mid_sub'), desc: t('about_world_mid_desc'), icon: <PixelMiddleSchoolIcon size={26} /> },
+    { badge: isEn ? 'Grades 10–12' : 'Lớp 10 – 12', name: t('about_world_high_title'), sub: t('about_world_high_sub'), desc: t('about_world_high_desc'), icon: <PixelHighSchoolIcon size={26} /> },
   ];
 
   const stakeholders = [
-    { title: t('about_target_student_title'), desc: t('about_target_student_desc'), mascot: 'tin_bot', role: 'Người học chủ động' },
-    { title: t('about_target_teacher_title'), desc: t('about_target_teacher_desc'), mascot: 'owl_scholar', role: 'Thầy Cô trợ giảng' },
-    { title: t('about_target_parent_title'), desc: t('about_target_parent_desc'), mascot: 'fox_clever', role: 'Phụ huynh đồng hành' },
+    { title: t('about_target_student_title'), desc: t('about_target_student_desc'), mascot: 'tin_bot', role: isEn ? 'Active Learner' : 'Người học chủ động' },
+    { title: t('about_target_teacher_title'), desc: t('about_target_teacher_desc'), mascot: 'owl_scholar', role: isEn ? 'Educator Guide' : 'Thầy Cô trợ giảng' },
+    { title: t('about_target_parent_title'), desc: t('about_target_parent_desc'), mascot: 'fox_clever', role: isEn ? 'Family Partner' : 'Phụ huynh đồng hành' },
   ];
 
   return (
@@ -43,7 +44,10 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
             <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t('about_hero_title')}</h1>
             <p className="text-sm sm:text-base max-w-2xl leading-relaxed text-[var(--text-secondary)]">{t('about_hero_subtitle')}</p>
             <div className="flex flex-wrap justify-center lg:justify-start gap-2">
-              {['Toán (Lớp 1–12 · 144 bài)', 'Tin học (Lớp 3–12 · 137 bài)', '3 bộ SGK: KNTT · Cánh Diều · CTST', 'Sắp mở rộng: Lý · Hóa · Anh'].map((tag) => (
+              {(isEn
+                ? ['Math (Grades 1–12 · 144 lessons)', 'Informatics (Grades 3–12 · 137 lessons)', '3 Textbook Series: KNTT · Kite · CTST', 'Coming Next: Physics · Chem · English']
+                : ['Toán (Lớp 1–12 · 144 bài)', 'Tin học (Lớp 3–12 · 137 bài)', '3 bộ SGK: KNTT · Cánh Diều · CTST', 'Sắp mở rộng: Lý · Hóa · Anh']
+              ).map((tag) => (
                 <span key={tag} className="px-2.5 py-1 text-xs rounded-lg et-well font-mono text-[var(--text-secondary)]">{tag}</span>
               ))}
             </div>
@@ -62,7 +66,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
               ))}
             </div>
             <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
-              EasyTin Enterprise EdTech
+              EasyLearn Enterprise EdTech
             </span>
           </div>
         </div>
