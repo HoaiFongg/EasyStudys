@@ -3034,6 +3034,38 @@
         },
         "quiz": [
           {
+            "question": "Với mỗi câu phát biểu về mã hóa tập tin, <b>hãy chọn Đúng hoặc Sai</b>",
+            "options": [
+              "Mã hóa tập tin làm giảm tốc độ truy cập tập tin.",
+              "Tất cả các tập tin trong bộ nhớ đám mây được mã hóa mặc định.",
+              "Bạn chỉ có thể mở tập tin được mã hóa trên máy tính đã mã hóa tập tin đó."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Mã hóa tập tin làm giảm tốc độ truy cập tập tin.\"."
+          },
+          {
+            "question": "<div class=\"qtext\" id=\"yui_3_17_2_1_1761718174477_584\" style=\"margin-bottom: 1.5em; color: rgb(0, 26, 30); font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-size: 15px;\"><span id=\"yui_3_17_2_1_1761718174477_583\" style=\"font-weight: bolder;\">Một học sinh cấp hai tham gia cộng đồng mạng xã hội gồm những người có cùng sở thích với mình. Với mỗi câu phát biểu, hãy chọn đâu là cách phù hợp để tương tác với cộng đồng trực tuyến&nbsp;</span></div><div><span style=\"font-weight: bolder;\"><br></span></div>",
+            "options": [
+              "Giới thiệu bản thân với các thành viên cộng đồng và cung cấp địa chỉ email cá nhân của cậu ấy.",
+              "Hy vọng các thành viên khác trong cộng đồng coi thông tin cậu ấy chia sẻ là riêng tư.",
+              "Chia sẻ bình luận từ cộng đồng với một nhóm khác mà không nói rõ ai đã đưa ra bình luận đó.",
+              "Trả lời bình luận trên một chuỗi chủ đề nói rằng mình không đồng ý, sử dụng giọng điệu tôn trọng."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Trả lời bình luận trên một chuỗi chủ đề nói rằng mình không đồng ý, sử dụng giọng điệu tôn trọng.\"."
+          },
+          {
+            "question": "Điện toán đám mây (Cloud Computing) là gì?",
+            "options": [
+              "Việc lưu trữ toàn bộ dữ liệu trên ổ cứng của máy tính cá nhân để truy cập nhanh hơn.",
+              "Mô hình cung cấp tài nguyên máy tính như máy chủ, lưu trữ, cơ sở dữ liệu và phần mềm qua Internet, theo nhu cầu và thường tính phí theo mức sử dụng.",
+              "Công nghệ dự báo thời tiết bằng cách phân tích hình ảnh mây trên bầu trời.",
+              "Việc kết nối các máy tính trong cùng một phòng bằng cáp mạng nội bộ mà không cần Internet."
+            ],
+            "answer": 1,
+            "explanation": "Điện toán đám mây cho phép người dùng thuê và sử dụng tài nguyên công nghệ thông tin (máy chủ, dung lượng lưu trữ, phần mềm...) từ nhà cung cấp thông qua Internet, linh hoạt tăng giảm theo nhu cầu và trả tiền theo mức dùng thực tế, thay vì tự đầu tư và vận hành hạ tầng riêng."
+          },
+          {
             "question": "Định dạng tập tin nào hỗ trợ độ trong suốt trong Logo?",
             "options": [
               "PDF",
@@ -3052,6 +3084,775 @@
             ],
             "answer": 1,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sai\"."
+          },
+          {
+            "question": "Dựa vào hình ảnh dưới đây, bạn cần điều chỉnh thanh trượt nào để thay đổi tốc độ di chuyển của con trỏ chuột?",
+            "options": [
+              "247882458224774246532485624868",
+              "247452473824779246942485624868"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"247882458224774246532485624868\"."
+          },
+          {
+            "question": "Bạn đang rà soát bản báo cáo do một người bạn cùng lớp viết bằng phương thức điện tử. Bạn nên sử dụng phương pháp nào trong tài liệu để đưa ra phản hồi mang tính xây dựng cho bạn học của mình?",
+            "options": [
+              "Trích dẫn (Citations).",
+              "Hộp văn bản (Text boxes).",
+              "Chú thích cuối trang (Footnotes).",
+              "Chú thích (Comments)."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Chú thích (Comments).\"."
+          },
+          {
+            "question": "Khu vực cài đặt nào trên thiết bị Windows cho phép người dùng kiểm soát cách nhận thông báo (Notification)?&nbsp;",
+            "options": [
+              "Focus Assist",
+              "Multitasking",
+              "Action Center",
+              "Shared Experiences"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Focus Assist\"."
+          },
+          {
+            "question": "Một công ty muốn đảm bảo rằng mỗi bài trình chiếu được sử dụng có cùng phông chữ, màu sắc và căn chỉnh văn bản. Em hãy cho biết, tùy chọn nào sau đây công ty nên lựa chọn xây dựng?",
+            "options": [
+              "Template.",
+              "Boilerplate.",
+              "Storyboard.",
+              "Master file."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Template.\"."
+          },
+          {
+            "question": "<p>Cô Wilkins đang xử lý một bảng tính. Ở cột đầu tiên, cô nhập danh sách học sinh trong lớp. Ở cột thứ hai, cô ấy nhập<b> \"Yes\"</b> hoặc <b>\"No\"</b> cạnh tên của từng học sinh để biểu thị việc học sinh đã hoàn thành bài kiểm tra cuối kỳ hay chưa. Ở một số phần trong danh sách, cô nhận thấy rằng khi cô nhập chữ cái<b> \"Y\"</b>, từ<b> \"Yes\" </b>sẽ xuất hiện trong ô. Tính năng nào tạo nên sự thay đổi này?&nbsp;</p>",
+            "options": [
+              "Tự động khớp (AutoFit)",
+              "Tự động hoàn tất (AutoComplete)",
+              "Tự động điền (AutoFill)",
+              "Tự động định dạng (AutoFormat)"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tự động hoàn tất (AutoComplete)\"."
+          },
+          {
+            "question": "Quá trình mã hóa (Encryption) sử dụng khóa cá nhân diễn ra dưới hình thức mã hóa nào?",
+            "options": [
+              "Hashing.",
+              "Symmetric.",
+              "Algorithmic.",
+              "Asymmetric."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Asymmetric.\"."
+          },
+          {
+            "question": "<p>Với mỗi câu phát biểu về điện toán đám mây, hãy chọn đáp án Đúng.</p>",
+            "options": [
+              "Các ứng dụng đám mây phải được cập nhật thủ công.",
+              "Lưu trữ tập tin trên đám mây kém an toàn hơn so với lưu trữ tập tin cục bộ.",
+              "Các ứng dụng và lưu trữ trên đám mây sẽ không có khả năng bị gặp sự cố dịch vụ.",
+              "Bạn có thể truy cập các tập tin được lưu trữ trong bộ nhớ đám mây từ bất cứ nơi đâu có kết nối Internet."
+            ],
+            "answer": 3,
+            "explanation": "<p>• Phát biểu “Các ứng dụng đám mây phải được cập nhật thủ công.”: Là Sai. Đa số các ứng dụng đám mây được thiết kế để tự động cập nhật. Điều này có nghĩa là bạn không cần phải làm gì cả, ứng dụng sẽ tự động tải về và cài đặt các phiên bản mới nhất.</p><p>• Phát biểu “Lưu trữ tập tin trên đám mây kém an toàn hơn so với lưu trữ tập tin cục bộ.” là sai Đám mây không mặc định kém an toàn hơn. Phần lớn sự cố đến từ lỗi của người dùng (mật khẩu yếu, cấu hình sai, thiếu sao lưu) chứ không phải từ bản thân mô hình lưu trữ.&nbsp;Lưu trữ đám mây có thể an toàn hơn:&nbsp;Có sẵn xác thực hai lớp, nhật ký truy cập, phân quyền chi tiết và lưu lịch sử phiên bản.&nbsp;Dữ liệu thường được sao lưu và nhân bản ở nhiều trung tâm dữ liệu, nên ít bị mất do hỏng ổ cứng, cháy nổ, trộm cắp hay ransomware.</p><p><br></p><p>• Phát biểu “Các ứng dụng và lưu trữ trên đám mây sẽ không có khả năng bị gặp sự cố dịch vụ.” là Sai. Vì Không có hệ thống nào là hoàn hảo và miễn nhiễm với lỗi.</p><p>• Phát biểu “Bạn có thể truy cập các tập tin được lưu trữ trong bộ nhớ đám mây từ bất cứ nơi đâu có kết nối Internet.” Là đúng. đó là một trong những lợi ích lớn nhất của việc lưu trữ dữ liệu trên đám mây.</p><p></p>"
+          },
+          {
+            "question": "Đâu là quá trình chuyển đổi dữ liệu sang dạng thức không thể nhận dạng yêu cầu sử dụng khóa để trả dữ liệu về dạng văn bản thuần?",
+            "options": [
+              "Hàm băm (Hashing)",
+              "Mã hóa (Encoding)",
+              "Mã hóa (Encryption)",
+              "Nén (Compression)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Mã hóa (Encryption)\"."
+          },
+          {
+            "question": "<span style=\"font-size:11.0pt;line-height:107%;\nfont-family:&quot;Calibri&quot;,sans-serif;mso-ascii-theme-font:minor-latin;mso-fareast-font-family:\nCalibri;mso-fareast-theme-font:minor-latin;mso-hansi-theme-font:minor-latin;\nmso-bidi-font-family:&quot;Times New Roman&quot;;mso-bidi-theme-font:minor-bidi;\nmso-ansi-language:EN-US;mso-fareast-language:EN-US;mso-bidi-language:AR-SA\">Trong\nOutlook, điều gì thay đổi cuộc hẹn (Appointment) thành cuộc họp (Meeting)</span>",
+            "options": [
+              "Chọn hộp kiểm Meeting",
+              "Thêm người được mời",
+              "Chọn hộp kiểm All day",
+              "Đặt thời gian bắt đầu và kết thúc"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Thêm người được mời\"."
+          },
+          {
+            "question": "Dùng ứng dụng nào để nén tập tin?",
+            "options": [
+              "Sao lưu và khôi phục",
+              "Encryption",
+              "Zip",
+              "Download"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Zip\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, tính năng nào được sử dụng trong nhiều ứng dụng để thay thế những từ bị sai chính tả bằng các từ dự định một cách tự động?</p>",
+            "options": [
+              "Autofix",
+              "Autocorrect",
+              "Autocomplete",
+              "Autofill"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Autocorrect\"."
+          },
+          {
+            "question": "Mục đích chính của việc lập phiên bản tập tin là gì?",
+            "options": [
+              "Để xác định ngày tập tin được tạo.",
+              "Để cho phép người dùng khôi phục các bản sao trước đó của tập tin.",
+              "Để xác định xem tập tin là bản nháp hay là bản phát hành tạm thời (chưa phải bản cuối).",
+              "Để cho phép nhiều người dùng cộng tác trên cùng nội dung tập tin."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Để cho phép người dùng khôi phục các bản sao trước đó của tập tin.\"."
+          },
+          {
+            "question": "Lợi thế của việc sử dụng ví điện tử như Apple Pay hoặc Google Pay là gì?",
+            "options": [
+              "Yêu cầu bạn ủy quyền mọi giao dịch.",
+              "Tự động cung cấp số thẻ tín dụng của bạn cho các cửa hàng trực tuyến.",
+              "Khuyến khích bạn tìm kiếm và mua sắm với mức giá tốt nhất.",
+              "Tạo lịch sử tín dụng của bạn."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Yêu cầu bạn ủy quyền mọi giao dịch.\"."
+          },
+          {
+            "question": "Bạn quay lại cảnh một người bạn đang thực hiện một điệu nhảy ngớ ngẩn trong bữa tiệc. Bạn muốn chia sẻ Video này với những người bạn chung. Bạn cần xác định cách thức chia sẻ Video theo đúng các chuẩn mực đạo đức trong môi trường số. Bạn nên làm gì?<source-footnote ng-version=\"0.0.0-PLACEHOLDER\" _nghost-ng-c3522360792=\"\"><sup _ngcontent-ng-c3522360792=\"\" class=\"superscript\" data-turn-source-index=\"1\"></sup></source-footnote>",
+            "options": [
+              "Gửi trực tiếp Video cho người bạn nhảy nhót kia và bảo họ chia sẻ Video đó với những người khác.",
+              "Chỉ gửi Video cho những người đã tham dự bữa tiệc và yêu cầu họ không chia sẻ Video đó với bất kỳ ai khác.",
+              "Chia sẻ Video lên mạng xã hội và đặt ở chế độ công khai.",
+              "Chia sẻ Video lên mạng xã hội, cài đặt bảo mật chỉ cho phép bạn bè của bạn xem Video đó."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Gửi trực tiếp Video cho người bạn nhảy nhót kia và bảo họ chia sẻ Video đó với những người khác.\"."
+          },
+          {
+            "question": "Alex đang xem xét nuôi rắn làm thú cưng, khi tìm kiếm thông tin trên mạng và có các kết quả và hình ảnh, đâu là kết quả khác biệt so với các kết quả khác?<div><br></div>",
+            "options": [
+              "Rắn là một loài động vật nguy hiểm không nên làm thú cưng",
+              "Rắn và trăn có nhiều con rất dễ thương có thể nuôi",
+              "Một số loài rắn có màu sắc sặc sỡ trông rất đẹp mắt",
+              "Rắn cần được nuôi bởi những người có kinh nghiệm"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Rắn là một loài động vật nguy hiểm không nên làm thú cưng\"."
+          },
+          {
+            "question": "Một nhà phân tích dữ liệu đang chuẩn bị một tập tin Excel và đã nhập một tháng vào một ô. Nhà phân tích có thể sử dụng tính năng nào để điền mà không cần nhập chúng?",
+            "options": [
+              "AutoCorrect",
+              "AutoGenerate",
+              "AutoFill",
+              "AutoComplete"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"AutoFill\"."
+          },
+          {
+            "question": "<div>Bạn hãy cho biết, loại máy in nào phân tán mực dạng bột (Powdered Toner)</div><div>lên trang khi in?</div>",
+            "options": [
+              "Máy in nhiệt (Thermal).",
+              "Máy in 3D.",
+              "Máy in phun (Inkjet).",
+              "Máy in Laser."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Máy in Laser.\"."
+          },
+          {
+            "question": "Trong PowerPoint, tùy chọn nào được sử dụng để thêm hiệu ứng khi bản trình chiếu chuyển từ trang chiếu này sang trang chiếu tiếp theo?",
+            "options": [
+              "Animation.",
+              "Effects.",
+              "Slide Show.",
+              "Transition."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Transition.\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, vùng nào trong cài đặt (Setting) là tuỳ chọn được sử dụng để kết nối máy in?</p>",
+            "options": [
+              "Printers",
+              "Networks",
+              "Installations",
+              "Devices"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Devices\"."
+          },
+          {
+            "question": "<div class=\"qtext\" id=\"yui_3_17_2_1_1761137073816_599\" style=\"margin-bottom: 1.5em; color: rgb(0, 26, 30); font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-size: 15px;\"><span id=\"yui_3_17_2_1_1761137073816_598\" style=\"font-weight: bolder;\">Mục đích của trường Bcc trong Email là gì?</span></div><fieldset class=\"ablock no-overflow visual-scroll-x\" id=\"yui_3_17_2_1_1761137073816_595\" style=\"margin-top: 0.7em; margin-bottom: 0.3em; overflow: auto; scrollbar-width: thin; scrollbar-color: rgb(15, 108, 191) rgb(162, 207, 248); color: rgb(0, 26, 30); font-family: -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-size: 15px;\"><legend class=\"prompt h6 font-weight-normal sr-only\" style=\"max-width: 100%; margin-top: -1px; margin-bottom: -1px; font-size: 0.9375rem; border-style: initial; border-color: initial; border-image: initial;\"></legend></fieldset>",
+            "options": [
+              "Để thu thập thông tin về ai đó mà họ không biết.",
+              "Để chỉ ra việc trả lời là không bắt buộc.",
+              "Để chỉ ra đây là tin nhắn cá nhân.",
+              "Để giữ bí mật địa chỉ Email của nhiều người nhận với nhau."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Để giữ bí mật địa chỉ Email của nhiều người nhận với nhau.\"."
+          },
+          {
+            "question": "<p>Billy đang đánh máy bài viết của mình. Anh ấy gõ \"cía\" và khi gõ phím cách, từ đó đổi thành \"cái\". Tính năng nào tạo nên sự thay đổi này?</p>",
+            "options": [
+              "Trình soát chính tả (Spelling checker)",
+              "Tự sửa (AutoCorrect)",
+              "Tự định dạng (AutoFormat)",
+              "Xác thực dữ liệu (Data validation)"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tự sửa (AutoCorrect)\"."
+          },
+          {
+            "question": "Khi đặt câu hỏi trong hội thảo trên Web (Webinar), các cá nhân không cần xác định họ là ai vì tên của họ rất có thể xuất hiện trên màn hình hội thảo.",
+            "options": [
+              "Đúng.",
+              "Sai."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sai.\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, quyền nào sau đây là cần thiết để có thể hiệu chỉnh tập tin?</p>",
+            "options": [
+              "Read-Write",
+              "View",
+              "List",
+              "Read"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Read-Write\"."
+          },
+          {
+            "question": "<p>Ứng dụng nào được sử dụng trong hệ điều hành iOS để tải xuống các ứng dụng khác?</p>",
+            "options": [
+              "Play Store",
+              "Store",
+              "App Store",
+              "Google Play"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"App Store\"."
+          },
+          {
+            "question": "Nên đặt bàn phím như thế để tránh mỏi khi gõ phím?<div><br></div><div><div><br></div><div><br></div><div><br></div></div>",
+            "options": [
+              "Cách nửa sải tay",
+              "Cách một sải tay",
+              "Cách xa hai sải tay",
+              "Cách một bước chân"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cách nửa sải tay\"."
+          },
+          {
+            "question": "Bạn hãy cho biết, nhận định sau đây là đúng hay sai: \"Tài khoản ngân hàng trực tuyến là một phần của nhận dạng kĩ thuật số\".<div><br></div>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đúng\"."
+          },
+          {
+            "question": "Một giám đốc tiếp thị đang chuẩn bị một bài thuyết trình và muốn một quả bóng nảy lên xuống trên một Slide. Em hãy cho biết, giám đốc tiếp thị nên thêm gì vào quả bóng?",
+            "options": [
+              "Timing.",
+              "Transition.",
+              "Custom effect.",
+              "Animation."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Animation.\"."
+          },
+          {
+            "question": "Người dùng gặp một người trực tuyến đang cố gắng thiết lập mối quan hệ. Điều gì có thể xảy ra với người dùng?",
+            "options": [
+              "Baiting.",
+              "Catfishing.",
+              "Social engineering.",
+              "Phishing."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Catfishing.\"."
+          },
+          {
+            "question": "Mục nào của Outlook calendar kéo dài cả ngày theo mặc định?",
+            "options": [
+              "Special",
+              "Appointment",
+              "Meeting",
+              "Event"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Event\"."
+          },
+          {
+            "question": "Bạn hãy cho biết thuật ngữ nào sau đây giải thích tốt nhất những gì xuất hiện\nở bên phải của trang web này?<div><br></div><br><img src=\"https://ic3.gemsenglish.edu.vn/assets/image/question/6eac56d5-127f-453f-9f01-d282c62661b5.png\" alt=\"\">",
+            "options": [
+              "Cửa sổ bật lên (Popup)",
+              "Trợ lý ảo (Virtual agent)",
+              "Hộp trò chuyện (Chatbot)",
+              "Tin nhắn trong ứng dụng (In-app messenger)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Hộp trò chuyện (Chatbot)\"."
+          },
+          {
+            "question": "Trong PowerPoint, loại trang chiếu nào lưu trữ bố cục, màu sắc và Logo của trang trình chiếu được sử dụng trong bài trình chiếu?",
+            "options": [
+              "Blueprint.",
+              "Master.",
+              "Template.",
+              "Storyboard."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Master.\"."
+          },
+          {
+            "question": "Bạn hãy cho biết <b>ứng dụng</b> nào có thể tổ chức cả cuộc họp âm thanh và Video?",
+            "options": [
+              "Box",
+              "Dropbox",
+              "Yammer",
+              "Microsoft Teams"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Microsoft Teams\"."
+          },
+          {
+            "question": "Đâu là phần mềm nén tập tin trong Windows?",
+            "options": [
+              "Compress",
+              "7-Zip",
+              "Word",
+              "Explorer"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"7-Zip\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, tổ hợp phím nào sau đây là thao tác tạo thư mục mới trong File Explorer?</p>",
+            "options": [
+              "Ctrl+Shift+N.",
+              "Ctrl+F.",
+              "Ctrl+Shift+F.",
+              "Ctrl+N."
+            ],
+            "answer": 0,
+            "explanation": "<p>Ctrl+Shift+N: Đây là tổ hợp phím tắt phổ biến và nhanh chóng để tạo một thư mục mới trong File Explorer (hay Windows Explorer) trên hệ điều hành Windows. Khi bạn nhấn tổ hợp phím này, một thư mục mới sẽ được tạo</p>"
+          },
+          {
+            "question": "Bạn hãy nhấp chọn vào tính năng chia sẻ toàn bộ lịch của bạn với người khác \ntrong hình sau đây?",
+            "options": [
+              "249632470124654246682534824838",
+              "246772459924810246272534824838",
+              "249362494224583246582534824838",
+              "252052469724635246092534824838"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"249632470124654246682534824838\"."
+          },
+          {
+            "question": "<p>Bạn đang sử dụng máy tính xách tay để làm việc trong khu vực ngoài trời đầy nắng. Bạn cần giảm thiểu tình trạng mỏi mắt. Bạn nên điều chỉnh cài đặt màn hình nào?</p>",
+            "options": [
+              "Độ sáng (Brightness)",
+              "Độ tương phản (Contrast)",
+              "Co giãn (Scale)",
+              "Độ sắc nét (Sharpness)"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Độ sáng (Brightness)\"."
+          },
+          {
+            "question": "Thẻ (Tab) nào trong PowerPoint được sử dụng khi một người muốn xem tất cả các Transition và Animation trong bài trình chiếu?",
+            "options": [
+              "Transitions.",
+              "Home.",
+              "Slide Show.",
+              "Design."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Slide Show.\"."
+          },
+          {
+            "question": "<p>Bạn gặp sự cố khi in tài liệu từ máy tính của mình. Với mỗi câu phát biểu, hãy chọn Đúng nếu đó là phương pháp xác nhận kết nối thành công với máy in hoặc Sai nếu không phải.</p>",
+            "options": [
+              "Với máy in được kết nối trực tiếp, hãy thay thế cáp kết nối bằng cáp CAT6.",
+              "Kiểm tra trạng thái kết nối máy in trong cửa sổ cài đặt Máy in & Máy quét (Printers & Scanners).",
+              "Đối với máy in được kết nối Ethernet, hãy đảm bảo rằng cáp Ethernet được kết nối trực tiếp với máy tính thay vì thông qua bộ chuyển đổi hoặc bộ định tuyến."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Kiểm tra trạng thái kết nối máy in trong cửa sổ cài đặt Máy in & Máy quét (Printers & Scanners).\"."
+          },
+          {
+            "question": "Tuỳ chọn nào dưới đây để điều chỉnh tốc độ bàn di chuột",
+            "options": [
+              "247922464224763246492505824916",
+              "247932463424762246492505824916",
+              "248812470424642246922505824916",
+              "248802459324642246902505824916"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"247922464224763246492505824916\"."
+          },
+          {
+            "question": "Thuật ngữ mô tả về việc các máy chủ từ xa được liên kết với nhau qua mạng và cung cấp các chức năng: lưu trữ tập tin, cung cấp quyền truy cập và chỉnh sửa tập tin,... Tên gọi của thuật ngữ đó là gì?",
+            "options": [
+              "Máy ảo (VM)",
+              "Mạng riêng ảo (VPN)",
+              "Lưu trữ đám mây",
+              "Điện toán đám mây"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Điện toán đám mây\"."
+          },
+          {
+            "question": "<p>Phần cứng nào trong máy xử lý hiệu suất của video và đồ họa?</p>",
+            "options": [
+              "CPU",
+              "GPU",
+              "VPU",
+              "VRAM"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"GPU\"."
+          },
+          {
+            "question": "Loại ứng dụng nào phù hợp nhất để theo dõi doanh số bán hàng và tạo tổng số từ những lần bán hàng đó?",
+            "options": [
+              "Document.",
+              "Presentation.",
+              "Table.",
+              "Spreadsheet."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Spreadsheet.\"."
+          },
+          {
+            "question": "<p style=\"margin-bottom: 0px; margin-left: 0px; margin-right: 0px;\">Bạn hãy cho biết, bạn nên làm gì trước khi bắt đầu một cuộc hội thoại bằng loa&nbsp;<span style=\"color: var(--text-color-wb); font-family: var(--bs-body-font-family); font-weight: var(--bs-body-font-weight); text-align: var(--bs-body-text-align);\">ngoài?</span></p>",
+            "options": [
+              "Xin phép để tiếp tục cuộc trò chuyện trên loa ngoài",
+              "Yêu cầu đầu dây bên kia nói để kiểm tra âm lượng",
+              "Kiểm tra âm lượng trên thiết bị liên lạc đầu ra",
+              "Bật loa điện thoại và bắt đầu nói chuyện"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Xin phép để tiếp tục cuộc trò chuyện trên loa ngoài\"."
+          },
+          {
+            "question": "<div>Bạn muốn gửi Email cho một người nào đó, nhưng bạn muốn gửi một cách riêng tư để những người nhận Email khác <b>không nhìn thấy</b> địa chỉ Email của người này. Vậy theo bạn nên nhập địa chỉ Email của người này vào trường nào dưới đây?</div>",
+            "options": [
+              "Bcc",
+              "Bc",
+              "To",
+              "Cc"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Bcc\"."
+          },
+          {
+            "question": "Chức năng chính của việc nén tập tin là gì?",
+            "options": [
+              "Giảm bảo mật cho tập tin",
+              "Làm chậm việc đọc tập tin",
+              "Tăng tốc độ gửi tập tin",
+              "Tăng dung lượng lưu trữ"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tăng tốc độ gửi tập tin\"."
+          },
+          {
+            "question": "<div>Bạn hãy cho biết, nếu một người dùng muốn gửi tin nhắn tức thời cho đồng nghiệp, nhưng trạng thái tài khoản của đồng nghiệp đang không khả dụng (Unavailable) thì cách nào sau đây là tốt nhất để người dùng có thể sử dụng?</div>",
+            "options": [
+              "Email cho đồng nghiệp.",
+              "Gọi điện cho đồng nghiệp.",
+              "Chờ cho đến khi tài khoản của đồng nghiệp khả dụng.",
+              "Cứ gửi tin nhắn."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Chờ cho đến khi tài khoản của đồng nghiệp khả dụng.\"."
+          },
+          {
+            "question": "Với mỗi câu phát biểu về tính bảo mật của webcam,<b> hãy chọn Đúng hoặc Sai.</b>",
+            "options": [
+              "Mọi người nên che webcam của mình khi không sử dụng.",
+              "Tất cả các webcam đều có đèn ghi mà không thể tắt được thông qua phần mềm.",
+              "Tắt webcam trong cài đặt máy tính của bạn sẽ bảo vệ bạn khỏi nguy cơ truy cập trái phép."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Mọi người nên che webcam của mình khi không sử dụng.\"."
+          },
+          {
+            "question": "<div>Một người dùng nhận được cuộc gọi điện thoại khi đang họp. Quy trình hành động tốt nhất mà người dùng thực hiện nếu họ phải thực hiện cuộc gọi là gì?</div>",
+            "options": [
+              "Di chuyển cách xa những người khác 100-200 feet",
+              "Trả lời điện thoại",
+              "Rời khỏi phòng họp",
+              "Di chuyển đến một góc của căn phòng"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Rời khỏi phòng họp\"."
+          },
+          {
+            "question": "Một người hàng xóm trong độ tuổi thiếu niên tạo tài khoản mạng xã hội, qua đó cô ấy đóng giả là một người đàn ông 40 tuổi. Hồ sơ tài khoản chứa ảnh của một người đàn ông mà cô tìm thấy trên mạng. Thông qua tài khoản này, cô kết nối với những người hàng xóm khác và với phụ huynh của học sinh tại trường của mình, sau đó bảo trợ cho một cuộc gây quỹ trực tuyến vì lợi ích của chính cô. Cô hàng xóm của bạn đang làm gì?",
+            "options": [
+              "Tấn công giả mạo (Phishing).",
+              "Tấn công mạng (Cyberhacking).",
+              "Lừa đảo công nghệ cao (Catfishing).",
+              "Trêu đùa (Trolling)."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Lừa đảo công nghệ cao (Catfishing).\"."
+          },
+          {
+            "question": "<p>Loại USB nào có tốc độ truyền có thể lên đến 12 Mbps?</p>",
+            "options": [
+              "USB 3.0",
+              "USB 3.1",
+              "USB 1.0",
+              "USB 2.0"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"USB 1.0\"."
+          },
+          {
+            "question": "<p>Bạn đang tham gia một diễn đàn trực tuyến để trả lời một người cho rằng đồng phục mới của một đội nên có màu đỏ. Bạn nghĩ rằng chúng nên có màu xanh lam. Phản ứng nào được coi là phản ứng tốt nhất?</p>",
+            "options": [
+              "Bạn cần một chuyên gia thời trang.",
+              "Bạn chỉ nên theo dõi đội.",
+              "Màu xanh lam tốt hơn màu đỏ.",
+              "Tôi nghĩ đồng phục mới nên có màu xanh lam, nhưng tôi hiểu ý của bạn."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tôi nghĩ đồng phục mới nên có màu xanh lam, nhưng tôi hiểu ý của bạn.\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, thiết bị xuất nào sau đây được sử dụng để điều khiển âm thanh?</p>",
+            "options": [
+              "Chuột máy tính (Mouse)",
+              "Bàn phím (Keyboard)",
+              "Loa (Speakers)",
+              "Mic (Microphone)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Loa (Speakers)\"."
+          },
+          {
+            "question": "Bạn hãy điền vào chỗ trống để hoàn thiện phát biểu sau đây: \"Đề xuất của Google là một tính năng ____ được sử dụng phổ biến trong các tìm kiếm\".",
+            "options": [
+              "Tự động hoàn thành (Autocomplete)",
+              "Tự động chỉnh đúng (Autocorrect)",
+              "Tự động tìm kiếm (Autosearch)",
+              "Tự động sửa lỗi (Autofix)"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tự động hoàn thành (Autocomplete)\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết tùy chọn nào sau đây là thích hợp cho phát biểu: \"Hầu hết các CPU được tạo thành từ nhiều _______, cho phép một CPU xử lý nhiều luồng đồng thời.\"</p>",
+            "options": [
+              "Lõi (Cores).",
+              "Đơn vị (Units).",
+              "Bộ xử lý (Processors).",
+              "Làn (Lanes)."
+            ],
+            "answer": 0,
+            "explanation": "<p>CPU được tạo thành từ nhiều lõi (Core). Mỗi lõi có thể xử lý một luồng công việc riêng biệt.</p><p>Số lõi càng nhiều thì CPU có thể xử lý nhiều công việc cùng một lúc mà không bị chậm.</p>"
+          },
+          {
+            "question": "<p>Người dùng nhận thấy rằng máy in mặc định cứ liên tục thay đổi. Bạn hãy cho biết, tuỳ chọn nào cần được tắt để người dùng có thể quản lý được máy in mặc định?</p>",
+            "options": [
+              "Chọn máy in mặc định là máy in gần nhất (Let the closest printer be my default printer)",
+              "Để Windows quản lý máy in mặc định của tôi (Let Windows manage my default printer)",
+              "Chọn máy in mặc định một cách tự động (Set the default printer automatically)",
+              "Đặt máy in mặc định theo địa chỉ"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Để Windows quản lý máy in mặc định của tôi (Let Windows manage my default printer)\"."
+          },
+          {
+            "question": "Giấy phép Creative Commons nào cho phép sử dụng tác phẩm gốc nhưng không được sửa đổi mà không có sự cho phép của chủ sở hữu?",
+            "options": [
+              "ShareAlike.",
+              "NoDerivatives.",
+              "Attribution.",
+              "NonCommercial."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"NoDerivatives.\"."
+          },
+          {
+            "question": "<p>Trên thiết bị Windows, từ khu vực cài đặt nào người ta có thể thay đổi màu nền của màn hình?</p>",
+            "options": [
+              "Display",
+              "Settings",
+              "Personalization",
+              "Desktop"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Personalization\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, loại cáp Ethernet nào có tốc độ 10 Gbps và băng thông 600MHz?</p>",
+            "options": [
+              "CAT8",
+              "CAT7",
+              "CAT6",
+              "CAT5"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"CAT7\"."
+          },
+          {
+            "question": "<p>Bạn đang ở trong một căn phòng có nhiều tiếng ồn. Bạn kết nối tai nghe với máy tính để có thể nghe âm thanh tốt hơn nhưng âm thanh vẫn phát ra qua loa ngoài của máy tính thay vì tai nghe. Bạn cần âm thanh của máy tính phát ra qua tai nghe. Bạn nên làm gì?</p><p></p>",
+            "options": [
+              "Quản lý thiết bị đầu vào",
+              "Đặt cấu hình cài đặt âm thanh Trợ năng",
+              "Tắt tiếng loa máy tính",
+              "Quản lý thiết bị đầu ra"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Quản lý thiết bị đầu ra\"."
+          },
+          {
+            "question": "<div>Trên thiết bị Windows, người ta có thể truy cập thông tin hiển thị từ khu vực nào của&nbsp;<span style=\"color: var(--text-color-wb); font-family: var(--bs-body-font-family); font-weight: var(--bs-body-font-weight); text-align: var(--bs-body-text-align);\">Settings?</span></div>",
+            "options": [
+              "Devices",
+              "Personalization",
+              "Privacy",
+              "System"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"System\"."
+          },
+          {
+            "question": "Kết quả cuối cùng của việc mã hóa văn bản là _________.",
+            "options": [
+              "Bản mã.",
+              "Văn bản thô.",
+              "Băm văn bản.",
+              "Xáo trộn."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Bản mã.\"."
+          },
+          {
+            "question": "Một người bạn vừa tham gia mạng xã hội. Bài đăng đầu tiên của cô ấy là một bức ảnh cũ và đáng xấu hổ của bạn. Cô ấy đã không hỏi ý kiến của bạn trước. Bạn cần phải trả lời theo các chuẩn mực đạo đức thích hợp trong môi trường số. Với mỗi câu phát biểu, hãy chọn <b>Đúng</b>&nbsp;nếu tùy chọn là phản hồi phù hợp với bài đăng nói trên. Ngược lại hãy chọn <b>Sai</b>",
+            "options": [
+              "\"XÓA NGAY ĐI!!!\"",
+              "\"Mình sẽ đăng lại một bức ảnh đáng xấu hổ của bạn\"",
+              "\"Làm ơn đừng đăng hình của mình khi chưa hỏi ý kiến\""
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"\"Làm ơn đừng đăng hình của mình khi chưa hỏi ý kiến\"\"."
+          },
+          {
+            "question": "<p>Loại máy in nào phun mực lên giấy khi in?</p>",
+            "options": [
+              "Inkjet",
+              "Thermal",
+              "3D",
+              "Laser"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Inkjet\"."
+          },
+          {
+            "question": "<p>Nội dung hiển thị trên màn hình máy tính của bạn rất khó xem. Vùng tối của màn hình quá tối, còn vùng sáng của màn hình quá sáng. Bạn cần điều chỉnh màn hình để có thể xem nội dung. Bạn nên điều chỉnh cài đặt màn hình nào?</p>",
+            "options": [
+              "Độ sắc nét (Sharpness)",
+              "Nguồn đầu vào (Input Source)",
+              "Độ tương phản (Contrast)",
+              "Độ sáng (Brightness)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Độ tương phản (Contrast)\"."
+          },
+          {
+            "question": "<p>Bạn có các tài khoản Google riêng để sử dụng tại trường học và cho mục đích cá nhân. Bạn đã đăng nhập vào tài khoản cá nhân của mình. Bạn cần truy cập một tập tin được chia sẻ với bạn thông qua Google Drive của tài khoản trường học của bạn. Bạn nên làm gì? </p>",
+            "options": [
+              "Chuyển từ tài khoản Google cá nhân sang tài khoản trường học của bạn.",
+              "Liên kết Google Drive của tài khoản cá nhân và tài khoản trường học.",
+              "Trong phần cài đặt tài khoản Google cá nhân, bỏ chặn tài khoản trường học của bạn.",
+              "Đặt cấu hình cả hai tài khoản để sử dụng cùng một mật khẩu."
+            ],
+            "answer": 0,
+            "explanation": "<p>Để truy cập một tập tin được chia sẻ với bạn thông qua Google Drive của tài khoản trường học, bạn cần đăng nhập vào chính tài khoản trường học đó. Mỗi tài khoản Google có một không gian lưu trữ riêng biệt trên Google Drive, và các tập tin được chia sẻ chỉ có thể truy cập được từ tài khoản mà chúng được chia sẻ đến.</p>"
+          },
+          {
+            "question": "<div>Khi cần gửi một thư điện tử (Email) đến một hoặc nhiều người nhận, nhưng họ không phải là người nhận chính và đồng thời danh sách những người nhận này cũng cần được <b>công khai</b> với tất cả người nhận khác. Theo bạn thì những người nhận này cần được thêm vào trường nào sau đây?</div>",
+            "options": [
+              "To.",
+              "Bcc.",
+              "Cc."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cc.\"."
+          },
+          {
+            "question": "Bạn hãy cho biết, biểu tượng hình mặt trời trên bảng điều khiển thường đại diện cho cài đặt nào sau đây?",
+            "options": [
+              "Độ sáng (Brightness)",
+              "Độ tương phản (Contrast)",
+              "Độ tối (Darkness)",
+              "Tông màu màn hình (Screen tone)"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Độ sáng (Brightness)\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Đa số bàn phím đều có phím hoặc nút dùng để tăng giảm âm lượng của máy tính\"</p>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sai\"."
+          },
+          {
+            "question": "Quản lí của bạn yêu cầu bạn bảo vệ tất cả các tập tin của mình bằng mật khẩu và lưu trữ những tập tin bạn không thể bảo vệ trên ổ đĩa mạng. Bạn phải di chuyển tập tin nào vào ổ đĩa mạng?",
+            "options": [
+              "MyFile.ppt",
+              "MyFile.pdf",
+              "MyFile.txt",
+              "MyFile.docx"
+            ],
+            "answer": 2,
+            "explanation": "<ul dir=\"ltr\"><li><strong>ppt</strong> (PowerPoint): có chức năng <em>Encrypt with Password</em> (Mã hóa bằng mật khẩu).</li>\n<li><strong>docx</strong> (Word): có cùng chức năng này.</li>\n<li><strong>pdf</strong>: có thể đặt mật khẩu bằng Adobe Acrobat hoặc nhiều phần mềm khác.<br><br>Tập tin <strong>txt</strong> (văn bản thuần) chỉ chứa chữ đơn giản, không có tính năng đặt mật khẩu bên trong. Ai mở bằng Notepad cũng đọc được ngay. Vì không thể bảo vệ bằng mật khẩu, nó phải được cất vào <strong>ổ đĩa mạng</strong> (nơi có kiểm soát quyền truy cập).<br><br></li></ul>"
+          },
+          {
+            "question": "Bạn hãy cho biết khi sử dụng tất cả chữ in hoa trong một thư điện tử (Email)\nsẽ truyền đạt điều gì?",
+            "options": [
+              "Nhấn mạnh.",
+              "La hét.",
+              "Tầm quan trọng.",
+              "Khẩn cấp."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"La hét.\"."
+          },
+          {
+            "question": "Bạn hãy cho biết kiểu chỉnh sửa nào sau đây cũng được biết đến như là hợp tác đồng tác giả (Co-authoring)?",
+            "options": [
+              "Đồng thời (Simultaneous).",
+              "Đồng bộ (Synchronous).",
+              "Không đồng bộ (Asynchronous).",
+              "So le (Staggered)."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đồng bộ (Synchronous).\"."
           },
           {
             "question": "Khu vực cài đặt nào trên thiết bị Windows cho phép người dùng kiểm soát cách nhận thông báo (Notification) ?",
@@ -3074,17 +3875,6 @@
             ],
             "answer": 1,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tự động hoàn tất (AutoComplete)\"."
-          },
-          {
-            "question": "Quá trình mã hóa (Encryption) sử dụng khóa cá nhân diễn ra dưới hình thức mã hóa nào?",
-            "options": [
-              "Hashing.",
-              "Symmetric.",
-              "Algorithmic.",
-              "Asymmetric."
-            ],
-            "answer": 3,
-            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Asymmetric.\"."
           },
           {
             "question": "Đâu là quá trình chuyển đổi dữ liệu sang dạng thức không thể nhận dạng yêu cầu sử dụng khóa để trả dữ liệu về dạng văn bản thuần ?",
@@ -3231,6 +4021,39 @@
         },
         "quiz": [
           {
+            "question": "<p>Trong số các nguồn thông tin trực tuyến, loại trang Web nào có nhiều khả năng xuất bản thông tin đáng tin cậy nhất?</p>",
+            "options": [
+              "Tạp chí học thuật",
+              "Trang web tin tức",
+              "Blog cá nhân",
+              "Trang Wiki"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tạp chí học thuật\"."
+          },
+          {
+            "question": "<p>Bạn đang nộp đơn xin việc trong lĩnh vực nghề nghiệp đã chọn. Nhà tuyển dụng tiềm năng sẽ truy cập hồ sơ công việc trực tuyến của bạn. Bạn cần làm gì để hỗ trợ hồ sơ công việc trực tuyến của mình?</p>",
+            "options": [
+              "Cung cấp thông tin về lịch sử tiền lương và kỳ vọng của bạn.",
+              "Cung cấp thông tin về các hoạt động cá nhân để minh chứng cho sự cân bằng của mình.",
+              "Hạn chế quyền truy cập vào hồ sơ để duy trì quyền riêng tư.",
+              "Cập nhật hồ sơ thường xuyên để giới thiệu các kỹ năng của bạn."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cập nhật hồ sơ thường xuyên để giới thiệu các kỹ năng của bạn.\"."
+          },
+          {
+            "question": "Bạn đang tìm hiểu có nên nuôi rắn làm thú cưng. Bạn quyết định tìm kiếm trên mạng về chủ đề này. Kết quả tìm kiếm nào đưa ra quan điểm khác với những kết quả còn lại trong 4 kết quả hiển thị sau:",
+            "options": [
+              "Rắn có thể làm thú cưng: Ngày nay, việc nuôi rắn cảnh như rắn Sữa, rắn Ngô, rắn Vua... ngày càng phổ biến",
+              "Không nên nuôi rắn làm thú cưng vì rắn có độc hay không có độc thì cũng nguy hiểm",
+              "Rắn được nuôi như thế nào: Điều quan trọng là chuồng nuôi rắn cảnh của bạn rất chắc chắn và an toàn",
+              "11 loài rắn phổ biến trên thế giới trong đó Rắn ngô (Corn Snake) là loài rắn cảnh phổ biến, không độc, hiền lành và dễ chăm sóc, phù hợp cho người mới bắt đầu"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không nên nuôi rắn làm thú cưng vì rắn có độc hay không có độc thì cũng nguy hiểm\"."
+          },
+          {
             "question": "Trong số các nguồn thông tin trực tuyến, loại trang Web nào có nhiều khả năng xuất bản thông tin đáng tin cậy nhất?",
             "options": [
               "Tạp chí học thuật",
@@ -3251,17 +4074,6 @@
             ],
             "answer": 3,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cập nhật hồ sơ thường xuyên để giới thiệu các kỹ năng của bạn.\"."
-          },
-          {
-            "question": "Bạn đang tìm hiểu có nên nuôi rắn làm thú cưng. Bạn quyết định tìm kiếm trên mạng về chủ đề này. Kết quả tìm kiếm nào đưa ra quan điểm khác với những kết quả còn lại trong 4 kết quả hiển thị sau:",
-            "options": [
-              "Rắn có thể làm thú cưng: Ngày nay, việc nuôi rắn cảnh như rắn Sữa, rắn Ngô, rắn Vua... ngày càng phổ biến",
-              "Không nên nuôi rắn làm thú cưng vì rắn có độc hay không có độc thì cũng nguy hiểm",
-              "Rắn được nuôi như thế nào: Điều quan trọng là chuồng nuôi rắn cảnh của bạn rất chắc chắn và an toàn",
-              "11 loài rắn phổ biến trên thế giới trong đó Rắn ngô (Corn Snake) là loài rắn cảnh phổ biến, không độc, hiền lành và dễ chăm sóc, phù hợp cho người mới bắt đầu"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không nên nuôi rắn làm thú cưng vì rắn có độc hay không có độc thì cũng nguy hiểm\"."
           }
         ],
         "recap": "Hoàn thành Chủ đề 2: Công dân số & Netiquette (PPCT Bài 11–13) theo đúng PPCT IC3 GS6 Level 2 và bộ câu hỏi khối 7 đã chuẩn hóa!"
@@ -3353,17 +4165,6 @@
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Từ khóa (Keywords)\"."
           },
           {
-            "question": "Điện toán đám mây (Cloud Computing) là gì?",
-            "options": [
-              "Việc lưu trữ toàn bộ dữ liệu trên ổ cứng của máy tính cá nhân để truy cập nhanh hơn.",
-              "Mô hình cung cấp tài nguyên máy tính như máy chủ, lưu trữ, cơ sở dữ liệu và phần mềm qua Internet, theo nhu cầu và thường tính phí theo mức sử dụng.",
-              "Công nghệ dự báo thời tiết bằng cách phân tích hình ảnh mây trên bầu trời.",
-              "Việc kết nối các máy tính trong cùng một phòng bằng cáp mạng nội bộ mà không cần Internet."
-            ],
-            "answer": 1,
-            "explanation": "Điện toán đám mây cho phép người dùng thuê và sử dụng tài nguyên công nghệ thông tin (máy chủ, dung lượng lưu trữ, phần mềm...) từ nhà cung cấp thông qua Internet, linh hoạt tăng giảm theo nhu cầu và trả tiền theo mức dùng thực tế, thay vì tự đầu tư và vận hành hạ tầng riêng."
-          },
-          {
             "question": "Người dùng muốn tìm kiếm cụm từ Yankee Candle, nhưng kết quả trả về không chứa cụm từ cần tìm. Kết quả trả về chỉ xuất hiện các từ riêng lẻ Yankee hoặc Candle. Tuỳ chọn nào sau đây nên được sử dụng có thể giúp tìm kiếm hiệu quả hơn?",
             "options": [
               "Dấu ngoặc nhọn",
@@ -3375,7 +4176,19 @@
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Dấu ngoặc kép\"."
           },
           {
-            "question": "Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Nhiều tài nguyên công cộng (Community Resource) có thể được truy cập trực tuyến.\"",
+            "question": "<p>Bạn đang viết báo cáo về Chiến tranh năm 1812. Bạn tìm kiếm những bài báo về cuộc chiến tranh này trên mạng. Bạn cần lọc kết quả để chỉ hiển thị những bài báo được xuất bản trong năm vừa qua. Bạn có thể chọn nút nào để đạt được mục tiêu nói trên?</p>",
+            "options": [
+              "245872463424623246932534224934",
+              "247922463524612246922534224934",
+              "249322463424623246932534224934",
+              "248852463424663246952534224934",
+              "251282463424661246922534224934"
+            ],
+            "answer": 4,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"251282463424661246922534224934\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Nhiều tài nguyên công cộng (Community Resource) có thể được truy cập trực tuyến.\"</p>",
             "options": [
               "Đúng",
               "Sai"
@@ -3414,6 +4227,35 @@
             ],
             "answer": 0,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Lưu trữ dữ liệu trực tuyến và cho phép truy cập từ mọi thiết bị\"."
+          },
+          {
+            "question": "<div>Bạn hãy cho biết, phát biểu sau đây là Đúng hay Sai:</div><div>\"Trong Windows 10, tính năng tự động sửa (Autocorrect) luôn được kiểm soát trên từng ứng dụng”.</div>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sai\"."
+          },
+          {
+            "question": "Điện toán đám mây (Cloud Computing) là gì?",
+            "options": [
+              "Việc lưu trữ toàn bộ dữ liệu trên ổ cứng của máy tính cá nhân để truy cập nhanh hơn.",
+              "Mô hình cung cấp tài nguyên máy tính như máy chủ, lưu trữ, cơ sở dữ liệu và phần mềm qua Internet, theo nhu cầu và thường tính phí theo mức sử dụng.",
+              "Công nghệ dự báo thời tiết bằng cách phân tích hình ảnh mây trên bầu trời.",
+              "Việc kết nối các máy tính trong cùng một phòng bằng cáp mạng nội bộ mà không cần Internet."
+            ],
+            "answer": 1,
+            "explanation": "Điện toán đám mây cho phép người dùng thuê và sử dụng tài nguyên công nghệ thông tin (máy chủ, dung lượng lưu trữ, phần mềm...) từ nhà cung cấp thông qua Internet, linh hoạt tăng giảm theo nhu cầu và trả tiền theo mức dùng thực tế, thay vì tự đầu tư và vận hành hạ tầng riêng."
+          },
+          {
+            "question": "Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Nhiều tài nguyên công cộng (Community Resource) có thể được truy cập trực tuyến.\"",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đúng\"."
           },
           {
             "question": "Bạn hãy cho biết, phát biểu sau đây là Đúng hay Sai:\"Trong Windows 10, tính năng tự động sửa (Autocorrect) luôn được kiểm soát trên từng ứng dụng”.",
@@ -3521,6 +4363,254 @@
         },
         "quiz": [
           {
+            "question": "<p>Bạn hãy cho biết cần phải thực hiện điều nào sau đây trước khi một tài liệu có thể đồng tác giả (Coauthor) bởi nhiều người dùng?</p>",
+            "options": [
+              "Nó phải được xuất bản trực tuyến",
+              "Nó phải được chia sẻ",
+              "Nó phải được xem xét",
+              "Nó phải được theo dõi"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Nó phải được chia sẻ\"."
+          },
+          {
+            "question": "<p>Bạn đang chuẩn bị một bản trình chiếu kỹ thuật số để kiếm tiền cho câu lạc bộ của mình. Bạn tìm kiếm một bài hát trên mạng để phối lại và thêm vào bài thuyết trình của mình. Tùy chọn nào sau đây là giấy phép Creative Commons cho phép bạn phối lại bài hát cho bản trình bày của mình?</p>",
+            "options": [
+              "https://ic3.gemsenglish.edu.vn/assets/image/question/7cc6e4f1-b03c-4701-9060-bdd97b4ef7dd.png",
+              "https://ic3.gemsenglish.edu.vn/assets/image/question/d2b48720-82d8-4391-8018-5ca9614b4e7e.png",
+              "https://ic3.gemsenglish.edu.vn/assets/image/question/8f0c5f7e-ae64-49d6-8fb5-b39de307927b.png",
+              "https://ic3.gemsenglish.edu.vn/assets/image/question/12fcfb11-7a6f-40b9-93f3-f97dfd373183.png"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"https://ic3.gemsenglish.edu.vn/assets/image/question/d2b48720-82d8-4391-8018-5ca9614b4e7e.png\"."
+          },
+          {
+            "question": "Tính năng theo dõi thay đổi (Track Changes) trong Microsoft Word là một ví dụ về kiểu chỉnh sửa nào?",
+            "options": [
+              "So le (Staggered)",
+              "Không đồng bộ (Asynchronous)",
+              "Đồng bộ (Synchronous)",
+              "Đồng thời (Simultaneous)"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không đồng bộ (Asynchronous)\"."
+          },
+          {
+            "question": "Chức năng của đầu trang và chân trang (Header &amp; Footer)",
+            "options": [
+              "Cho phép lặp lại các dòng tiêu đề, đánh số trang trên mỗi trang",
+              "Hỗ trợ chèn logo hoặc ký hiệu đặc biệt nhằm tạo sự chuyên nghiệp và nhận diện thương hiệu",
+              "Tạo sự đồng bộ thông tin tác giả hoặc tên tài liệu trên tất cả các trang",
+              "Cho phép thêm ngày tháng hoặc thời gian để người đọc dễ dàng theo dõi nội dung tài liệu"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cho phép lặp lại các dòng tiêu đề, đánh số trang trên mỗi trang\"."
+          },
+          {
+            "question": "Một công ty đang phát triển nội dung và sử dụng AI để hỗ trợ quá trình sáng tạo nhằm cạnh tranh với đối thủ. Cách sử dụng AI nào dưới đây là phù hợp và hiệu quả nhất?",
+            "options": [
+              "Sử dụng AI để tạo nội dung sâu sắc, hỗ trợ và nâng cao chất lượng sáng tạo của con người",
+              "Sử dụng AI để tạo nội dung tiêu cực về đối thủ cạnh tranh",
+              "Thay thế hoàn toàn sự sáng tạo của con người bằng AI",
+              "Sử dụng AI để tạo nội dung thiên lệch/ thiên kiến, chỉ tập trung vào một quan điểm cá nhân"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sử dụng AI để tạo nội dung sâu sắc, hỗ trợ và nâng cao chất lượng sáng tạo của con người\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, khi tài liệu Word được bảo vệ bằng mật khẩu, thì điều gì sau đây được áp dụng cho tập tin đó?</p>",
+            "options": [
+              "Tài liệu bị mã hoá",
+              "Tài liệu được đặt thuộc tính chỉ đọc — ghi (Read — Write)",
+              "Tài liệu được đặt thuộc tính chỉ đọc (Read — Only)",
+              "Tài liệu được nén lại"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tài liệu bị mã hoá\"."
+          },
+          {
+            "question": "<p>Người dùng mở tài liệu Word và nhận thấy rằng một số thay đổi đã được thực hiện và những thay đổi sẽ hiển thị bằng màu đỏ. Tính năng nào có thể đã được kích hoạt?</p>",
+            "options": [
+              "Review",
+              "Track Changes",
+              "Comments",
+              "Balloons"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Track Changes\"."
+          },
+          {
+            "question": "Nếu bạn thiết lập một máy in cụ thể làm máy in mặc định (Default Printer) trên hệ thống, điều gì sẽ xảy ra?",
+            "options": [
+              "Các máy in cùng mạng Internet đều có thể in ra từ máy in mà bạn chọn làm máy in mặc định",
+              "Khi bạn in, máy tính sẽ tự động chọn máy in này để in ra",
+              "Chỉ có thể sử dụng duy nhất máy in này và không thể chọn bất kỳ máy in nào khác cho trong mạng",
+              "Tất cả các thiết bị đang kết nối Internet sẽ tự động kết nối với máy in này"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Khi bạn in, máy tính sẽ tự động chọn máy in này để in ra\"."
+          },
+          {
+            "question": "Bạn viết một bài luận. Một người bạn cùng lớp nhận xét bài luận này và gợi ý sửa chữa như hình. Bạn cần thực hiện các sửa chữa vĩnh viễn trong tài liệu của mình. Bạn nên sử dụng nút nào? Để trả lời, hãy chọn nút phù hợp trong phần trả lời.",
+            "options": [
+              "246812469624667246582541024928",
+              "248112469824619246612541024928",
+              "250812468924657246682541024928",
+              "251842470124667246632541024928"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"251842470124667246632541024928\"."
+          },
+          {
+            "question": "<p>Video cần được giảm kích thước để phù hợp với một không gian cụ thể. Nên làm gì với Video để hoàn thành nhiệm vụ này?</p>",
+            "options": [
+              "Splice",
+              "Crop",
+              "Split",
+              "Trim"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Crop\"."
+          },
+          {
+            "question": "Chức năng của macro?",
+            "options": [
+              "Trong điều kiện chuẩn hoá quy trình làm việc, đảm bảo tính nhất quán trong xử lý dữ liệu phức tạp",
+              "Cho phép ghi lại chuỗi hành động, giúp tái sử dụng chúng nhiều lần trên các tài liệu khác nhau",
+              "Giúp tự động hoá các thao tác, cho phép người dùng tập trung hơn vào nội dung quan trọng",
+              "Hỗ trợ giảm thời gian thao tác, giúp thực hiện nhanh các bước phức tạp đã được định sẵn"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Giúp tự động hoá các thao tác, cho phép người dùng tập trung hơn vào nội dung quan trọng\"."
+          },
+          {
+            "question": "<p>Tính năng Compare trong Microsoft Word có thể được sử dụng để so sánh nhiều phiên bản của cùng một tài liệu.</p>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đúng\"."
+          },
+          {
+            "question": "Mục đích của việc sử dụng tính năng Header (Đầu trang) và Footer (Chân trang) khi định dạng một tài liệu văn bản dài là gì?",
+            "options": [
+              "Để chèn các hình ảnh đồ họa có kích thước lớn vào giữa nội dung văn bản",
+              "Để tạo mục lục tự động (Table of Contents) dựa trên các đề mục có sẵn",
+              "Để thay đổi lề của trang giấy giúp văn bản chứa được nhiều nội dung hơn",
+              "Để kiểm tra lỗi chính tả và ngữ pháp tự động cho toàn bộ văn bản",
+              "Tự động đánh số trang và duy trì các thông tin nhận diện đồng nhất ở mọi trang"
+            ],
+            "answer": 4,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tự động đánh số trang và duy trì các thông tin nhận diện đồng nhất ở mọi trang\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, tính năng nào được sử dụng để tự động hoá các quy trình trong Microsoft Word?</p>",
+            "options": [
+              "Macro",
+              "Module",
+              "Playbook",
+              "Script"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Macro\"."
+          },
+          {
+            "question": "Trong khi soạn thảo văn bản, cô An chỉ gõ chữ cái Y nhưng phần mềm tự động hiển thị thành từ Yes. Đây là tính năng tự động nào?",
+            "options": [
+              "Tự động chèn ký hiệu (AutoInsert) giúp thêm các biểu tượng hoặc ký hiệu đặc biệt vào nội dung văn bản",
+              "Tự động sửa lỗi (AutoCorrect) giúp phát hiện và thay thế các lỗi chính tả trong quá trình nhập văn bản",
+              "Tự động định dạng (AutoFormat) giúp áp dụng quy tắc trình bày văn bản để đảm bảo sự nhất quán",
+              "Tự động hoàn thành (AutoComplete) giúp dự đoán và nhập nhanh từ hoặc cụm từ thường dùng"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Tự động hoàn thành (AutoComplete) giúp dự đoán và nhập nhanh từ hoặc cụm từ thường dùng\"."
+          },
+          {
+            "question": "Bạn hãy quan sát hình ảnh bên dưới và cho biết, tùy chọn nào sau đây dùng để sử dụng tính năng Co-authoring trên tập tin hiện tại?<img src=\"https://ic3.gemsenglish.edu.vn/assets/image/question/bb08c70a-7976-4aab-95f3-631411620976.png\" alt=\"\">",
+            "options": [
+              "Share.",
+              "Thẻ Review.",
+              "Editing.",
+              "Thẻ File."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Share.\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Macro được sử dụng để tự động hoá các quy trình trong Microsoft Word.\"</p>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đúng\"."
+          },
+          {
+            "question": "Phương pháp nào là hiệu quả nhất để theo dõi chi tiết các lần chỉnh sửa, xóa hoặc thêm nội dung của từng thành viên?",
+            "options": [
+              "Sử dụng tính năng Find and Replace",
+              "Sử dụng Highlight để đánh dấu các phần quan trọng",
+              "Sử dụng tính năng Track Changes",
+              "Giữ một bản sao riêng mỗi ngày để thực hiện so sánh"
+            ],
+            "answer": 2,
+            "explanation": "Track Changes -&gt; Theo dõi hoạt động thay đổi nội dung của từng thành viên -&gt; Giúp dễ dàng khôi phục hoặc xem ai đã chỉnh sửa, Lưu bản chỉnh sửa đúng nhất"
+          },
+          {
+            "question": "<p>Trong Microsoft Word, tính năng Feedback được tìm thấy trên thẻ (Tab) nào?</p>",
+            "options": [
+              "File",
+              "Help",
+              "Insert",
+              "Home"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Help\"."
+          },
+          {
+            "question": "Phương pháp nào giúp cho bài thuyết trình sinh động?",
+            "options": [
+              "Áp dụng hiệu ứng chuyển trang phù hợp với mục đích bài thuyết trình",
+              "Áp dụng hiệu ứng hoạt hình và hiệu ứng chuyển trang trên tất cả bài trình chiếu",
+              "Áp dụng hiệu ứng hoạt hình chỉ cho văn bản mà không áp dụng cho hình ảnh",
+              "Không áp dụng hiệu ứng hoạt hình và hiệu ứng chuyển trang"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Áp dụng hiệu ứng chuyển trang phù hợp với mục đích bài thuyết trình\"."
+          },
+          {
+            "question": "<p>Tùy chọn chỉnh sửa video nào làm giảm thời gian tổng thể của video?</p>",
+            "options": [
+              "Split",
+              "Crop",
+              "Zoom",
+              "Trim"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Trim\"."
+          },
+          {
+            "question": "Công ty của bạn quyết định ứng dụng Trí tuệ nhân tạo (AI) để sáng tạo nội dung mới mẻ và riêng biệt nhằm tăng lợi thế cạnh tranh với đối thủ TechTrends. Điều nào dưới đây là cách sử dụng AI hợp lý để tạo ra sự khác biệt và nổi bật?",
+            "options": [
+              "Phân tích các bài viết của đối thủ và thực hiện sao chép nội dung",
+              "Phân tích xu hướng dữ liệu và làm rõ chủ đề sáng tạo nội dung",
+              "Thay thế hoàn toàn vai trò sáng tạo và tư duy của con người",
+              "Tạo ra các nội dung dựa trên thiên kiến (Bias) nhằm định hướng dư luận"
+            ],
+            "answer": 1,
+            "explanation": "Loại trừ<div>1. Thực hiện <b>sao chép -&gt; X</b></div><div>2. Thay thế <b>hoàn toàn -&gt; X</b></div><div>3. <b>Thiên kiến -&gt; X</b></div><div>-&gt; Chọn cái còn lại</div>"
+          },
+          {
+            "question": "<p>Nếu mật khẩu được sử dụng để bảo vệ tài liệu Microsoft Word bị mất, khóa giải mã có thể khôi phục mật khẩu.</p>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sai\"."
+          },
+          {
             "question": "Bạn hãy cho biết cần phải thực hiện điều nào sau đây trước khi một tài liệu có thể đồng tác giả (Coauthor) bởi nhiều người dùng?",
             "options": [
               "Nó phải được xuất bản trực tuyến",
@@ -3576,17 +4666,6 @@
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"AutoFill\"."
           },
           {
-            "question": "Tính năng theo dõi thay đổi (Track Changes) trong Microsoft Word là một ví dụ về kiểu chỉnh sửa nào?",
-            "options": [
-              "So le (Staggered)",
-              "Không đồng bộ (Asynchronous)",
-              "Đồng bộ (Synchronous)",
-              "Đồng thời (Simultaneous)"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không đồng bộ (Asynchronous)\"."
-          },
-          {
             "question": "Trong PowerPoint, tùy chọn nào được sử dụng để thêm hiệu ứng khi bản trình chiếu chuyển từ trang chiếu này sang trang chiếu tiếp theo?",
             "options": [
               "Animation.",
@@ -3607,17 +4686,6 @@
             ],
             "answer": 0,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cho phép lặp lại các dòng tiêu đề, đánh số trang trên mỗi trang\"."
-          },
-          {
-            "question": "Một công ty đang phát triển nội dung và sử dụng AI để hỗ trợ quá trình sáng tạo nhằm cạnh tranh với đối thủ. Cách sử dụng AI nào dưới đây là phù hợp và hiệu quả nhất?",
-            "options": [
-              "Sử dụng AI để tạo nội dung sâu sắc, hỗ trợ và nâng cao chất lượng sáng tạo của con người",
-              "Sử dụng AI để tạo nội dung tiêu cực về đối thủ cạnh tranh",
-              "Thay thế hoàn toàn sự sáng tạo của con người bằng AI",
-              "Sử dụng AI để tạo nội dung thiên lệch/ thiên kiến, chỉ tập trung vào một quan điểm cá nhân"
-            ],
-            "answer": 0,
-            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Sử dụng AI để tạo nội dung sâu sắc, hỗ trợ và nâng cao chất lượng sáng tạo của con người\"."
           },
           {
             "question": "Một giám đốc tiếp thị đang chuẩn bị một bài thuyết trình và muốn một quả bóng nảy lên xuống trên một Slide. Em hãy cho biết, giám đốc tiếp thị nên thêm gì vào quả bóng?",
@@ -3726,6 +4794,105 @@
           ]
         },
         "quiz": [
+          {
+            "question": "<p>Hiệu trưởng của một trường đang soạn email gửi tới phụ huynh học sinh, có nội dung về tầm quan trọng của việc tất cả học sinh đi học đúng giờ. Ông ấy cần sử dụng phương pháp giao tiếp phù hợp và hiệu quả nhất. Thầy hiệu trưởng phải làm gì?</p>",
+            "options": [
+              "Gửi thư tới phụ huynh của từng học sinh đi muộn",
+              "Gửi thư tới tất cả phụ huynh bằng cách sử dụng trường Bcc",
+              "Gửi thư tới tất cả phụ huynh bằng cách sử dụng trường Cc",
+              "Gửi thư tới một nhóm liên hệ chỉ bao gồm địa chỉ email của học sinh"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Gửi thư tới tất cả phụ huynh bằng cách sử dụng trường Bcc\"."
+          },
+          {
+            "question": "<p>Một sinh viên sắp lỡ hẹn phỏng vấn thực tập. Anh ấy gửi Email dưới đây cho người phỏng vấn:</p><p>Kính gửi bà Smith,</p><p>Tôi bị bận vào giờ phỏng vấn rồi, chắc là phải dời lịch thôi HY VỌNG ĐIỀU NÀY KHÔNG LÀM PHIỀN BÀ!!!!!</p><p>Cám ơn nha!!!</p><p>Thành phần nào của Email trên thể hiện các chuẩn mực đạo đức phù hợp khi gửi Email?</p><p></p>",
+            "options": [
+              "Ngữ pháp",
+              "Lời chào",
+              "Quy tắc viết hoa",
+              "Dấu câu"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Lời chào\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết ứng dụng nào sau đây có khả năng tạo cuộc họp mặt trực tuyến?</p>",
+            "options": [
+              "Dropbox",
+              "Google Drive",
+              "OneDrive",
+              "Zoom"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Zoom\"."
+          },
+          {
+            "question": "<p>Loại giao tiếp nào phù hợp nhất để giao tiếp khi cách nhiều múi giờ?</p>",
+            "options": [
+              "Đồng thời (Simultaneous)",
+              "Không đồng bộ (Asynchronous)",
+              "Đồng bộ (Synchronous)",
+              "Thời gian thực (Real-time)"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không đồng bộ (Asynchronous)\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết cách sử dụng tính năng trò chuyện (Chat) trong tình huống nào sau đây là phù hợp nhất trong hội thảo trên Web (Webinar)?</p>",
+            "options": [
+              "Đặt câu hỏi khi có thời gian thích hợp",
+              "Bắt chuyện với đồng nghiệp",
+              "Nhận xét về bài thuyết trình",
+              "Chèn kiến thức để thêm vào bài thuyết trình"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đặt câu hỏi khi có thời gian thích hợp\"."
+          },
+          {
+            "question": "<p>Bạn hãy cho biết, hình thức giao tiếp nào sau đây là phù hợp nhất với những tin nhắn dài và để gửi tập tin?</p>",
+            "options": [
+              "Tin nhắn tức thời (IM)",
+              "Hội nghị truyền hình (Video Conferencing)",
+              "Thư điện tử (Email)",
+              "Tin nhắn ngắn (SMS)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Thư điện tử (Email)\"."
+          },
+          {
+            "question": "<p>Loại tài khoản nào được yêu cầu để đăng các mục trong diễn đàn cộng đồng Microsoft?</p>",
+            "options": [
+              "Azure",
+              "Domain",
+              "Microsoft",
+              "Windows"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Microsoft\"."
+          },
+          {
+            "question": "<p>Thời gian tối đa được coi là thời gian cần thiết để trả lời Email trong một môi trường chuyên nghiệp là bao nhiêu?</p>",
+            "options": [
+              "15 phút",
+              "30 phút",
+              "24 giờ",
+              "48 giờ"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"24 giờ\"."
+          },
+          {
+            "question": "<p>Người dùng muốn xem các câu hỏi và câu trả lời phổ biến về Microsoft&nbsp;<span style=\"color: var(--text-color-wb); font-family: var(--bs-body-font-family); font-weight: var(--bs-body-font-weight); text-align: var(--bs-body-text-align);\">Outlook. Tùy chọn nào sau đây là phù hợp nhất để giúp người dùng có thể xem các câu hỏi và câu trả lời?</span></p>",
+            "options": [
+              "Tell me.",
+              "Help.",
+              "Community forum.",
+              "What's New?."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Community forum.\"."
+          },
           {
             "question": "Hiệu trưởng của một trường đang soạn email gửi tới phụ huynh học sinh, có nội dung về tầm quan trọng của việc tất cả học sinh đi học đúng giờ. Ông ấy cần sử dụng phương pháp giao tiếp phù hợp và hiệu quả nhất. Thầy hiệu trưởng phải làm gì?",
             "options": [
@@ -3926,7 +5093,7 @@
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Viết tiêu đề rõ ràng\"."
           },
           {
-            "question": "Bạn hãy cho biết kiểu chỉnh sửa nào không được thực hiện trong thời gian thực giữa hai người?",
+            "question": "<p>Bạn hãy cho biết kiểu chỉnh sửa nào không được thực hiện trong thời gian thực giữa hai người?</p>",
             "options": [
               "Đồng bộ (Synchronous)",
               "Đồng thời (Simultaneous)",
@@ -3935,17 +5102,6 @@
             ],
             "answer": 3,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không đồng bộ (Asynchronous)\"."
-          },
-          {
-            "question": "Mục đích chính của việc lập phiên bản tập tin là gì?",
-            "options": [
-              "Để xác định ngày tập tin được tạo.",
-              "Để cho phép người dùng khôi phục các bản sao trước đó của tập tin.",
-              "Để xác định xem tập tin là bản nháp hay là bản phát hành tạm thời (chưa phải bản cuối).",
-              "Để cho phép nhiều người dùng cộng tác trên cùng nội dung tập tin."
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Để cho phép người dùng khôi phục các bản sao trước đó của tập tin.\"."
           },
           {
             "question": "Khi sử dụng các ứng dụng biểu mẫu (form). Hãy chọn phát biểu đúng?",
@@ -3959,7 +5115,7 @@
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đối với Microsoft Form, người ngoài tổ chức đều có thể nhập nội dung do người tạo thiết lập\"."
           },
           {
-            "question": "Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Dropbox là một trong nhiều công cụ cộng tác.\"",
+            "question": "<p>Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Dropbox là một trong nhiều công cụ cộng tác.\"</p>",
             "options": [
               "Đúng",
               "Sai"
@@ -3987,7 +5143,49 @@
               "Nén thư mục hình ảnh thành tập tin nén"
             ],
             "answer": 3,
-            "explanation": "Nếu lớn hơn 25MB 1 ít ví dụ 26 MB nén lại Trong câu này không có đáp án tải lên đám mây nên chọn Nén thư mục hình ảnh"
+            "explanation": "Nếu lớn hơn 25MB 1 ít ví dụ 26 MB nén lại &lt;= 25MB thì có thể nén. Nếu vẫn còn lớn hơn thì tải lên Đám mây ví dụ như Google Drive và chia sẻ.<div>Trong câu này không có đáp án tải lên đám mây nên chọn Nén thư mục hình ảnh</div>"
+          },
+          {
+            "question": "<p class=\"MsoBodyText\" style=\"margin-top:10.1pt;margin-right:0cm;margin-bottom:\n0cm;margin-left:18.0pt;margin-bottom:.0001pt\"><span lang=\"vi\">Bạn<span style=\"letter-spacing:-.25pt\"> </span>có<span style=\"letter-spacing:-.2pt\"> </span>thể<span style=\"letter-spacing:-.2pt\"> </span>sử<span style=\"letter-spacing:-.1pt\"> </span>dụng<span style=\"letter-spacing:-.2pt\"> </span>tất<span style=\"letter-spacing:-.1pt\"> </span>cả<span style=\"letter-spacing:-.2pt\"> </span>các<span style=\"letter-spacing:-.25pt\"> </span>công<span style=\"letter-spacing:-.2pt\"> </span>cụ<span style=\"letter-spacing:-.2pt\"> </span>sau<span style=\"letter-spacing:-.25pt\"> </span>cho<span style=\"letter-spacing:-.2pt\"> </span>mục<span style=\"letter-spacing:-.25pt\"> </span>đích<span style=\"letter-spacing:-.2pt\"> </span><span style=\"letter-spacing:-.25pt\">gì?</span><o:p></o:p></span></p>\n\n<p class=\"MsoNormal\" style=\"margin-top:10.2pt;margin-right:0cm;margin-bottom:\n0cm;margin-left:54.0pt;margin-bottom:.0001pt\"><span lang=\"vi\" style=\"font-size:\n13.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Segoe UI Symbol&quot;,sans-serif\">➥<span style=\"letter-spacing:-.65pt\"> </span></span><span lang=\"vi\" style=\"font-size:\n13.0pt;mso-bidi-font-size:11.0pt\">Google<span style=\"letter-spacing:-.15pt\"> </span><span style=\"letter-spacing:-.2pt\">Docs</span><o:p></o:p></span></p>\n\n<p class=\"MsoNormal\" style=\"margin-top:10.65pt;margin-right:0cm;margin-bottom:\n0cm;margin-left:54.0pt;margin-bottom:.0001pt\"><span lang=\"vi\" style=\"font-size:\n13.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Segoe UI Symbol&quot;,sans-serif\">➥<span style=\"letter-spacing:-.65pt\"> </span></span><span lang=\"vi\" style=\"font-size:\n13.0pt;mso-bidi-font-size:11.0pt\">Google<span style=\"letter-spacing:-.15pt\"> </span><span style=\"letter-spacing:-.2pt\">Meet</span><o:p></o:p></span></p>\n\n<p class=\"MsoNormal\" style=\"margin-top:10.55pt;margin-right:0cm;margin-bottom:\n0cm;margin-left:54.0pt;margin-bottom:.0001pt\"><span lang=\"vi\" style=\"font-size:\n13.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Segoe UI Symbol&quot;,sans-serif\">➥<span style=\"letter-spacing:-.65pt\"> </span></span><span lang=\"vi\" style=\"font-size:\n13.0pt;mso-bidi-font-size:11.0pt\">Microsoft<span style=\"letter-spacing:-.3pt\"> </span><span style=\"letter-spacing:-.2pt\">Teams</span><o:p></o:p></span></p>\n\n<span lang=\"vi\" style=\"font-size:13.0pt;mso-bidi-font-size:11.0pt;font-family:\n&quot;Segoe UI Symbol&quot;,sans-serif;mso-fareast-font-family:&quot;Times New Roman&quot;;\nmso-bidi-font-family:&quot;Times New Roman&quot;;mso-ansi-language:#002A;mso-fareast-language:\nEN-US;mso-bidi-language:AR-SA\">➥<span style=\"letter-spacing:-.9pt\"> </span></span><span lang=\"vi\" style=\"font-size:13.0pt;mso-bidi-font-size:11.0pt;font-family:&quot;Times New Roman&quot;,serif;\nmso-fareast-font-family:&quot;Times New Roman&quot;;mso-ansi-language:#002A;mso-fareast-language:\nEN-US;mso-bidi-language:AR-SA\">Dropbox&nbsp;</span>",
+            "options": [
+              "Tạo nội dung.",
+              "Cộng tác.",
+              "Lưu trữ tập tin.",
+              "Trò chuyện bằng Video."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Cộng tác.\"."
+          },
+          {
+            "question": "Bạn hãy cho biết kiểu chỉnh sửa nào không được thực hiện trong thời gian thực giữa hai người?",
+            "options": [
+              "Đồng bộ (Synchronous)",
+              "Đồng thời (Simultaneous)",
+              "So le (Staggered)",
+              "Không đồng bộ (Asynchronous)"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Không đồng bộ (Asynchronous)\"."
+          },
+          {
+            "question": "Mục đích chính của việc lập phiên bản tập tin là gì?",
+            "options": [
+              "Để xác định ngày tập tin được tạo.",
+              "Để cho phép người dùng khôi phục các bản sao trước đó của tập tin.",
+              "Để xác định xem tập tin là bản nháp hay là bản phát hành tạm thời (chưa phải bản cuối).",
+              "Để cho phép nhiều người dùng cộng tác trên cùng nội dung tập tin."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Để cho phép người dùng khôi phục các bản sao trước đó của tập tin.\"."
+          },
+          {
+            "question": "Bạn hãy cho biết, phát biểu sau đây là đúng hay sai: \"Dropbox là một trong nhiều công cụ cộng tác.\"",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đúng\"."
           },
           {
             "question": "Bạn có thể sử dụng tất cả các công cụ sau cho mục đích gì?\n➥ Google Docs\n➥ Google Meet\n➥ Microsoft Teams\n➥ Dropbox",
@@ -4108,6 +5306,17 @@
         },
         "quiz": [
           {
+            "question": "Công việc của bạn đòi hỏi bạn phải làm việc với máy tính nhiều giờ mỗi ngày. Bạn lo lắng rằng bạn sẽ <b>bị mỏi mắt.</b>&nbsp;<div>Đối với mỗi hành động, hãy chọn Đúng nếu hành động đó <b>gây mỏi mắt</b> hoặc Sai nếu không.</div>",
+            "options": [
+              "Thường xuyên chớp mắt.",
+              "Làm việc trong phòng tối.",
+              "Thường xuyên thay đổi tiêu điểm của bạn từ màn hình máy tính sang một thứ gì đó cách xa bạn ít nhất sáu mét.",
+              "Đặt màn hình sao cho cách bạn một khoảng bằng cánh tay và phần trên cùng của màn hình ngang tầm mắt của bạn."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Làm việc trong phòng tối.\"."
+          },
+          {
             "question": "Vì sao không được cắm USB không rõ nguồn gốc vào máy tính?",
             "options": [
               "Tự động cập nhật phần mềm",
@@ -4117,6 +5326,70 @@
             ],
             "answer": 1,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Có thể chứa virus\"."
+          },
+          {
+            "question": "<p>Khuỷu tay của một người nên đặt ở góc độ nào khi gõ bàn phím?</p>",
+            "options": [
+              "90",
+              "60",
+              "75",
+              "35"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"90\"."
+          },
+          {
+            "question": "Cổ tay của một người nên được đặt như thế nào khi đánh máy để tránh hội chứng ống cổ tay?",
+            "options": [
+              "Đặt thẳng.",
+              "Ở một góc 45 độ.",
+              "Đặt trên bàn.",
+              "Đặt trên bàn phím."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đặt thẳng.\"."
+          },
+          {
+            "question": "Vì sao không cắm thiết bị lạ không rõ nguồn gốc vào máy tính cá nhân là quan trọng?",
+            "options": [
+              "Thiết bị không tương thích với máy tính",
+              "Làm chậm tốc độ của máy tính",
+              "Nội dung không phù hợp",
+              "Thiết bị có thể chứa phần mềm độc hại"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Thiết bị có thể chứa phần mềm độc hại\"."
+          },
+          {
+            "question": "<p>Một người nên tìm kiếm lời khuyên trước khi tham gia vào một thử thách trên Internet.</p>",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đúng\"."
+          },
+          {
+            "question": "<span style=\"font-size:11.0pt;line-height:107%;\nfont-family:&quot;Calibri&quot;,sans-serif;mso-ascii-theme-font:minor-latin;mso-fareast-font-family:\nCalibri;mso-fareast-theme-font:minor-latin;mso-hansi-theme-font:minor-latin;\nmso-bidi-font-family:&quot;Times New Roman&quot;;mso-bidi-theme-font:minor-bidi;\nmso-ansi-language:EN-US;mso-fareast-language:EN-US;mso-bidi-language:AR-SA\">Người dùng cố gắng mã hóa một thư mục trong Windows, nhưng tính năng mã hóa không khả dụng. Lý do thiếu tính năng này là gì?</span>",
+            "options": [
+              "Người dùng có phiên bản Windows 10 Home",
+              "Thư mục có định dạng  NTFS",
+              "Ổ đĩa đã được mã hóa",
+              "Thư mục có định dạng FAT32"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Người dùng có phiên bản Windows 10 Home\"."
+          },
+          {
+            "question": "Triệu chứng của chấn thương do căng thẳng lặp đi lặp lại RSI là gì?",
+            "options": [
+              "Căng mỏi mắt",
+              "Sốt",
+              "Vấn đề về tiêu hóa",
+              "Bàn tay bị tê"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Bàn tay bị tê\"."
           },
           {
             "question": "Dùng ứng dụng nào để nén tập tin?",
@@ -4150,17 +5423,6 @@
             ],
             "answer": 1,
             "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Catfishing.\"."
-          },
-          {
-            "question": "Cổ tay của một người nên được đặt như thế nào khi đánh máy để tránh hội chứng ống cổ tay?",
-            "options": [
-              "Đặt thẳng.",
-              "Ở một góc 45 độ.",
-              "Đặt trên bàn.",
-              "Đặt trên bàn phím."
-            ],
-            "answer": 0,
-            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 2: \"Đặt thẳng.\"."
           },
           {
             "question": "Bạn đang sử dụng máy tính xách tay để làm việc trong khu vực ngoài trời đầy nắng. Bạn cần giảm thiểu tình trạng mỏi mắt. Bạn nên điều chỉnh cài đặt màn hình nào ?",
@@ -4574,6 +5836,17 @@
         },
         "quiz": [
           {
+            "question": "Loại phần mềm nào không cho phép chia sẻ hoặc sửa đổi mã nguồn?",
+            "options": [
+              "Freeware",
+              "Closed Source",
+              "Shareware",
+              "Public Domain"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Closed Source\"."
+          },
+          {
             "question": "Hãy chọn từ thích hợp để hoàn thành phát biểu sau đây: \"Số kiểu máy tính (Computer Model Number) là một số được cá nhân hóa do nhà sản xuất __________ của nó cấp cho một máy tính.\"",
             "options": [
               "Model.",
@@ -4582,7 +5855,27 @@
               "Software."
             ],
             "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Hardware.\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Hardware.\"."
+          },
+          {
+            "question": "Phát biểu sau đây là Đúng hay Sai: \"Một lợi ích của lập phiên bản đám mây là người dùng có thể lưu trữ nhiều phiên bản của một tập tin.\"",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Đúng\"."
+          },
+          {
+            "question": "Bạn lưu và chỉnh sửa tập tin trên Google Drive. Tính năng lập phiên bản trên nền \ntảng điện toán đám mây (Cloud Versioning) đã được bật. Bạn xoá phiên bản trực tiếp (live \nversion) của tập tin mà không chỉ định số khởi tạo (Generation Number). Tùy chọn nào sau \nđây là đúng khi nói về kết quả sẽ xảy ra?",
+            "options": [
+              "Một bản sao của phiên bản không hiện hành (Noncurrent Version) thay thế phiên bản trực tiếp (Live Version) và nhận số khởi tạo (Generation Number) mới.",
+              "Phiên bản trực tiếp (Live Version) trở thành phiên bản không hiện hành (Noncurrent Version) và số khởi tạo (Generation Number) sẽ được giữ nguyên.",
+              "Phiên bản trực tiếp (Live Version) bị xoá vĩnh viễn.",
+              "Phiên bản không hiện hành (Noncurrent Version) bị xoá vĩnh viễn."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Phiên bản trực tiếp (Live Version) trở thành phiên bản không hiện hành (Noncurrent Version) và số khởi tạo (Generation Number) sẽ được giữ nguyên.\"."
           },
           {
             "question": "__________ liên quan đến máy móc được lập trình để suy nghĩ và thực hiện các hành động như con người.",
@@ -4593,7 +5886,18 @@
               "iRobot"
             ],
             "answer": 0,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Trí tuệ nhân tạo (Artificial Intelligence)\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Trí tuệ nhân tạo (Artificial Intelligence)\"."
+          },
+          {
+            "question": "Định dạng tập tin Video phổ biến nhất được sử dụng để đăng lên mạng xã hội là gì?",
+            "options": [
+              "PRO",
+              "SAV",
+              "JPEG",
+              "MP4"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"MP4\"."
           },
           {
             "question": "Bạn lên kế hoạch bán máy tính của mình. Bạn xoá các tập tin cá nhân trên Ổ cứng \nvà sau đó, bạn dọn sạch thùng rác của máy tính (Recycle Bin hoặc Trash). Trên Ổ cứng của \nbạn còn lại dữ liệu nào?",
@@ -4604,7 +5908,29 @@
               "Tham chiếu đến các tập tin trên ổ cứng vẫn còn. Dữ liệu tập tin bị xóa hoàn toàn."
             ],
             "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Tham chiếu đến các tập tin trên ổ cứng sẽ bị xóa. Dữ liệu tập tin vẫn còn.\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Tham chiếu đến các tập tin trên ổ cứng sẽ bị xóa. Dữ liệu tập tin vẫn còn.\"."
+          },
+          {
+            "question": "Loại phần mềm nào sau đây không được cấp phép, không được bảo vệ bản quyền?",
+            "options": [
+              "Miền công cộng (Public Domain)",
+              "Copyleft",
+              "Cho phép (Permissive)",
+              "Phần mềm miễn phí (Freeware)"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Miền công cộng (Public Domain)\"."
+          },
+          {
+            "question": "Điều gì sẽ xảy ra khi bạn phóng to một hình ảnh Bitmap nhỏ được tải xuống từ \ntrang Web?",
+            "options": [
+              "Độ phân giải ảnh giảm xuống.",
+              "Hình ảnh bị vỡ nét.",
+              "Kích thước tập tin ảnh giảm xuống.",
+              "Hình ảnh rõ nét hơn."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Hình ảnh bị vỡ nét.\"."
           },
           {
             "question": "Chương trình nào sau đây có thế được sử dụng để đóng một ứng dụng đang bị đóng \nbăng?",
@@ -4615,7 +5941,7 @@
               "Settings"
             ],
             "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Task Manager\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Task Manager\"."
           },
           {
             "question": "Trước khi đặt lại máy Mac, trước tiên người dùng phải đăng xuất khỏi tất cả các \nứng dụng đã sử dụng hoặc được cấp phép trên máy tính. Tùy chọn nào sau đây, người dùng \ncó thế chọn đề bắt đầu quá trình này?",
@@ -4626,7 +5952,7 @@
               "Disk Utility"
             ],
             "answer": 0,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"System Preferences\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"System Preferences\"."
           },
           {
             "question": "Để một ứng dụng hoạt động, phần cứng và phần mềm của máy tính phải có chung \nđiểm gì?",
@@ -4637,7 +5963,7 @@
               "Ngôn ngữ nhị phân (Binary Language)"
             ],
             "answer": 3,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Ngôn ngữ nhị phân (Binary Language)\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Ngôn ngữ nhị phân (Binary Language)\"."
           },
           {
             "question": "Kích thước tập tin nào sau đây là lớn nhất?",
@@ -4649,7 +5975,18 @@
               "16 gigabyte (GB)"
             ],
             "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"3 petabyte (PB)\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"3 petabyte (PB)\"."
+          },
+          {
+            "question": "Tùy chọn nào sau đây là hành động giúp xóa dữ liệu cá nhân khỏi thiết bị?",
+            "options": [
+              "Cập nhật phần mềm",
+              "Khôi phục cài đặt gốc",
+              "Quét nhanh",
+              "Tắt thiết bị"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Khôi phục cài đặt gốc\"."
           },
           {
             "question": "Hãy cho biết phát biểu sau đây là Đúng hay Sai: \"Người dùng có thể làm bất cứ điều gì mà họ muốn sau khi họ đã cài đặt phần mềm của mình. Họ không bắt buộc phải đọc giấy phép phần mềm.\"",
@@ -4658,7 +5995,7 @@
               "Sai"
             ],
             "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Sai\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Sai\"."
           },
           {
             "question": "Bạn hãy cho biết, phát biểu sau đây là Đúng hay Sai: \"Các thiết bị cũ có thể phát nội \ndung HD tốt tương tự như các thiết bị mới hơn, vì vậy bạn nên luôn xuất ra định dạng 1080p \nlà một ý tưởng tốt.\"",
@@ -4667,7 +6004,7 @@
               "Sai"
             ],
             "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Sai\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Sai\"."
           },
           {
             "question": "Bạn cần tìm các trình điều khiển (Driver) cho máy tính xách tay chạy Windows 10. Trình quản lý thiết bị hiển thị \"thiết bị không xác định\" đối với một vài thành phần thiết bị. Bạn nên làm gì?",
@@ -4678,7 +6015,610 @@
               "Khởi động lại máy tính và sử dụng công cụ sửa chữa cho Windows 10."
             ],
             "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Sử dụng số dòng máy (Model Number) của máy để tìm Driver trên trang Web của nhà sản xuất máy tính xách tay.\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Sử dụng số dòng máy (Model Number) của máy để tìm Driver trên trang Web của nhà sản xuất máy tính xách tay.\"."
+          },
+          {
+            "question": "Phần mềm giao tiếp và cung cấp __________ cho phần cứng.",
+            "options": [
+              "Chỉ dẫn (Instructions)",
+              "Hỗ trợ (Assistance)",
+              "Đề nghị (Suggestions)",
+              "Phần mềm độc hại (Malware)"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Chỉ dẫn (Instructions)\"."
+          },
+          {
+            "question": "Ngày nay, các thiết bị có thể trở nên lỗi thời rất nhanh. Người dùng nên làm gì với thiết bị mà họ muốn loại bỏ?",
+            "options": [
+              "Tái chế",
+              "Lưu trữ cho các thế hệ tương lai",
+              "Sử dụng cho một dự án nghệ thuật",
+              "Ném đi"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Tái chế\"."
+          },
+          {
+            "question": "Bạn hãy cho biết, tác dụng của việc tăng độ phân giải hình ảnh trước khi chụp ảnh?",
+            "options": [
+              "Kích thước hình ảnh nhỏ hơn.",
+              "Chất lượng hình ảnh được cải thiện.",
+              "Kích thước tập tin giảm xuống.",
+              "Hình ảnh bị vỡ nét."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Chất lượng hình ảnh được cải thiện.\"."
+          },
+          {
+            "question": "Tùy chọn nào sau đây được chỉ định cho mỗi phiên bản (Version) phần mềm?",
+            "options": [
+              "Mã hóa khác biệt",
+              "Cài đặt không thể thay đổi",
+              "Tên phiên bản duy nhất",
+              "Hướng dẫn chuyên đề"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Tên phiên bản duy nhất\"."
+          },
+          {
+            "question": "Hình ảnh và văn bản trên màn hình máy tính xách tay của bạn xuất hiện méo mó. \nBạn cần giải quyết vấn đề này. Việc đầu tiên bạn nên làm là gì?",
+            "options": [
+              "Tải xuống tài liệu hướng dẫn sử dụng của máy tính.",
+              "Gọi hỗ trợ kỹ thuật.",
+              "Gắn thêm một màn hình ngoài.",
+              "Kiểm tra cài đặt hiển thị."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Kiểm tra cài đặt hiển thị.\"."
+          },
+          {
+            "question": "Trên thẻ Home trong Word, nhóm nào cho phép người dùng đặt giãn cách dòng mặc định?",
+            "options": [
+              "Font",
+              "Paragraph",
+              "Layout",
+              "Styles"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Paragraph\"."
+          },
+          {
+            "question": "Hãy chọn từ thích hợp điền vào chỗ trống để hoàn thành phát biểu sau đây:\n\"Người dùng nên cố gắng hết sức để giữ bí mật thông tin của họ và thông tin của cấp trên của họ. ________ không nên được viết ra và để lại bất cứ nơi nào mà người khác có thể tình cờ nhìn thấy chúng.\"",
+            "options": [
+              "Phone numbers",
+              "Work hours",
+              "Email addresses",
+              "Passwords"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Passwords\"."
+          },
+          {
+            "question": "Có thể sử dụng toán tử tìm kiếm nào để xem kết quả chứa nhiều từ khóa?",
+            "options": [
+              "AND",
+              "BUT",
+              "EXCEPT",
+              "OR"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"AND\"."
+          },
+          {
+            "question": "Bạn tuỳ chỉnh phần cài đặt Google Chrome của mình. Bạn không hài lòng với một số thay đổi. Bạn cần trả Google Chrome về trạng thái mặc định bằng cách chỉ sử dụng một lệnh trên menu Settings như hiển thị trong hình. Bạn nên chọn lệnh nào?\n<img src=\"https://ic3.gemsenglish.edu.vn/assets/image/question/4eb1987f-5387-4caa-9ab3-ca09f79edf17.png\" alt=\"\">",
+            "options": [
+              "Appearance (hình thức hiển thị)",
+              "On startup (khi khởi động)",
+              "Default browser (trình duyệt mặc định)",
+              "You and Google (bạn và Google)",
+              "Reset and clean up (đặt lại và dọn dẹp)"
+            ],
+            "answer": 4,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Reset and clean up (đặt lại và dọn dẹp)\"."
+          },
+          {
+            "question": "Điều kiện nào của Creative Commons cho phép sao chép, phân phối, hiển thị hoặc trình \ndiễn bản gốc của tác phẩm nhưng không thể thực hiện sửa đổi nếu không có sự cho phép \ncủa chủ sở hữu?",
+            "options": [
+              "NoDerivatives",
+              "ShareAlike",
+              "NonCommercial",
+              "Attribution"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"NoDerivatives\"."
+          },
+          {
+            "question": "Phần mềm tiện ích bổ sung nào sau đây có lợi cho người dùng gặp khó khăn với việc đọc hoặc bị suy \ngiảm thị lực?",
+            "options": [
+              "Audacity",
+              "Photoshop",
+              "PowerPoint",
+              "Text-to-speech"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Text-to-speech\"."
+          },
+          {
+            "question": "Bạn là trợ lý huấn luyện của một giải bóng đá dành cho người lớn. Bạn thu thập thông tin đăng kí của mỗi cầu thủ. Bạn quyết định tạo một danh sách liên hệ của đội. Thông tin nào sau đây của cầu thủ mà bạn KHÔNG ĐƯỢC chia sẻ khi chưa có sự đồng ý của cầu thủ?\n\nLựa chọn trả lời",
+            "options": [
+              "Họ và tên của cầu thủ",
+              "Họ tên và vị trí của cầu thủ trong đội",
+              "Các chứng dị ứng của cầu thủ",
+              "Thành phố đang sinh sống"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Các chứng dị ứng của cầu thủ\"."
+          },
+          {
+            "question": "Bạn mua một chương trình phần mềm để phục vụ cho việc thực hiện dự án của mình. Sau khi bạn đã hoàn thành dự án, một người bạn hỏi mượn chương trình phần mềm này. Bạn không biết việc cho mượn chương trình phần mềm như vậy có được phép hay không. Tùy chọn nào sau đây là nơi thích hợp để bạn tìm kiếm thông tin?",
+            "options": [
+              "Danh sách kiểm soát truy nhập (ACL)",
+              "Hệ thống quản lí nội dung (CMS)",
+              "Thỏa thuận giấy phép người dùng cuối (EULA)",
+              "Bảng đánh giá phần mềm điện tử (ESRB)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Thỏa thuận giấy phép người dùng cuối (EULA)\"."
+          },
+          {
+            "question": "Phần mềm bổ trợ nào sau đây cho phép người dùng thực hiện các chỉnh sửa và thay đổi nâng cao đối \nvới hình ảnh?",
+            "options": [
+              "Photoshop",
+              "Text-to-speech",
+              "Screencast",
+              "Grammarly"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Photoshop\"."
+          },
+          {
+            "question": "Thuật ngữ Readability là gì?",
+            "options": [
+              "Văn bản tràn trang.",
+              "Kích thước phông chữ rất lớn để có thể nhìn rõ.",
+              "Phông chữ màu đỏ.",
+              "Chất lượng văn bản được rõ ràng hoặc có thể đọc được."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Chất lượng văn bản được rõ ràng hoặc có thể đọc được.\"."
+          },
+          {
+            "question": "Bạn cần tối đa hoá quyền riêng tư trực tuyến của mình. Đối với mỗi hành động sau đây, bạn hãy chọn Có nếu hành động giúp tăng quyền riêng tư trực tuyến, ngược lại, hãy chọn Không?",
+            "options": [
+              "Duy trì đăng nhập vào các trang Web.",
+              "Xoá Cookies sau khi sử dụng trình duyệt Web.",
+              "Sử dụng cùng một thông tin đăng nhập cho nhiều tài khoản khác nhau.",
+              "Mở tất cả các Email để đảm bảo chúng không chứa phần mềm độc hại."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Xoá Cookies sau khi sử dụng trình duyệt Web.\"."
+          },
+          {
+            "question": "Hãy điền từ thích hợp vào chỗ trống để hoàn thành phát biểu sau đây:\n\"________ xảy ra khi ai đó sử dụng các từ hoặc hình ảnh có hại trên mạng để đe dọa, làm tổn thương, xấu hổ hoặc cố tình gây ra ảnh hưởng tiêu cực đến người khác.\"",
+            "options": [
+              "Challenging (Thách thức)",
+              "Cyberbullying (Bắt nạt qua mạng)",
+              "Policing (Giám sát)",
+              "Tweeting (Tweeting)"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Cyberbullying (Bắt nạt qua mạng)\"."
+          },
+          {
+            "question": "Tùy chọn quyền riêng tư nào của Facebook cho phép người dùng chia sẻ thông tin với tất cả bạn bè của họ, ngoại trừ một số lựa chọn?",
+            "options": [
+              "Friends",
+              "Only me",
+              "Friends except",
+              "Public",
+              "Specific friends"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Friends except\"."
+          },
+          {
+            "question": "Bạn có thế sử dụng tổ hợp phím nào sau đây để lưu tài liệu?",
+            "options": [
+              "Ctrl+S",
+              "Ctrl+C",
+              "Ctrl+D",
+              "Ctrl+P"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Ctrl+S\"."
+          },
+          {
+            "question": "Mục tiêu của đạo luật trách nhiệm giải trình và cung cấp thông tin bảo hiểm y tế (HIPAA - Đạo luật về trách nhiệm giải trình và cung cấp thông tin bảo hiểm y tế) là gì?",
+            "options": [
+              "Để giúp các cá nhân hiểu rõ hơn về thông tin y tế của họ",
+              "Để bảo vệ hợp pháp thông tin y tế của cá nhân bằng cách hạn chế quyền truy cập thông tin y tế của chính họ hoặc người giám hộ đáng tin cậy",
+              "Để đảm bảo rằng thông tin y tế được chia sẻ với tất cả thành viên trong gia đình có yêu cầu",
+              "Để loại bỏ các chuyên gia y tế một cách hợp lý với một cuộc sống bí mật và hoài nghi"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Để bảo vệ hợp pháp thông tin y tế của cá nhân bằng cách hạn chế quyền truy cập thông tin y tế của chính họ hoặc người giám hộ đáng tin cậy\"."
+          },
+          {
+            "question": "Trong hình ảnh sau đây, thông tin nào là thông tin hệ thống (System Information) để xác định số kiểu máy (Model Number) của PC?\n<img src=\"https://ic3.gemsenglish.edu.vn/assets/image/question/f8f5d912-cccb-4ad4-8c0c-588af82ae0cf.png\" alt=\"\">",
+            "options": [
+              "UEFI",
+              "81Y6",
+              "10.0.18363 Build 18363",
+              "x64-based PC"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"81Y6\"."
+          },
+          {
+            "question": "Tài nguyên nào tốt nhất để một người sử dụng khi viết báo cáo về các hành tinh?",
+            "options": [
+              "Một bài đăng trên mạng xã hội",
+              "Một tạp chí khoa học",
+              "Một tiểu thuyết hư cấu",
+              "Một trang Blog"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Một tạp chí khoa học\"."
+          },
+          {
+            "question": "Tùy chọn nào sau đây được sử dụng để bảo vệ một sáng chế không bị sao chép?",
+            "options": [
+              "Cloud Storage",
+              "Copyright",
+              "Patent",
+              "Trademark"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Patent\"."
+          },
+          {
+            "question": "Máy tính của bạn sử dụng hệ điều hành Windows 10. Trên máy tính đã cài đặt sẵn các trình duyệt Web như Microsoft Edge, Microsoft Internet Explorer và Google Chrome. Mỗi khi bạn nhấp chuột vào một liên kết trang Web trong Email của mình, trang Web của liên kết đó được mở ra trên trình duyệt Web Microsoft Edge. Tuy nhiên, bạn lại muốn mỗi khi nhấp chuột vào các liên kết trong Email thì các trang Web sẽ được mở trên trình duyệt Web Google Chrome. Tùy chọn nào sau đây là thích hợp để bạn có thể tùy chỉnh trên máy tính của mình?",
+            "options": [
+              "Các ứng dụng mặc định\n(Default Apps)",
+              "Các cài đặt quyền riêng tư cho Email\n(Email Privacy Settings)",
+              "Trình quản lí tác vụ\n(Task Manager)",
+              "Các thông báo\n(Notifications)"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Các ứng dụng mặc định\n(Default Apps)\"."
+          },
+          {
+            "question": "Để tránh bị đồng sở hữu tài sản trí tuệ, người dùng phải làm gì?",
+            "options": [
+              "Thuê một chuyên gia CNTT để bảo vệ thông tin tài sản",
+              "Đặt mật khẩu mạnh cho tất cả các máy tính liên quan đến lưu trữ nội dung.",
+              "Mã hóa dữ liệu để một chủ sở hữu chung mất quyền truy cập.",
+              "Xác định chỉ một người là chủ sở hữu và lập giấy tờ hợp pháp với luật sư."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Xác định chỉ một người là chủ sở hữu và lập giấy tờ hợp pháp với luật sư.\"."
+          },
+          {
+            "question": "Nếu một người dùng thường xuyên sử dụng Internet, họ nên quét Virus trên máy \ntính của mình bao lâu một lần?",
+            "options": [
+              "Mỗi ngày",
+              "Hai đến ba lần mỗi tuần",
+              "Mỗi tháng một lần",
+              "Ít khi"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Hai đến ba lần mỗi tuần\"."
+          },
+          {
+            "question": "Người dùng có thể tìm thấy các tùy chọn định dạng và in trên trang nào trong hộp thoại Word \nOptions?",
+            "options": [
+              "Proofing",
+              "Language",
+              "Display",
+              "General"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Display\"."
+          },
+          {
+            "question": "Lớp khoa học của bạn đã được chia thành các đội. Mỗi đội phải xây dựng một bài thuyết trình trực tuyến cho một trường Tiểu học. Nhóm của bạn đã được chỉ định xây dựng một bài thuyết trình cho học sinh từ 5 đến 6 tuổi. Nhóm của bạn cần đảm bảo khán giả sẽ xem và nghe bài thuyết trình của bạn. Hành động nào sẽ giúp tăng mức độ tương tác của khán giả trong buổi thuyết trình của bạn?",
+            "options": [
+              "Đặt một hình ảnh trên mỗi trang chiếu. Giữ câu chuyện cho mỗi Slide thật ngắn gọn và thú vị.",
+              "Chỉ sử dụng hình ảnh trong bài thuyết trình của bạn mà không nói chuyện.",
+              "Đặt toàn bộ kịch bản cho bài thuyết trình của bạn trên các Slide để khán giả có thể đọc nó.",
+              "Hỏi học sinh những gì họ muốn học, sau đó trình bày một cách ngẫu hứng"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Đặt một hình ảnh trên mỗi trang chiếu. Giữ câu chuyện cho mỗi Slide thật ngắn gọn và thú vị.\"."
+          },
+          {
+            "question": "Bạn KHÔNG thể gửi tập tin nào sau đây thông qua một nhà cung cấp Email tiêu chuẩn như Gmail hay Yahoo?",
+            "options": [
+              "Tập tin văn bản thuần dài 400 trang.",
+              "Hình GIF động có độ phân giải 1080p với 30 khung hình.",
+              "Video dài 1 phút có độ phân giải 8K, định dạng AVI.",
+              "Podcast dài 5 phút có định dạng MP3."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Video dài 1 phút có độ phân giải 8K, định dạng AVI.\"."
+          },
+          {
+            "question": "Biểu tượng nào mà một số trình duyệt Web hiển thị ở bên trái trường địa chỉ Web để cho biết rằng một trang Web an toàn?",
+            "options": [
+              "Key",
+              "Lock",
+              "Lightbulb",
+              "Bell"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Lock\"."
+          },
+          {
+            "question": "Bạn được yêu cầu xử lí những đánh giá không hài lòng và tức giận từ khách hàng trực tuyến. Bạn cần xác định cách tùy chỉnh tin nhắn để gửi đến những khách hàng này. Với mỗi tuỳ chỉnh sau đây, hãy chọn Đúng nếu bạn nên thực hiện tùy chỉnh này, ngược lại hãy chọn Sai:",
+            "options": [
+              "Đưa ra giải pháp cho các vấn đề mà khách hàng nêu lên.",
+              "Chỉ xin lỗi nếu khách hàng khiếu nại đúng.",
+              "Nói với những khách hàng không hài lòng rằng nhiều khách hàng khác đã đánh giá tích cực về công ty của bạn."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Đưa ra giải pháp cho các vấn đề mà khách hàng nêu lên.\"."
+          },
+          {
+            "question": "Để mở rộng sự hiểu biết và học hỏi lẫn nhau, mọi người tham gia vào một cuộc trò chuyện \nphải đồng ý về một chủ đề.",
+            "options": [
+              "Đúng",
+              "Sai"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Sai\"."
+          },
+          {
+            "question": "Có bao nhiêu bước trong chu trình quản lý dự án?",
+            "options": [
+              "4",
+              "7",
+              "5",
+              "8"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"5\"."
+          },
+          {
+            "question": "Một Resort trong rừng đã được đặt hết phòng cho kì nghỉ mùa thu, nhưng một tuần trước \nmột vụ cháy rừng đã xảy ra trong khu vực, làm hư hại và đóng cửa con đường dẫn đến \nResort. Cách nào sau đây là tốt nhất để Resort chuyển tin tức Về thiệt hại do hỏa hoạn cho khách hàng?",
+            "options": [
+              "Gửi một lá thư",
+              "Gửi tin nhắn văn bản ngắn gọn",
+              "Gửi một Email chi tiết",
+              "Tổ chức hội nghị truyền hình"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Gửi một Email chi tiết\"."
+          },
+          {
+            "question": "Đối tượng nào sau đây chủ yếu sử dụng văn bản thay thế (Alternative Text)?",
+            "options": [
+              "Người khiếm thị",
+              "Người khiếm thính",
+              "Những người không biết đọc",
+              "Những người có trở ngại về lời nói"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Người khiếm thị\"."
+          },
+          {
+            "question": "Trong tiết khoa học, bạn cần phân tích các bảng số liệu. Bạn nên sử dụng ứng dụng phần mềm nào \nsau đây?",
+            "options": [
+              "Adobe InDesign",
+              "Intuit QuickBooks",
+              "Google Sheets",
+              "Microsoft PowerPoint"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Google Sheets\"."
+          },
+          {
+            "question": "Các công ty nên tạo một hoặc nhiều quy trình __________ được sử dụng để quản lí việc hoàn thành các dự án.",
+            "options": [
+              "Vô nghĩa (Nonsensical)",
+              "U mê (Obtuse)",
+              "Theo chu kỳ (Cyclical)",
+              "Có hạn (Finite)"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Theo chu kỳ (Cyclical)\"."
+          },
+          {
+            "question": "Microsoft Office được biết đến với việc giúp bạn dễ dàng sử dụng các tính năng phổ biến trên các ứng dụng tương tự như Word, Excel và PowerPoint. Giao diện người dùng nào sau đây giúp bạn dễ dàng sử dụng các tính năng chung trên các ứng dụng Microsoft Office?",
+            "options": [
+              "Task Bar",
+              "Panels",
+              "Options Menu",
+              "Ribbon"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Ribbon\"."
+          },
+          {
+            "question": "Công dụng của việc yêu cầu mật khẩu ngân hàng của Isaac liên kết với điện thoại bên cạnh mật khẩu là gì?",
+            "options": [
+              "Để tăng tốc độ truy cập vào tài khoản ngân hàng",
+              "Để xác thực đa yếu tố, đảm bảo an toàn hơn cho tài khoản",
+              "Để lưu lại thông tin đăng nhập trong Cookie của trình duyệt web",
+              "Để cho phép nhiều người cùng đăng nhập vào tài khoản ngân hàng"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Để xác thực đa yếu tố, đảm bảo an toàn hơn cho tài khoản\"."
+          },
+          {
+            "question": "Hành động nào sau đây giúp xây dựng nhóm?",
+            "options": [
+              "Giữ kín thông tin và ý tưởng để tránh bị người khác lấy mất.",
+              "Luôn đồng ý với mọi ý kiến để tránh xung đột.",
+              "Nhận xét mang tính xây dựng",
+              "Chỉ tập trung hoàn thành phần việc của mình thật tốt."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Nhận xét mang tính xây dựng\"."
+          },
+          {
+            "question": "Tài khoản ngân hàng của Isaac yêu cầu nhập mã từ điện thoại bên cạnh mật khẩu. Đây được gọi là gì?",
+            "options": [
+              "Phần mềm diệt virus",
+              "Xác thực đa yếu tố",
+              "Cookie của trình duyệt web",
+              "Lừa đảo công nghệ cao"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Xác thực đa yếu tố\"."
+          },
+          {
+            "question": "Lợi ích của việc làm việc trong nhóm để giải quyết vấn đề là gì?",
+            "options": [
+              "Đảm bảo tốc độ và chất lượng khi giải quyết vấn đề",
+              "Loại bỏ nhu cầu của lãnh đạo cá nhân",
+              "Cho phép chỉ ra nhiều góc nhìn khác nhau để đưa ra giải pháp"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Cho phép chỉ ra nhiều góc nhìn khác nhau để đưa ra giải pháp\"."
+          },
+          {
+            "question": "Khi bạn chụp ảnh trên điện thoại và muốn chia sẻ chúng với người khác, làm thế nào bạn có thể chia sẻ bản sao của những hình ảnh này từ điện thoại đến thiết bị máy tính?",
+            "options": [
+              "Gửi hình ảnh qua văn bản cho bạn bè",
+              "Gửi ảnh riêng lẻ vào email của bạn.",
+              "Sử dụng chương trình quản lý tập tin để di chuyển tất cả các tập tin từ điện thoại sang thiết bị máy tính.",
+              "Lưu ảnh bằng cách sử dụng lưu trữ đám mây để bạn có thể chỉnh sửa nó trên bất kỳ thiết bị máy tính nào."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Lưu ảnh bằng cách sử dụng lưu trữ đám mây để bạn có thể chỉnh sửa nó trên bất kỳ thiết bị máy tính nào.\"."
+          },
+          {
+            "question": "Đâu là hành động được xem là hiểu biết các nguyên tắc sở hữu trí tuệ khi tái sử dụng tác phẩm của người khác?",
+            "options": [
+              "Chỉ sử dụng một phần nhỏ và giả định nó thuộc phạm vi sử dụng hợp lí",
+              "Thêm thông tin trích dẫn ở phần tài liệu tham khảo thay vì trích dẫn trực tiếp văn bản",
+              "Thêm thông tin của tác giả sau khi đã xác nhận sử dụng hợp lí",
+              "Đảm bảo chỉnh sửa một chút và trình bày tác phẩm đó như của riêng mình"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Thêm thông tin của tác giả sau khi đã xác nhận sử dụng hợp lí\"."
+          },
+          {
+            "question": "Tùy chọn nào đề xuất giúp hỗ trợ đặt mật khẩu an toàn mà bạn có thể nhớ?",
+            "options": [
+              "Sử dụng màu sắc và vật nuôi yêu thích của bạn",
+              "Sử dụng tên hồ sơ mạng xã hội của bạn",
+              "Sử dụng tên có số ở cuối",
+              "Sử dụng một phần của cụm từ ngẫu nhiên"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Sử dụng một phần của cụm từ ngẫu nhiên\"."
+          },
+          {
+            "question": "Bảng dưới đây mô tả các cấu hình hệ thống được đưa ra:Bạn đang muốn sử dụng ứng dụng có cấu hình chạy như sau:\n- CPU: 32-bit, 2 nhân (Dual-core)\n- RAM: 8GB\n- Độ phân giải: 1920 x 1080 ( Full HD)\n- VRAM: 128MB\n<img src=\"https://ic3api.ufocad.com/ic3/question-image/3e6fe35e-848d-43da-a160-5aafea993b38.png\" alt=\"\">",
+            "options": [
+              "Cấu hình trên phù hợp với khuyến nghị",
+              "Cấu hình trên phù hợp với tối thiểu",
+              "Cấu hình trên không phù hợp với tối thiểu",
+              "Cấu hình trên phù hợp với tối ưu"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Cấu hình trên phù hợp với tối thiểu\"."
+          },
+          {
+            "question": "Lan muốn nhắc nhở nhanh các bạn trong nhóm làm bài tập về nhà. Phương pháp nào là phù hợp nhất?",
+            "options": [
+              "Gọi điện thoại cho từng người và nhắc nhở",
+              "Gửi tin nhắn ngắn để nhắc nhở bài tập về nhà",
+              "Tạo nhóm trò chuyện trực tuyến và đăng thông báo",
+              "Yêu cầu giáo viên gửi email cho nhóm"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Gửi tin nhắn ngắn để nhắc nhở bài tập về nhà\"."
+          },
+          {
+            "question": "Loại phần mềm ứng dụng nào được sử dụng trên môi trường trực tuyến và có thể chạy trên các thiết bị iOS và Android?",
+            "options": [
+              "Microsoft Office 365",
+              "macOS",
+              "Chrome OS",
+              "Windows 11"
+            ],
+            "answer": 0,
+            "explanation": "macOS là Hệ điều hành (Phần mềm hệ thống) dành cho MacBookChrome OS là hệ điều hành dành cho Chromebook\nWindows 11 là Hệ điều hành dành cho máy tính để bàn, laptop"
+          },
+          {
+            "question": "Bạn đang chuẩn bị bài thuyết trình kỹ thuật số, làm thế nào để đảm bảo bài thuyết trình có thể xem được trên nhiều thiết bị khác nhau?",
+            "options": [
+              "Đảm bảo kích thước tập tin hình ảnh và video được tối ưu hóa để thời gian tải nhanh và phát lại mượt mà.",
+              "Sử dụng kiểu chữ đẹp mắt và có tính trang trí để thu hút sự chú ý của người xem.",
+              "Sử dụng nhiều hiệu ứng chuyển tiếp và hoạt cảnh để thu hút người xem.",
+              "Thêm càng nhiều văn bản càng tốt vào mỗi trang chiếu để đảm bảo tổng số trang được thấp nhất."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Đảm bảo kích thước tập tin hình ảnh và video được tối ưu hóa để thời gian tải nhanh và phát lại mượt mà.\"."
+          },
+          {
+            "question": "Ứng dụng đám mây có tác dụng gì?",
+            "options": [
+              "Giúp người dùng làm việc ngoại tuyến mà không cần kết nối Internet",
+              "Tự động xóa dữ liệu sau mỗi lần đăng nhập",
+              "Thể hiện lịch sử chỉnh sửa trên tập tin đã lưu trên đám mây",
+              "Hạn chế người dùng chia sẻ tập tin ra ngoài nhóm nội bộ"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Thể hiện lịch sử chỉnh sửa trên tập tin đã lưu trên đám mây\"."
+          },
+          {
+            "question": "Đoạn văn mô tả bằng chữ dành cho các thành phần đồ họa hoặc bảng biểu trong một tập tin được gọi là gì?",
+            "options": [
+              "Alt Text",
+              "Prototype",
+              "SaaS",
+              "Flowchart"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Alt Text\"."
+          },
+          {
+            "question": "Bạn đang gặp sự cố với máy tính xách tay sử dụng hệ điều hành Windows. Trước khi liên hệ với bộ phận hỗ trợ, bạn phải thu thập thông tin về thiết bị của mình như bộ xử lý, dung lượng RAM và phiên bản hệ điều hành. Tùy chọn nào sau đây giúp bạn có thể tìm thấy thiết bị và thông tin hệ thống?",
+            "options": [
+              "Settings > About",
+              "Settings > System Info",
+              "File > Info",
+              "Desktop > System Info"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Settings > About\"."
+          },
+          {
+            "question": "Lợi ích của việc tuân thủ quy trình thiết kế tuần hoàn để tạo sản phẩm kĩ thuật số là gì?",
+            "options": [
+              "Giúp cung cấp sản phẩm cuối cùng nhanh nhất có thể với ít thay đổi.",
+              "Giúp kiểm tra và cải tiến liên tục để có kết quả tốt nhất.",
+              "Giúp tuân thủ quy trình làm việc nghiêm ngặt và có thời hạn kết thúc rõ ràng.",
+              "Giúp làm việc độc lập mà không cần quan tâm tới công việc của các thành viên khác."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Giúp kiểm tra và cải tiến liên tục để có kết quả tốt nhất.\"."
+          },
+          {
+            "question": "Công dụng của việc xóa bộ nhớ đệm của trình duyệt là gì?",
+            "options": [
+              "Để xóa lịch sử đăng nhập tài khoản ngân hàng",
+              "Để giải phóng dung lượng và tạo không gian lưu trữ mới cho các tập tin tạm thời",
+              "Để giải phóng dung lượng và tăng tốc độ duyệt web",
+              "Để ngăn chặn việc trình duyệt tự động tắt khi đang sử dụng"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Để giải phóng dung lượng và tạo không gian lưu trữ mới cho các tập tin tạm thời\"."
+          },
+          {
+            "question": "Bạn đang tìm kiếm trên Internet một trang web của nhà cung cấp mà bạn đã truy cập vào tháng trước và trang web dường như mất nhiều thời gian để hiển thị. Bạn có thể làm gì để giúp khắc phục sự cố này?",
+            "options": [
+              "Xóa lịch sử cho tháng trước.",
+              "Xóa bộ nhớ cache của trình duyệt.",
+              "Sử dụng trình duyệt khác.",
+              "Xóa tất cả cookie trong tháng trước."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Xóa bộ nhớ cache của trình duyệt.\"."
           }
         ],
         "recap": "Hoàn thành Chủ đề 1: Căn bản về Công nghệ (PPCT Bài 1–7) theo đúng PPCT IC3 GS6 Level 3 và bộ đề ôn tập khối 8!"
@@ -4796,7 +6736,7 @@
               "Bạn sử dụng đoạn Video trong bản tin"
             ],
             "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Bạn tạo ra một quảng cáo chính trị có sử dụng đoạn Video đó\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Bạn tạo ra một quảng cáo chính trị có sử dụng đoạn Video đó\"."
           },
           {
             "question": "Bạn lên kế hoạch tìm kiếm một công việc trong ngành công nghệ thông tin. Bạn cần cập nhật kiến thức về các công nghệ kĩ thuật số mới nhất. Bạn nên làm gì?",
@@ -4807,7 +6747,7 @@
               "Tình nguyện tạo bản tin hàng tháng cho một trường học địa phương."
             ],
             "answer": 1,
-            "explanation": "* Đăng ký đọc tin tức công nghệ từ trang uy tín.\n → *Giúp luôn biết công nghệ mới, phục vụ học tập và nghề nghiệp.*"
+            "explanation": "* Đăng ký đọc tin tức công nghệ từ trang uy tín.\n→ *Giúp luôn biết công nghệ mới, phục vụ học tập và nghề nghiệp.*"
           },
           {
             "question": "Một trong những cách tốt nhất để giữ bí mật thông tin tài khoản và mật khẩu là gì?",
@@ -4827,7 +6767,7 @@
               "Sai"
             ],
             "answer": 0,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Đúng\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Đúng\"."
           },
           {
             "question": "Loại phần mềm ứng dụng nào được sử dụng trên môi trường trực tuyến và có thể chạy trên các thiết bị iOS và Android?",
@@ -4937,17 +6877,6 @@
         },
         "quiz": [
           {
-            "question": "Có thể sử dụng toán tử tìm kiếm nào để xem kết quả chứa nhiều từ khóa?",
-            "options": [
-              "AND",
-              "BUT",
-              "EXCEPT",
-              "OR"
-            ],
-            "answer": 0,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"AND\"."
-          },
-          {
             "question": "Loại bản phát hành nào cho phép người dùng tận dụng hình ảnh của một cá nhân?",
             "options": [
               "Marketing Release",
@@ -4956,7 +6885,7 @@
               "Location Release"
             ],
             "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Model Release\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Model Release\"."
           },
           {
             "question": "Kịch bản nào sau đây là được phép sử dụng một bộ phim thương mại? (Lưu ý: Bạn không sở hữu các quyền đối với bộ phim)",
@@ -4967,7 +6896,84 @@
               "Bạn tạo ra một bản sao của bộ phim và đưa nó cho một người bạn. Người bạn đó đồng ý sẽ xóa bản sao sau khi xem phim"
             ],
             "answer": 0,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Bạn sử dụng ba khung hình tĩnh từ bộ phim đó vào một bài đánh giá mà bạn đăng trực tuyến. Trang Web mà bạn đăng bài đánh giá sẽ tạo ra doanh thu quảng cáo cho bạn.\"."
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Bạn sử dụng ba khung hình tĩnh từ bộ phim đó vào một bài đánh giá mà bạn đăng trực tuyến. Trang Web mà bạn đăng bài đánh giá sẽ tạo ra doanh thu quảng cáo cho bạn.\"."
+          },
+          {
+            "question": "Khi tạo một tờ rơi quảng cáo doanh nghiệp, Natasha đã tìm thấy hình ảnh này trên creativecommons.org. Tại sao cô ấy không được phép sử dụng hình ảnh cho dự án của mình?\n<img src=\"https://ic3.gemsenglish.edu.vn/assets/image/question/4b484374-bd39-4729-acea-4b7225e9e331.png\" alt=\"\">",
+            "options": [
+              "Hình ảnh không liệt kê điều kiện Creative Commons",
+              "Hình ảnh yêu cầu Attribution",
+              "Hình ảnh liệt kê điều kiện ShareAlike",
+              "Hình ảnh liệt kê điều kiện Phi thương mại (NonCommercial)"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Hình ảnh liệt kê điều kiện Phi thương mại (NonCommercial)\"."
+          },
+          {
+            "question": "Bộ lọc tìm kiếm nào sẽ cung cấp cho người dùng kết quả về các mặt hàng họ có thể mua?",
+            "options": [
+              "Maps",
+              "Images",
+              "Videos",
+              "Shopping"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Shopping\"."
+          },
+          {
+            "question": "Lí do nào sau đây có nhiều khả năng nhất khiến một số miền cấp cao nhất .edu hiển thị các thông tin sai lệch?",
+            "options": [
+              "Họ muốn thông tin sai lệch cho quần chúng.",
+              "Các nhà giáo dục của họ không đáng tin cậy.",
+              "Trường hướng tới mục tiêu tối đa hóa lợi nhuận cho các cổ đông.",
+              "Họ thích xuyên tạc về sinh viên của họ."
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Trường hướng tới mục tiêu tối đa hóa lợi nhuận cho các cổ đông.\"."
+          },
+          {
+            "question": "Người dùng có thể tin tưởng vào tiêu đề URL nào với thông tin thẻ tín dụng của họ",
+            "options": [
+              "www.",
+              ".com",
+              "https://",
+              "http://"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"https://\"."
+          },
+          {
+            "question": "Tùy chọn nào sau đây là một ví dụ về tài sản cá nhân?",
+            "options": [
+              "Một Video được quay bằng Camera của công ty.",
+              "Một Blog được viết cho một doanh nghiệp.",
+              "Một tài liệu kỹ thuật được viết trên thiết bị của công ty.",
+              "Hình ảnh từ một chuyến đi đường."
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Hình ảnh từ một chuyến đi đường.\"."
+          },
+          {
+            "question": "Bạn đang tìm kiếm thông tin trên Internet cho một bài tiểu luận, nhưng các kết quả hiển thị không liên quan hoặc không đúng với mong muốn của bạn. Hành động nào là hiệu quả nhất để cải thiện kết quả?",
+            "options": [
+              "Xóa lịch sử và bộ nhớ đệm (Cache), sau đó thực hiện lại tìm kiếm",
+              "Sử dụng một trình duyệt web khác nhưng giữ nguyên từ khóa tìm kiếm ban đầu",
+              "Cập nhật phiên bản mới nhất cho ứng dụng trình duyệt web",
+              "Chỉnh sửa từ khóa tìm kiếm"
+            ],
+            "answer": 3,
+            "explanation": "1. Xóa lịch sử mà từ khóa tìm kiếm không thay đổi cũng sẽ ra cùng kết quả -> X2. Các trình duyệt khác nhau nếu cùng công cụ tìm kiếm vẫn cho ra kết quả như nhau -> X\n3. Cập nhật phiên bản không liên quan đến dữ liệu tìm kiếm -> X"
+          },
+          {
+            "question": "Có thể sử dụng toán tử tìm kiếm nào để xem kết quả chứa nhiều từ khóa?",
+            "options": [
+              "AND",
+              "BUT",
+              "EXCEPT",
+              "OR"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"AND\"."
           },
           {
             "question": "Mục tiêu của đạo luật trách nhiệm giải trình và cung cấp thông tin bảo hiểm y tế (HIPAA - Đạo luật về trách nhiệm giải trình và cung cấp thông tin bảo hiểm y tế) là gì?",
@@ -4990,61 +6996,6 @@
             ],
             "answer": 3,
             "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Hình ảnh liệt kê điều kiện Phi thương mại (NonCommercial)\"."
-          },
-          {
-            "question": "Bộ lọc tìm kiếm nào sẽ cung cấp cho người dùng kết quả về các mặt hàng họ có thể mua?",
-            "options": [
-              "Maps",
-              "Images",
-              "Videos",
-              "Shopping"
-            ],
-            "answer": 3,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Shopping\"."
-          },
-          {
-            "question": "Lí do nào sau đây có nhiều khả năng nhất khiến một số miền cấp cao nhất .edu hiển thị các thông tin sai lệch?",
-            "options": [
-              "Họ muốn thông tin sai lệch cho quần chúng.",
-              "Các nhà giáo dục của họ không đáng tin cậy.",
-              "Trường hướng tới mục tiêu tối đa hóa lợi nhuận cho các cổ đông.",
-              "Họ thích xuyên tạc về sinh viên của họ."
-            ],
-            "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Trường hướng tới mục tiêu tối đa hóa lợi nhuận cho các cổ đông.\"."
-          },
-          {
-            "question": "Người dùng có thể tin tưởng vào tiêu đề URL nào với thông tin thẻ tín dụng của họ",
-            "options": [
-              "www.",
-              ".com",
-              "https://",
-              "http://"
-            ],
-            "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"https://\"."
-          },
-          {
-            "question": "Tùy chọn nào sau đây là một ví dụ về tài sản cá nhân?",
-            "options": [
-              "Một Video được quay bằng Camera của công ty.",
-              "Một Blog được viết cho một doanh nghiệp.",
-              "Một tài liệu kỹ thuật được viết trên thiết bị của công ty.",
-              "Hình ảnh từ một chuyến đi đường."
-            ],
-            "answer": 3,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Hình ảnh từ một chuyến đi đường.\"."
-          },
-          {
-            "question": "Bạn đang tìm kiếm thông tin trên Internet cho một bài tiểu luận, nhưng các kết quả hiển thị không liên quan hoặc không đúng với mong muốn của bạn. Hành động nào là hiệu quả nhất để cải thiện kết quả?",
-            "options": [
-              "Xóa lịch sử và bộ nhớ đệm (Cache), sau đó thực hiện lại tìm kiếm",
-              "Sử dụng một trình duyệt web khác nhưng giữ nguyên từ khóa tìm kiếm ban đầu",
-              "Cập nhật phiên bản mới nhất cho ứng dụng trình duyệt web",
-              "Chỉnh sửa từ khóa tìm kiếm"
-            ],
-            "answer": 3,
-            "explanation": "1. Xóa lịch sử mà từ khóa tìm kiếm không thay đổi cũng sẽ ra cùng kết quả -> X2. Các trình duyệt khác nhau nếu cùng công cụ tìm kiếm vẫn cho ra kết quả như nhau -> X3. Cập nhật phiên bản không liên quan đến dữ liệu tìm kiếm -> X"
           }
         ],
         "recap": "Hoàn thành Chủ đề 3: Quản lí Thông tin & Tìm kiếm (PPCT Bài 11–14) theo đúng PPCT IC3 GS6 Level 3 và bộ đề ôn tập khối 8!"
@@ -5127,6 +7078,127 @@
           ]
         },
         "quiz": [
+          {
+            "question": "Bạn đang sử dụng một chương trình mới lần đầu tiên. Bạn cần lưu lại công việc của mình. Dựa trên những tiêu chuẩn của phần mềm, bạn nên tìm tính năng Save trên menu nào sau đây?",
+            "options": [
+              "Help",
+              "Share",
+              "View",
+              "Edit",
+              "File"
+            ],
+            "answer": 4,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"File\"."
+          },
+          {
+            "question": "Bạn cần thuyết trình một loạt hình ảnh và nội dung viết tay trong lớp lịch sử. Bạn nên sử dụng ứng dụng nào sau đây?",
+            "options": [
+              "Audacity",
+              "Quicken",
+              "Microsoft Excel",
+              "Google Slides"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Google Slides\"."
+          },
+          {
+            "question": "Bạn đang sử dụng ứng dụng Microsoft Word trên máy tính sử dụng hệ điều hành Windows 10 để viết bài về công ty. Tên công ty, ABusiness, bắt đầu với hai chữ cái in hoa. Mỗi khi bạn gõ tên công ty, phần mềm sẽ sửa các chữ in hoa. Bạn có thể thay đổi tuỳ chọn chỉnh sửa này ở đâu?",
+            "options": [
+              "Trong Language Preference của Office",
+              "Trong các tuỳ chọn hệ điều hành của máy tính",
+              "Trong AutoCorrect Options",
+              "Trong cài đặt Grammar & Refinements"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Trong AutoCorrect Options\"."
+          },
+          {
+            "question": "Lớp học lịch sử mà bạn đang tham gia một chuyến đi thực tế đến một viện bảo tàng. Một số bạn cùng lớp không thể tham dự. Giáo viên của bạn đã yêu cầu một tình nguyện viên phát trực tuyến trên Web về chuyến đi thực tế. Ứng dụng nào sau đây sẽ thích hợp để tạo Webcast?",
+            "options": [
+              "Google Chrome",
+              "Adobe InDesign",
+              "Zoom",
+              "Microsoft PowerPoint"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Zoom\"."
+          },
+          {
+            "question": "Kích thước phông chữ nào được sử dụng phổ biến nhất cho các tiêu đề?",
+            "options": [
+              "18-28 pts",
+              "30-50 pts",
+              "8-12 pts",
+              "10-14 pts"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"18-28 pts\"."
+          },
+          {
+            "question": "Loại biểu đồ hoặc đồ thị nào được sử dụng để quan sát sự tương quan và phân bố của dữ liệu?",
+            "options": [
+              "Table Chart",
+              "Pie Chart",
+              "Scatter Plot Graph",
+              "Line Graph"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Scatter Plot Graph\"."
+          },
+          {
+            "question": "Sử dụng ____________ có thể giúp những người bị mù màu phân biệt giữa các thành phần biểu đồ khác nhau.",
+            "options": [
+              "Textures",
+              "Bright Colors",
+              "Small Text",
+              "Numbers"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Textures\"."
+          },
+          {
+            "question": "Bạn đã chụp bức ảnh sân trước của mình và có một con sóc cáu kỉnh đang ngồi trên bãi cỏ mà bạn muốn loại bỏ. Công cụ nào sau đây có thể giúp tự động loại bỏ con sóc và thay thế nhiều cỏ hơn trong bức ảnh?",
+            "options": [
+              "Sử dụng Magic Wand",
+              "Layer > New Fill Layer",
+              "Sử dụng Spot Healing Brush"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Sử dụng Spot Healing Brush\"."
+          },
+          {
+            "question": "Tên quy trình của máy tính để chuyển đổi hình ảnh hoặc cảnh quay thành dạng cuối cùng của nó là gì?",
+            "options": [
+              "Rendering",
+              "Initializing",
+              "Computing",
+              "Rasterizing"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Rendering\"."
+          },
+          {
+            "question": "Câu hỏi nào tốt nhất để một người đặt ra khi xác định mục đích của dự án của họ?",
+            "options": [
+              "Bạn muốn người khác biết hoặc đạt được điều gì từ thông tin bạn chia sẻ?",
+              "Khách hàng phải trả bao nhiêu cho dự án?",
+              "Bạn nên sử dụng cài đặt trước nào?",
+              "Các số liệu và thông tin nhân khẩu học (Demographics) của khán giả như thế nào?"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Bạn muốn người khác biết hoặc đạt được điều gì từ thông tin bạn chia sẻ?\"."
+          },
+          {
+            "question": "Phiên bản phần mềm nào cho phép người dùng truy cập một ứng dụng qua Internet?",
+            "options": [
+              "Wi-Fi",
+              "Local",
+              "Diagnostic",
+              "Online"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Online\"."
+          },
           {
             "question": "Định dạng tập tin Video phổ biến nhất được sử dụng để đăng lên mạng xã hội là gì?",
             "options": [
@@ -5214,18 +7286,6 @@
             ],
             "answer": 1,
             "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Cyberbullying (Bắt nạt qua mạng)\"."
-          },
-          {
-            "question": "Bạn đang sử dụng một chương trình mới lần đầu tiên. Bạn cần lưu lại công việc của mình. Dựa trên những tiêu chuẩn của phần mềm, bạn nên tìm tính năng Save trên menu nào sau đây?",
-            "options": [
-              "Help",
-              "Share",
-              "View",
-              "Edit",
-              "File"
-            ],
-            "answer": 4,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"File\"."
           },
           {
             "question": "Trong hình ảnh sau đây, thông tin nào là thông tin hệ thống (System Information) để xác định số kiểu máy (Model Number) của PC?",
@@ -5328,6 +7388,83 @@
         },
         "quiz": [
           {
+            "question": "Người dùng nên tự hỏi điều gì về tin nhắn của họ trước khi nó được gửi đi?",
+            "options": [
+              "Có bao nhiêu biểu tượng cảm xúc trong tin nhắn?",
+              "Người nhận có thể hiểu sai thông điệp không?",
+              "Tin nhắn có hài hước không?",
+              "Người nhận sẽ nhận thấy những từ sai chính tả?"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Người nhận có thể hiểu sai thông điệp không?\"."
+          },
+          {
+            "question": "Dây an toàn của người đàn ông bị hỏng khi anh ta đang đu dây qua một khu rừng. Anh ấy bị thương nặng và công ty vận động viên trượt ván cần thông báo cho người thân trong liên hệ khẩn cấp (Emergency Contact) của anh ta. Làm thế nào để đại diện công ty truyền đạt thông tin cho người liên hệ khẩn cấp của người đàn ông?",
+            "options": [
+              "Đăng bài lên mạng xã hội (Social Media Posts)",
+              "Gọi điện thoại (Phone Calls)",
+              "Gửi thư điện tử (Emails)",
+              "Gửi tin nhắn văn bản (Text Messages)"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Gọi điện thoại (Phone Calls)\"."
+          },
+          {
+            "question": "Khi trình bày trong môi trường ảo với khán giả, người dùng nên làm gì?",
+            "options": [
+              "Sử dụng GIF, biểu tượng cảm xúc và từ viết tắt trong bản trình chiếu",
+              "Khuyến khích tương tác từ khán giả",
+              "Đọc to từng trang trình chiếu",
+              "Bao gồm âm nhạc lớn trong bản trình chiếu"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Khuyến khích tương tác từ khán giả\"."
+          },
+          {
+            "question": "Các cá nhân nên làm gì để tạo ra một cộng đồng học tập và hiểu biết an toàn?",
+            "options": [
+              "Chỉ giao tiếp với những người cùng chí hướng",
+              "Lắng nghe ý kiến của người khác",
+              "Bỏ qua các ý kiến khác nhau",
+              "Gửi những thông điệp gây tổn thương cho những người không đồng ý về một chủ đề"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Lắng nghe ý kiến của người khác\"."
+          },
+          {
+            "question": "Một nhân viên viết một thông điệp chính thức với định dạng chuyên nghiệp. Tin nhắn có nhiều khả năng sẽ được gửi cho ai nhất?",
+            "options": [
+              "Một người bạn",
+              "Cha mẹ",
+              "Một đồng nghiệp",
+              "Giám đốc điều hành (CEO)"
+            ],
+            "answer": 3,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Giám đốc điều hành (CEO)\"."
+          },
+          {
+            "question": "Đối tượng nào sau đây có thể hiểu rõ nhất về chữ viết tắt của Textspeak và GIF?",
+            "options": [
+              "Thế hệ người cao tuổi",
+              "Cá nhân không có điện thoại thông minh",
+              "Thanh niên hiểu biết về công nghệ",
+              "Trẻ nhỏ"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Thanh niên hiểu biết về công nghệ\"."
+          },
+          {
+            "question": "Khi có điều gì đó không mong muốn phát sinh trong một công ty, tuỳ chọn nào nên được thực hiện trước khi liên hệ với các khách hàng bị ảnh hưởng?",
+            "options": [
+              "Không có gì; khách hàng có quyền biết nếu có vấn đề ngay lập tức",
+              "Công ty nên hiểu vấn đề và xác định giải pháp cho vấn đề",
+              "Công ty nên quyết định chỉ nhắn tin hoặc gọi điện cho khách hàng",
+              "Công ty sẽ mất nhiều tháng để xác định giải pháp tốt nhất"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Công ty nên hiểu vấn đề và xác định giải pháp cho vấn đề\"."
+          },
+          {
             "question": "Hãy chọn từ thích hợp điền vào chỗ trống để hoàn thành phát biểu sau đây:\n\"Người dùng nên cố gắng hết sức để giữ bí mật thông tin của họ và thông tin của cấp trên của họ. ________ không nên được viết ra và để lại bất cứ nơi nào mà người khác có thể tình cờ nhìn thấy chúng.\"",
             "options": [
               "Phone numbers",
@@ -5350,28 +7487,6 @@
             "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Video dài 1 phút có độ phân giải 8K, định dạng AVI.\"."
           },
           {
-            "question": "Người dùng nên tự hỏi điều gì về tin nhắn của họ trước khi nó được gửi đi?",
-            "options": [
-              "Có bao nhiêu biểu tượng cảm xúc trong tin nhắn?",
-              "Người nhận có thể hiểu sai thông điệp không?",
-              "Tin nhắn có hài hước không?",
-              "Người nhận sẽ nhận thấy những từ sai chính tả?"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Người nhận có thể hiểu sai thông điệp không?\"."
-          },
-          {
-            "question": "Dây an toàn của người đàn ông bị hỏng khi anh ta đang đu dây qua một khu rừng. Anh ấy bị thương nặng và công ty vận động viên trượt ván cần thông báo cho người thân trong liên hệ khẩn cấp (Emergency Contact) của anh ta. Làm thế nào để đại diện công ty truyền đạt thông tin cho người liên hệ khẩn cấp của người đàn ông?",
-            "options": [
-              "Đăng bài lên mạng xã hội (Social Media Posts)",
-              "Gọi điện thoại (Phone Calls)",
-              "Gửi thư điện tử (Emails)",
-              "Gửi tin nhắn văn bản (Text Messages)"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Gọi điện thoại (Phone Calls)\"."
-          },
-          {
             "question": "Khi trình bày trong môi trường ảo với khản giả, người dùng nên làm gì?",
             "options": [
               "Sử dụng GIF, biểu tượng cảm xúc và từ viết tắt trong bản trình chiếu",
@@ -5392,50 +7507,6 @@
             ],
             "answer": 2,
             "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Gửi một Email chi tiết\"."
-          },
-          {
-            "question": "Các cá nhân nên làm gì để tạo ra một cộng đồng học tập và hiểu biết an toàn?",
-            "options": [
-              "Chỉ giao tiếp với những người cùng chí hướng",
-              "Lắng nghe ý kiến của người khác",
-              "Bỏ qua các ý kiến khác nhau",
-              "Gửi những thông điệp gây tổn thương cho những người không đồng ý về một chủ đề"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Lắng nghe ý kiến của người khác\"."
-          },
-          {
-            "question": "Một nhân viên viết một thông điệp chính thức với định dạng chuyên nghiệp. Tin nhắn có nhiều khả năng sẽ được gửi cho ai nhất?",
-            "options": [
-              "Một người bạn",
-              "Cha mẹ",
-              "Một đồng nghiệp",
-              "Giám đốc điều hành (CEO)"
-            ],
-            "answer": 3,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Giám đốc điều hành (CEO)\"."
-          },
-          {
-            "question": "Đối tượng nào sau đây có thể hiểu rõ nhất về chữ viết tắt của Textspeak và GIF?",
-            "options": [
-              "Thế hệ người cao tuổi",
-              "Cá nhân không có điện thoại thông minh",
-              "Thanh niên hiểu biết về công nghệ",
-              "Trẻ nhỏ"
-            ],
-            "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Thanh niên hiểu biết về công nghệ\"."
-          },
-          {
-            "question": "Khi có điều gì đó không mong muốn phát sinh trong một công ty, tuỳ chọn nào nên được thực hiện trước khi liên hệ với các khách hàng bị ảnh hưởng?",
-            "options": [
-              "Không có gì; khách hàng có quyền biết nếu có vấn đề ngay lập tức",
-              "Công ty nên hiểu vấn đề và xác định giải pháp cho vấn đề",
-              "Công ty nên quyết định chỉ nhắn tin hoặc gọi điện cho khách hàng",
-              "Công ty sẽ mất nhiều tháng để xác định giải pháp tốt nhất"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Công ty nên hiểu vấn đề và xác định giải pháp cho vấn đề\"."
           }
         ],
         "recap": "Hoàn thành Chủ đề 5: Truyền thông Kĩ thuật số & Giao tiếp AI (PPCT Bài 23–25) theo đúng PPCT IC3 GS6 Level 3 và bộ đề ôn tập khối 8!"
@@ -5517,6 +7588,72 @@
           ]
         },
         "quiz": [
+          {
+            "question": "Bạn bắt đầu kinh doanh nhỏ. Bạn và nhân viên của mình sẽ sử dụng bộ phần mềm cơ bản Microsoft Office để tăng năng suất làm việc. Bạn cần quyết định xem nên cài đặt các ứng dụng trên máy tính hay sử dụng phiên bản trực tuyến.\nLợi ích của việc sử dụng ứng dụng trên máy tính so với sử dụng ứng dụng trên nền tảng điện toán đám mây là gì?",
+            "options": [
+              "Phần mềm không phụ thuộc vào kết nối Internet.",
+              "Chi phí trả trước thấp hơn.",
+              "Phần mềm được cập nhật thường xuyên hơn.",
+              "Phần mềm sử dụng ít dung lượng lưu trữ của ổ đĩa cứng hơn."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Phần mềm không phụ thuộc vào kết nối Internet.\"."
+          },
+          {
+            "question": "Bạn đang cùng với các bạn học thực hiện một dự án nhóm. Chỉ còn ba ngày nữa là đến hạn phải hoàn thành cho phần công việc mà bạn phụ trách trong dự án. Bạn nhận thấy rằng, bạn cần thêm thời gian để hoàn thành phần công việc đó. Bạn có một cuộc họp trực tuyến với các bạn học vào ngày mai. Bạn nên làm gì?",
+            "options": [
+              "Mô tả những phần việc bạn đã hoàn thành và yêu cầu các bạn khác hỗ trợ mình cho phần việc còn lại.",
+              "Giải thích tại sao bạn không đạt đúng tiến độ công việc.",
+              "Chờ cho đến khi nào bạn đã hoàn thành phần việc của mình thì mới liên lạc với nhóm.",
+              "Nói với cả nhóm rằng bạn đã phải đảm nhận quá nhiều việc."
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Mô tả những phần việc bạn đã hoàn thành và yêu cầu các bạn khác hỗ trợ mình cho phần việc còn lại.\"."
+          },
+          {
+            "question": "Khi cộng tác trong một dự án, một nhóm có thể cần tạo dòng thời gian và theo dõi các nhiệm vụ được giao. Công cụ nào có tính năng quản lý lịch và công việc?",
+            "options": [
+              "Excel",
+              "PowerPoint",
+              "Outlook",
+              "Word"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Outlook\"."
+          },
+          {
+            "question": "Liam đang giải bài tập toán nhưng không hiểu câu hỏi số 12 trong bài tập phân số 4.1, Liam nên viết gì trong tiêu đề khi viết email cho giáo viên về vấn đề này",
+            "options": [
+              "Cần trợ giúp phân số 4.1 câu hỏi 12",
+              "Trợ giúp khẩn cấp",
+              "(Không có tiêu đề)",
+              "GV Tôi cần GIÚP ĐỠ email cho tôi NGAY BÂY GIỜ"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Cần trợ giúp phân số 4.1 câu hỏi 12\"."
+          },
+          {
+            "question": "Sau khi dự án hoàn thành, khách hàng không hài lòng và yêu cầu sửa đổi rất nhiều nội dung. Nhóm của bạn nên thực hiện phương án nào để giải quyết vấn đề này một cách chuyên nghiệp?",
+            "options": [
+              "Phân công lại nhiệm vụ cần sửa đổi để tất cả thành viên cùng phối hợp thực hiện",
+              "Giao toàn bộ việc sửa lỗi cho một người có kinh nghiệm nhất, các thành viên còn lại chuyển sang dự án mới",
+              "Xác định trách nhiệm của từng cá nhân đối với các phần bị lỗi để sửa đổi chính xác",
+              "Từ chối sửa đổi và yêu cầu khách hàng chấp nhận bản hiện tại để tiết kiệm chi phí"
+            ],
+            "answer": 0,
+            "explanation": "Loại trừ1. Giao toàn bộ việc sửa lỗi cho một người -> X\n2. Từ chối sửa đổi -> X\n3. Xác định trách nhiệm của từng cá nhân -> X. Trong trường hợp này thì làm việc nhóm là vì mục tiêu chung của cả nhóm. Không phải tìm lỗi của ai. Mà vấn đề là phân công nhiệm vụ để cùng nhau hoàn thành"
+          },
+          {
+            "question": "Bạn được giao làm trưởng nhóm cho một dự án tìm hiểu về công nghệ mới, nhưng bạn đang cảm thấy lúng túng vì không biết phải bắt đầu triển khai dự án như thế nào. Để khởi động dự án một cách hiệu quả và tận dụng trí tuệ tập thể, nhóm bạn nên thực hiện bước nào đầu tiên?",
+            "options": [
+              "Yêu cầu các thành viên đưa ra ý kiến bắt đầu dự án mới thông qua buổi thảo luận chung",
+              "Bắt đầu làm việc độc lập ngay lập tức để tiết kiệm thời gian",
+              "Yêu cầu một người giỏi nhất tự làm tất cả để các thành viên khác sao chép",
+              "Chờ đợi chỉ dẫn chi tiết từ cấp trên mới bắt đầu thực hiện"
+            ],
+            "answer": 0,
+            "explanation": "Loại trừ1. Làm việc độc lập ngay -> X (làm việc nhóm)\n2. Một người giỏi nhất làm tất cả -> X (làm việc nhóm)\n3. Chờ đợi chỉ dẫn từ cấp trên -> X (phải chủ động)"
+          },
           {
             "question": "Loại phần mềm nào không cho phép chia sẻ hoặc sửa đổi mã nguồn?",
             "options": [
@@ -5613,17 +7750,6 @@
             ],
             "answer": 0,
             "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Phần mềm không phụ thuộc vào kết nối Internet.\"."
-          },
-          {
-            "question": "Bạn đang cùng với các bạn học thực hiện một dự án nhóm. Chỉ còn ba ngày nữa là đến hạn phải hoàn thành cho phần công việc mà bạn phụ trách trong dự án. Bạn nhận thấy rằng, bạn cần thêm thời gian để hoàn thành phần công việc đó. Bạn có một cuộc họp trực tuyến với các bạn học vào ngày mai. Bạn nên làm gì?",
-            "options": [
-              "Mô tả những phần việc bạn đã hoàn thành và yêu cầu các bạn khác hỗ trợ mình cho phần việc còn lại.",
-              "Giải thích tại sao bạn không đạt đúng tiến độ công việc.",
-              "Chờ cho đến khi nào bạn đã hoàn thành phần việc của mình thì mới liên lạc với nhóm.",
-              "Nói với cả nhóm rằng bạn đã phải đảm nhận quá nhiều việc."
-            ],
-            "answer": 0,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Mô tả những phần việc bạn đã hoàn thành và yêu cầu các bạn khác hỗ trợ mình cho phần việc còn lại.\"."
           }
         ],
         "recap": "Hoàn thành Chủ đề 6: Cộng tác Trực tuyến & Lập phiên bản (PPCT Bài 26–28) theo đúng PPCT IC3 GS6 Level 3 và bộ đề ôn tập khối 8!"
@@ -5708,6 +7834,115 @@
           ]
         },
         "quiz": [
+          {
+            "question": "Hành động nào được khuyến nghị để luôn được thông báo về các mối đe doạ kỹ thuật số, hành vi gian lận và hành vi vi phạm bảo mật hiện tại với các ứng dụng kỹ thuật số mà bạn đang sử dụng?",
+            "options": [
+              "Mỗi năm vào trang web của nhà phát hành ứng dụng 1 lần để xem thông tin và tin tức được cập nhật",
+              "Đăng ký nhận thông báo qua email về ưu đãi giảm giá... của nhà phát hành",
+              "Chú ý thông báo của ứng dụng về các bản phần mềm cập nhật và thay đổi điều khoản sử dụng của nhà phát hành"
+            ],
+            "answer": 2,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Chú ý thông báo của ứng dụng về các bản phần mềm cập nhật và thay đổi điều khoản sử dụng của nhà phát hành\"."
+          },
+          {
+            "question": "Bạn được phân công làm trưởng nhóm và có một bài tập cần hoàn thành trước buổi học tới. Phương thức nào là hiệu quả và chuyên nghiệp nhất để nhắc nhở các thành viên hoàn thành nhiệm vụ đúng hạn?",
+            "options": [
+              "Gửi thông điệp ngắn gọn lên nhóm chat chung để nhắc nhở",
+              "Gọi điện thoại trực tiếp cho từng thành viên để kiểm tra tiến độ",
+              "Chờ đến buổi học tiếp theo để kiểm tra xem các thành viên đã làm bài hay chưa",
+              "Nhờ giáo viên gửi email cho cả lớp để nhắc các thành viên trong nhóm bạn làm bài"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Gọi điện thoại trực tiếp cho từng thành viên để kiểm tra tiến độ\"."
+          },
+          {
+            "question": "Chìa khóa mang tính đóng góp, xây dựng trong dự án kỹ thuật số là gì ?",
+            "options": [
+              "Tránh xung đột bằng cách đồng ý với tất cả các ý tưởng",
+              "Cung cấp nhận xét để giúp cải thiện công việc của nhóm",
+              "Hoàn thành nhiệm vụ của bạn nhanh hơn các thành viên trong nhóm",
+              "Tập trung vào nhiệm vụ của bạn"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Cung cấp nhận xét để giúp cải thiện công việc của nhóm\"."
+          },
+          {
+            "question": "Giáo viên yêu cầu học sinh lưu trữ bài tập trên nền tảng đám mây của lớp. Nền tảng đám mây này đã bật tính năng quản lý phiên bản. Lợi ích của nền tảng đám mây là gì?",
+            "options": [
+              "Truy cập các phiên bản cũ của bài tập",
+              "Tăng tốc độ đồng bộ hóa dữ liệu giữa máy tính cá nhân và máy chủ đám mây",
+              "Tải xuống các phiên bản cũ của bài tập",
+              "Nén tập tin để tiết kiệm dung lượng lưu trữ trên ổ đĩa"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Truy cập các phiên bản cũ của bài tập\"."
+          },
+          {
+            "question": "Chìa khoá cho việc nâng cao khả năng chấp nhận ý kiến của bạn trong làm việc nhóm là gì?",
+            "options": [
+              "Lắng nghe và điều chỉnh ý kiến của bạn sao cho phù hợp",
+              "Chỉ tập trung làm tốt phần của bạn",
+              "Tránh xung đột trong nhóm bằng cách chấp nhận các ý kiến",
+              "Hoàn thành công việc của bạn nhanh hơn những người khác"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Lắng nghe và điều chỉnh ý kiến của bạn sao cho phù hợp\"."
+          },
+          {
+            "question": "Phần mềm nào cung cấp tính năng PivotTable để tóm tắt, phân tích và xoay chiều các bảng dữ liệu phức tạp?",
+            "options": [
+              "Microsoft Word",
+              "Apple Pages",
+              "Microsoft PowerPoint",
+              "Microsoft Publisher",
+              "Microsoft Excel"
+            ],
+            "answer": 4,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Microsoft Excel\"."
+          },
+          {
+            "question": "Nhóm bạn đang tạo một trang web cho 1 doanh nghiệp địa phương. Bạn được chọn là người phát ngôn cho nhóm với khách hàng. Bạn sẽ tổ chức một cuộc họp trực tuyến với khách hàng và có nhiều người tham dự. Bạn được quyền cài đặt chức năng trò chuyện trong phần mềm họp trực tuyến. Bạn nên làm gì với chức năng này để buổi họp diễn ra thành công?",
+            "options": [
+              "Cài đặt cho phép trò chuyện giữa bạn và khách hàng",
+              "Cho phép mọi người trong cuộc họp có thể sử dụng tính năng trò chuyện",
+              "Tắt chức năng trò chuyện",
+              "Cài đặt cho phép trò chuyện giữa bạn và đồng nghiệp"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Cho phép mọi người trong cuộc họp có thể sử dụng tính năng trò chuyện\"."
+          },
+          {
+            "question": "Một khách hàng mang máy tính cũ đến cửa hàng để sửa chữa, nhưng hiện đang có các dòng máy mới dễ sử dụng hơn. Bạn nên làm gì để hỗ trợ khách hàng?",
+            "options": [
+              "Trao đổi với khách hàng về các thông báo lỗi",
+              "Bảo khách sang cửa hàng để mua máy mới",
+              "Sửa máy theo ý khách mà không cần kiểm tra hay tư vấn",
+              "Thông báo máy của khách đã quá cũ và không thể sửa chữa"
+            ],
+            "answer": 0,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Trao đổi với khách hàng về các thông báo lỗi\"."
+          },
+          {
+            "question": "Khi bạn tái sử dụng một tài sản trí tuệ (như hình ảnh, đoạn văn hoặc video) của người khác trong dự án của mình, nguyên tắc quan trọng nhất bạn cần tuân thủ là gì?",
+            "options": [
+              "Ghi nguồn vào danh mục tài liệu tham khảo ở trang cuối cùng thay vì thực hiện trích dẫn trực tiếp trong văn bản.",
+              "Ghi công tác giả rõ ràng và sử dụng theo nguyên tắc Sử dụng hợp lý (Fair Use).",
+              "Tự ý thay đổi nội dung của tài sản đó để biến nó thành sản phẩm của mình mà không cần xin phép."
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Ghi công tác giả rõ ràng và sử dụng theo nguyên tắc Sử dụng hợp lý (Fair Use).\"."
+          },
+          {
+            "question": "Máy tính bạn đang sử dụng có những thông số sau:CPU: 2GHz hai lõi\nRAM: 32GB\nĐộ phân giải: 1280x1024\nCard đồ họa: 4GB\n- Hãy cho biết máy tính đáp ứng được yêu cầu nào của phần mềm bên dưới?\n<img src=\"https://ic3api.ufocad.com/ic3/question-image/3fc1a4b7-3a22-480b-86a8-0d1775e1464c.png\" alt=\"\">",
+            "options": [
+              "Đáp ứng được yêu cầu lý tưởng",
+              "Đáp ứng được yêu cầu tối thiểu",
+              "Không đáp ứng được yêu cầu",
+              "Đáp ứng được yêu cầu thông thường"
+            ],
+            "answer": 1,
+            "explanation": "Đáp án đúng theo bộ đề ôn tập IC3 GS6 Level 3: \"Đáp ứng được yêu cầu tối thiểu\"."
+          },
           {
             "question": "Tùy chọn nào sau đây là hành động giúp xóa dữ liệu cá nhân khỏi thiết bị?",
             "options": [
@@ -5797,27 +8032,6 @@
             ],
             "answer": 1,
             "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Hai đến ba lần mỗi tuần\"."
-          },
-          {
-            "question": "Hành động nào được khuyến nghị để luôn được thông báo về các mối đe doạ kỹ thuật số, hành vi gian lận và hành vi vi phạm bảo mật hiện tại với các ứng dụng kỹ thuật số mà bạn đang sử dụng?",
-            "options": [
-              "Mỗi năm vào trang web của nhà phát hành ứng dụng 1 lần để xem thông tin và tin tức được cập nhật",
-              "Đăng ký nhận thông báo qua email về ưu đãi giảm giá... của nhà phát hành",
-              "Chú ý thông báo của ứng dụng về các bản phần mềm cập nhật và thay đổi điều khoản sử dụng của nhà phát hành"
-            ],
-            "answer": 2,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Chú ý thông báo của ứng dụng về các bản phần mềm cập nhật và thay đổi điều khoản sử dụng của nhà phát hành\"."
-          },
-          {
-            "question": "Bạn được phân công làm trưởng nhóm và có một bài tập cần hoàn thành trước buổi học tới. Phương thức nào là hiệu quả và chuyên nghiệp nhất để nhắc nhở các thành viên hoàn thành nhiệm vụ đúng hạn?",
-            "options": [
-              "Gửi thông điệp ngắn gọn lên nhóm chat chung để nhắc nhở",
-              "Gọi điện thoại trực tiếp cho từng thành viên để kiểm tra tiến độ",
-              "Chờ đến buổi học tiếp theo để kiểm tra xem các thành viên đã làm bài hay chưa",
-              "Nhờ giáo viên gửi email cho cả lớp để nhắc các thành viên trong nhóm bạn làm bài"
-            ],
-            "answer": 1,
-            "explanation": "Đáp án đúng theo đề ôn tập IC3 GS6 Level 3: \"Gọi điện thoại trực tiếp cho từng thành viên để kiểm tra tiến độ\"."
           }
         ],
         "recap": "Hoàn thành Chủ đề 7: An toàn, Bảo mật & Quét thiết bị (PPCT Bài 29–33) theo đúng PPCT IC3 GS6 Level 3 và bộ đề ôn tập khối 8!"

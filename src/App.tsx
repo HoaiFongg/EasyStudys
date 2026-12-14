@@ -387,6 +387,12 @@ export const App: React.FC = () => {
           onClose={() => setShowSettings(false)}
         />
       )}
+      <footer className="relative z-10 border-t border-[var(--border-subtle)] py-4 px-4 text-center text-xs text-[var(--text-muted)]">
+        © {new Date().getFullYear()} EasyTin · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> · Liên hệ:{' '}
+        <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-[var(--text-primary)]">
+          hoaifongg@gmail.com
+        </a>
+      </footer>
     </div>
   );
 };

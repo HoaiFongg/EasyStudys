@@ -146,6 +146,12 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
         <Button variant="primary" size="md" onClick={onBackToCurriculum}>
           <PixelMapIcon size={14} /> <span>{t('about_btn_explore')}</span> <ArrowRight size={14} />
         </Button>
+        <p className="text-xs text-[var(--text-muted)] pt-1">
+          © {new Date().getFullYear()} EasyTin · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> ·{' '}
+          <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-[var(--text-primary)]">
+            hoaifongg@gmail.com
+          </a>
+        </p>
       </section>
     </div>
   );
