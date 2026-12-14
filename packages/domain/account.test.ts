@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { AccountManager, getRankTitle, hashPassword } from './account';
+import { AccountManager, DEFAULT_ADMIN_CREDENTIALS, getRankTitle, hashPassword } from './account';
+import { isNodeLocked } from './curriculumFilter';
+import type { CurriculumNode } from './types';
 
 describe('AccountManager Unit Tests', () => {
   beforeEach(() => {
@@ -171,5 +173,52 @@ describe('AccountManager Unit Tests', () => {
     expect(grade1Res.success).toBe(true);
     expect(grade1Res.account?.grade).toBe(1);
     expect(getRankTitle(50, 1, 'math')).toBe('Mầm non Toán học');
+  });
+
+  it('khởi tạo tài khoản Admin toàn quyền, bảo vệ xóa/hạ quyền và bỏ qua khóa bài học', () => {
+    const admin = AccountManager.ensureDefaultAdmin();
+    expect(admin.username).toBe(DEFAULT_ADMIN_CREDENTIALS.username);
+    expect(AccountManager.isAdmin(admin)).toBe(true);
+
+    // Đăng nhập bằng tài khoản admin mặc định
+    const loginRes = AccountManager.login(DEFAULT_ADMIN_CREDENTIALS.username, DEFAULT_ADMIN_CREDENTIALS.password);
+    expect(loginRes.success).toBe(true);
+    expect(AccountManager.isAdmin(loginRes.account)).toBe(true);
+
+    // Không thể xóa hoặc hạ quyền tài khoản admin gốc
+    AccountManager.deleteAccount(admin.id);
+    expect(AccountManager.getAccounts().some((a) => a.id === admin.id)).toBe(true);
+    const demoteRes = AccountManager.setAccountRole(admin.id, 'student');
+    expect(demoteRes.success).toBe(false);
+
+    // Tài khoản student mặc định bị khóa bài sau nếu chưa học bài 1, còn Admin mở khóa toàn bộ
+    const dummyNodes: CurriculumNode[] = [
+      {
+        id: 'IC3-G3-01',
+        world_id: 'ic3-gs6',
+        grade: 8,
+        title: 'Lesson 1',
+        standard_domain: 'T1',
+        template: 'boss-quiz',
+        prerequisites: [],
+        estimated_minutes: 10,
+        learning_goals: [],
+        lesson_data: { hook: '', concept: { summary: '', key_points: [] }, game_config: {}, quiz: [], recap: '' },
+      },
+      {
+        id: 'IC3-G3-02',
+        world_id: 'ic3-gs6',
+        grade: 8,
+        title: 'Lesson 2',
+        standard_domain: 'T2',
+        template: 'boss-quiz',
+        prerequisites: ['IC3-G3-01'],
+        estimated_minutes: 10,
+        learning_goals: [],
+        lesson_data: { hook: '', concept: { summary: '', key_points: [] }, game_config: {}, quiz: [], recap: '' },
+      },
+    ];
+    expect(isNodeLocked(dummyNodes[1], dummyNodes, {}, false)).toBe(true);
+    expect(isNodeLocked(dummyNodes[1], dummyNodes, {}, AccountManager.isAdmin(admin))).toBe(false);
   });
 });

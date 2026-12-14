@@ -1,13 +1,13 @@
 import React from 'react';
 import { SubjectId, UserAccount, UserProgressState } from '../../packages/domain/types';
-import { SUBJECT_CATALOG } from '../../packages/domain/subjects';
+import { AccountManager } from '../../packages/domain/account';
 import { useI18n } from '../i18nContext';
 import { useTheme } from '../ThemeContext';
 import { PixelLogo } from './PixelLogo';
 import { PixelMascot } from './PixelMascot';
 import { PixelXpIcon, PixelFlameIcon, PixelMapIcon, PixelInfoIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { BookOpen, Box, UserPlus, Settings, Sun, Moon, Laptop, Calculator, Home } from 'lucide-react';
+import { BookOpen, Box, UserPlus, Settings, Sun, Moon, Home, ShieldCheck } from 'lucide-react';
 
 interface HeaderProps {
   progress: UserProgressState;
@@ -26,8 +26,6 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   progress,
   dueCount,
-  selectedSubject,
-  onSelectSubject,
   currentAccount,
   currentView,
   onNavigate,
@@ -45,36 +43,6 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
           <PixelLogo size="md" onClick={() => onNavigate('home')} />
-
-          {/* Multi-Subject Switcher */}
-          <div className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]" role="tablist" aria-label="Chọn môn học">
-            {SUBJECT_CATALOG.map((subj) => {
-              const active = selectedSubject === subj.id && currentView === 'curriculum';
-              const Icon = subj.id === 'math' ? Calculator : Laptop;
-              return (
-                <button
-                  key={subj.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    sound.playClick();
-                    onSelectSubject(subj.id);
-                    if (currentView !== 'curriculum') onNavigate('curriculum');
-                  }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
-                    active
-                      ? 'bg-[var(--bg-surface)] text-[var(--accent)] font-semibold shadow-sm border border-[var(--accent-border)]'
-                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{language === 'en' ? subj.nameEn : subj.shortName}</span>
-                  <span className="hidden lg:inline text-[10px] font-mono opacity-75">{subj.badgeTag}</span>
-                </button>
-              );
-            })}
-          </div>
 
           <nav className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
             {([
@@ -146,9 +114,18 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <PixelMascot mascotId={currentAccount.avatarId} size={22} animated={false} />
               <div className="flex flex-col text-left leading-tight">
-                <span className="font-semibold text-xs max-w-[100px] truncate">{currentAccount.fullName}</span>
+                <div className="flex items-center gap-1">
+                  <span className="font-semibold text-xs max-w-[100px] truncate">{currentAccount.fullName}</span>
+                  {AccountManager.isAdmin(currentAccount) && (
+                    <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                      <ShieldCheck size={9} /> ADMIN
+                    </span>
+                  )}
+                </div>
                 <span className="text-[10px] text-[var(--text-muted)]">
-                  {t('grade_prefix')} {currentAccount.grade}
+                  {AccountManager.isAdmin(currentAccount)
+                    ? (language === 'en' ? 'Full Access' : 'Toàn quyền hệ thống')
+                    : `${t('grade_prefix')} ${currentAccount.grade}`}
                 </span>
               </div>
             </button>

@@ -58,7 +58,34 @@ export const SUBJECT_CATALOG: SubjectMeta[] = [
     highlights: ['144 bài · KaTeX', '7 biểu đồ SVG trực quan', 'Góc Nháp & Giải từng bước'],
     highlightsEn: ['144 lessons · KaTeX', '7 SVG visual diagrams', 'Scratchpad & Step Solver'],
   },
+  {
+    id: 'intl-informatics',
+    name: 'Tin học Quốc tế (IC3)',
+    nameEn: 'International Informatics (IC3)',
+    shortName: 'Tin Quốc tế',
+    badgeTag: 'Spark · GS6',
+    description: 'Lộ trình chứng chỉ quốc tế Certiport: Cấp 1 học IC3 Spark (Level 1, 2, 3) và Cấp 2 học IC3 GS6 (Level 1, 2, 3).',
+    descriptionEn: 'Certiport IC3 track: Elementary IC3 Spark (Levels 1–3) & Middle School IC3 GS6 (Levels 1–3).',
+    availableGrades: [3, 4, 5, 6, 7, 8],
+    totalLessons: 44,
+    accentHex: '#0ea5e9',
+    highlights: ['Cấp 1: IC3 Spark Lv 1–3', 'Cấp 2: IC3 GS6 Lv 1–3', '44 bài chuẩn Certiport'],
+    highlightsEn: ['Elementary: IC3 Spark Lv 1–3', 'Middle: IC3 GS6 Lv 1–3', '44 Certiport-aligned lessons'],
+  },
 ];
+
+/** Format either a K-12 grade or an IC3 Spark / GS6 certification level label. */
+export function formatGradeOrLevelLabel(
+  grade: number,
+  subjectId: SubjectId,
+  lang: 'vi' | 'en' = 'vi'
+): string {
+  if (subjectId === 'intl-informatics') {
+    if (grade >= 3 && grade <= 5) return `IC3 Spark · Level ${grade - 2}`;
+    if (grade >= 6 && grade <= 8) return `IC3 GS6 · Level ${grade - 5}`;
+  }
+  return `${lang === 'en' ? 'Grade' : 'Lớp'} ${grade}`;
+}
 
 export function getSubjectMeta(id?: SubjectId): SubjectMeta {
   return SUBJECT_CATALOG.find((s) => s.id === id) || SUBJECT_CATALOG[0];
@@ -77,7 +104,9 @@ export function defaultGradeForLevel(level: SchoolLevel, subjectId: SubjectId): 
 }
 
 export function inferSubjectFromNodeId(nodeId: string): SubjectId {
-  return /^M\d+-/i.test(nodeId) ? 'math' : 'informatics';
+  if (/^M\d+-/i.test(nodeId)) return 'math';
+  if (/^IC3-/i.test(nodeId)) return 'intl-informatics';
+  return 'informatics';
 }
 
 export function getSubjectMasteryStats(
@@ -97,7 +126,9 @@ export function getSubjectMasteryStats(
 
   for (const [id, rec] of Object.entries(mastery || {})) {
     if (!rec) continue;
-    const belongs = allowedIds ? allowedIds.has(id) : /^([MG])\d+-/i.test(id) && inferSubjectFromNodeId(id) === subjectId;
+    const belongs = allowedIds
+      ? allowedIds.has(id)
+      : (/^([MG]\d+|IC3-[SG]\d)-/i.test(id)) && inferSubjectFromNodeId(id) === subjectId;
     if (!belongs) continue;
     if (rec.isCompleted) {
       completed += 1;
@@ -184,7 +215,9 @@ export async function loadSubjectEnDictionary(subjectId: SubjectId): Promise<Rec
   const mod =
     subjectId === 'informatics'
       ? await import('../../src/data/informatics.en.json')
-      : await import('../../src/data/math.en.json');
+      : subjectId === 'math'
+      ? await import('../../src/data/math.en.json')
+      : await import('../../src/data/intl-informatics.en.json');
   const dict = ((mod as { default?: Record<string, string> }).default || mod) as Record<string, string>;
   enDictCache.set(subjectId, dict);
   return dict;
@@ -231,8 +264,10 @@ export async function loadSubjectCurriculum(subjectId: SubjectId): Promise<Subje
     raw = await loader();
   } else if (subjectId === 'informatics') {
     raw = (await import('../../src/data/informatics.curriculum.json')) as unknown as RawCurriculumModule;
-  } else {
+  } else if (subjectId === 'math') {
     raw = (await import('../../src/data/math.curriculum.json')) as unknown as RawCurriculumModule;
+  } else {
+    raw = (await import('../../src/data/intl-informatics.curriculum.json')) as unknown as RawCurriculumModule;
   }
 
   const normalized: SubjectCurriculum = {

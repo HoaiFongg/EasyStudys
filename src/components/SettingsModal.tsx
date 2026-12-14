@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { CurriculumNode, Grade, UserProgressState } from '../../packages/domain/types';
+import { CurriculumNode, Grade, UserAccount, UserProgressState } from '../../packages/domain/types';
 import { countByTextbook, TextbookFilterId } from '../../packages/domain/curriculumFilter';
+import { AccountManager, DEFAULT_ADMIN_CREDENTIALS } from '../../packages/domain/account';
+import { LeitnerManager } from '../../packages/domain/mastery';
 import { LocalStorageAdapter } from '../../packages/domain/storage';
 import { PreferencesManager } from '../../packages/domain/preferences';
 import { useI18n } from '../i18nContext';
@@ -8,15 +10,18 @@ import { useTheme } from '../ThemeContext';
 import { AlertBanner, Button, ModalShell } from './ui';
 import { PixelLogo } from './PixelLogo';
 import { sound } from '../../packages/game-core/audio';
-import { Settings, Globe, BookOpen, Volume2, VolumeX, Share2, GraduationCap, Sliders, Info, Copy, Check, Upload, Play, Key, Plus, Sun, Moon, Monitor, AlertTriangle } from 'lucide-react';
+import { Settings, Globe, BookOpen, Volume2, VolumeX, Share2, GraduationCap, Sliders, Info, Copy, Check, Upload, Play, Key, Plus, Sun, Moon, Monitor, AlertTriangle, ShieldCheck, Trash2, RotateCcw, Unlock } from 'lucide-react';
 
-export type SettingsTabId = 'language' | 'textbook' | 'sound' | 'backup' | 'teacher' | 'accessibility' | 'about';
+export type SettingsTabId = 'language' | 'textbook' | 'sound' | 'backup' | 'teacher' | 'admin' | 'accessibility' | 'about';
 
 interface SettingsModalProps {
   progress: UserProgressState;
   selectedBook: TextbookFilterId;
   selectedGrade: Grade;
   nodes: CurriculumNode[];
+  isAdmin?: boolean;
+  currentAccountId?: string;
+  onSwitchAccountSuccess?: (account: UserAccount) => void;
   initialTab?: SettingsTabId;
   onSelectBook: (book: TextbookFilterId) => void;
   onImportSuccess: (newProgress: UserProgressState) => void;
@@ -28,6 +33,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   selectedBook,
   selectedGrade,
   nodes,
+  isAdmin = false,
+  currentAccountId,
+  onSwitchAccountSuccess,
   initialTab = 'language',
   onSelectBook,
   onImportSuccess,
@@ -37,6 +45,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const isEn = language === 'en';
   const { theme, setTheme } = useTheme();
   const [tab, setTab] = useState<SettingsTabId>(initialTab);
+  const [accountsList, setAccountsList] = useState<UserAccount[]>(() => AccountManager.getAccounts());
   const [isMuted, setIsMuted] = useState(() => sound.getMuted());
   const [prefs, setPrefs] = useState(() => PreferencesManager.getPreferences());
   const [copied, setCopied] = useState(false);
@@ -71,6 +80,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { id: 'sound', label: t('settings_nav_sound'), Icon: Volume2 },
     { id: 'backup', label: t('settings_nav_backup'), Icon: Share2 },
     { id: 'teacher', label: t('settings_nav_teacher'), Icon: GraduationCap },
+    ...(isAdmin ? [{ id: 'admin' as const, label: isEn ? 'Admin Control' : 'Quản trị Admin', Icon: ShieldCheck }] : []),
     { id: 'accessibility', label: t('settings_nav_accessibility'), Icon: Sliders },
     { id: 'about', label: t('settings_nav_about'), Icon: Info },
   ];
@@ -238,6 +248,130 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 ))}
               </div>
             </>
+          )}
+
+          {tab === 'admin' && isAdmin && (
+            <div className="space-y-4">
+              <div className="et-well rounded-xl p-4 border border-amber-500/30 bg-amber-500/[0.05] space-y-2">
+                <div className="flex items-center gap-2 text-xs font-bold text-amber-500">
+                  <ShieldCheck size={16} />
+                  <span>{isEn ? 'Administrator Full Access Controls' : 'Bảng điều khiển Toàn quyền Admin'}</span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {isEn
+                    ? 'Admin accounts bypass all lesson/grade locks across Informatics, Math, and IC3, and can manage all local accounts & progress.'
+                    : 'Tài khoản Admin tự động mở khóa toàn bộ bài học ở mọi môn/lớp, đồng thời quản lý toàn bộ tài khoản và tiến độ trên thiết bị.'}
+                </p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      const nextMastery = { ...progress.mastery };
+                      const now = Date.now();
+                      for (const n of nodes) {
+                        const prev = nextMastery[n.id] || LeitnerManager.createInitialRecord(n.id);
+                        nextMastery[n.id] = {
+                          ...prev,
+                          isCompleted: true,
+                          stars: 3,
+                          bestScore: 1,
+                          box: 4,
+                          lastReviewedAt: now,
+                        };
+                      }
+                      onImportSuccess({ ...progress, mastery: nextMastery, xp: Math.max(progress.xp, nodes.length * 100) });
+                      notify(isEn ? `Marked all ${nodes.length} lessons completed.` : `Đã mở & hoàn thành mẫu toàn bộ ${nodes.length} bài môn này.`);
+                    }}
+                  >
+                    <Unlock size={13} /> {isEn ? 'Complete Current Subject' : 'Hoàn thành mẫu môn hiện tại'}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      onImportSuccess({ ...progress, mastery: {}, xp: 0 });
+                      notify(isEn ? 'Reset current progress to 0.' : 'Đã đặt lại tiến độ về 0.');
+                    }}
+                  >
+                    <RotateCcw size={13} /> {isEn ? 'Reset Progress' : 'Đặt lại tiến độ'}
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                  {isEn ? `All Accounts on Device (${accountsList.length})` : `Quản lý tài khoản trên máy (${accountsList.length})`}
+                </div>
+                {accountsList.map((acc) => {
+                  const isRoot = acc.username.toLowerCase() === DEFAULT_ADMIN_CREDENTIALS.username;
+                  const accAdmin = AccountManager.isAdmin(acc);
+                  return (
+                    <div key={acc.id} className="et-well rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
+                          <span>{acc.fullName}</span>
+                          <span className="font-mono text-[10px] text-[var(--accent)]">@{acc.username}</span>
+                          {accAdmin && (
+                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">ADMIN</span>
+                          )}
+                          {acc.id === currentAccountId && (
+                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">{isEn ? 'Active' : 'Đang dùng'}</span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[var(--text-muted)]">
+                          {t('grade_prefix')} {acc.grade} · {acc.progress.xp} XP · {Object.values(acc.progress.mastery).filter((m) => m.isCompleted).length} {t('lessons_suffix')}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {!isRoot && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              const nextRole = accAdmin ? 'student' : 'admin';
+                              AccountManager.setAccountRole(acc.id, nextRole);
+                              setAccountsList(AccountManager.getAccounts());
+                              notify(isEn ? `Updated role for @${acc.username}` : `Đã đổi quyền @${acc.username} thành ${nextRole.toUpperCase()}`);
+                            }}
+                          >
+                            {accAdmin ? (isEn ? 'Set Student' : 'Hạ Student') : (isEn ? 'Make Admin' : 'Cấp Admin')}
+                          </Button>
+                        )}
+                        {acc.id !== currentAccountId && onSwitchAccountSuccess && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                              AccountManager.setActiveAccountId(acc.id);
+                              onSwitchAccountSuccess(acc);
+                              notify(isEn ? `Switched to @${acc.username}` : `Đã chuyển sang @${acc.username}`);
+                            }}
+                          >
+                            {isEn ? 'Impersonate' : 'Đăng nhập vào'}
+                          </Button>
+                        )}
+                        {!isRoot && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (window.confirm(`${isEn ? 'Delete' : 'Xóa'} "@${acc.username}"?`)) {
+                                AccountManager.deleteAccount(acc.id);
+                                setAccountsList(AccountManager.getAccounts());
+                              }
+                            }}
+                            className="p-1.5 text-[var(--text-muted)] hover:text-rose-500 cursor-pointer"
+                            title={isEn ? 'Delete account' : 'Xóa tài khoản'}
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           )}
 
           {tab === 'accessibility' && (

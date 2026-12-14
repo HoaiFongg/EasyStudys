@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import katex from 'katex';
 import curriculumData from './data/informatics.curriculum.json';
 import mathCurriculumData from './data/math.curriculum.json';
+import intlCurriculumData from './data/intl-informatics.curriculum.json';
 
 describe('EasyTin Curriculum Schema & Data Integrity', () => {
   it('should contain all 3 primary worlds', () => {
@@ -240,6 +241,41 @@ describe('EasyTin GDPT 2018 Mathematics Curriculum Integrity (Grades 1–12)', (
         expect(cfg.codeLines.some((l: any) => l.isBug)).toBe(true);
       }
 
+      for (const q of node.lesson_data.quiz) {
+        expect(q.options.length).toBeGreaterThanOrEqual(2);
+        expect(q.answer).toBeGreaterThanOrEqual(0);
+        expect(q.answer).toBeLessThan(q.options.length);
+      }
+    }
+  });
+
+  it('should validate International Informatics (IC3 Spark & GS6) schema across all 44 lessons', () => {
+    expect(intlCurriculumData.worlds).toHaveLength(2);
+    expect(intlCurriculumData.worlds.map((w) => w.id)).toEqual(['ic3-spark', 'ic3-gs6']);
+    expect(intlCurriculumData.nodes).toHaveLength(44);
+
+    const byId = new Map(intlCurriculumData.nodes.map((n) => [n.id, n]));
+    for (const grade of [3, 4, 5, 6, 7, 8]) {
+      const expected = grade >= 7 ? 8 : 7;
+      expect(intlCurriculumData.nodes.filter((n) => n.grade === grade)).toHaveLength(expected);
+    }
+
+    for (const node of intlCurriculumData.nodes) {
+      expect(node.id).toMatch(/^IC3-[SG][1-3]-0[1-8]$/);
+      expect(node.grade).toBeGreaterThanOrEqual(3);
+      expect(node.grade).toBeLessThanOrEqual(8);
+      expect(node.title).toBeTruthy();
+      expect(node.lesson_data.hook).toBeTruthy();
+      expect(node.lesson_data.concept.summary).toBeTruthy();
+      expect(node.lesson_data.concept.key_points.length).toBeGreaterThan(0);
+      expect(node.lesson_data.theory?.overview).toBeTruthy();
+      expect(node.lesson_data.theory?.sections.length).toBeGreaterThanOrEqual(2);
+      expect(node.lesson_data.practice?.mission?.steps.length).toBeGreaterThanOrEqual(3);
+      expect(node.lesson_data.quiz.length).toBeGreaterThanOrEqual(2);
+
+      for (const prereq of node.prerequisites) {
+        expect(byId.has(prereq)).toBe(true);
+      }
       for (const q of node.lesson_data.quiz) {
         expect(q.options.length).toBeGreaterThanOrEqual(2);
         expect(q.answer).toBeGreaterThanOrEqual(0);

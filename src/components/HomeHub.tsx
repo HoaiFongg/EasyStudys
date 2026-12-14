@@ -10,9 +10,10 @@ import {
   SUBJECT_CATALOG,
   clampGradeForSubject,
   defaultGradeForLevel,
+  formatGradeOrLevelLabel,
   getSubjectMasteryStats,
 } from '../../packages/domain/subjects';
-import { SchoolLevel } from '../../packages/domain/curriculumFilter';
+import { getGradesForLevel, SchoolLevel } from '../../packages/domain/curriculumFilter';
 import { getRankTitle } from '../../packages/domain/account';
 import { useI18n } from '../i18nContext';
 import { Button } from './ui';
@@ -26,6 +27,7 @@ import {
   Box,
   Calculator,
   CheckCircle2,
+  Globe,
   GraduationCap,
   Laptop,
   Layers,
@@ -85,7 +87,14 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       <section className="et-surface rounded-2xl p-5 sm:p-8 relative overflow-hidden">
         <div
           className="absolute -top-24 -right-16 w-72 h-72 rounded-full pointer-events-none opacity-25 blur-3xl"
-          style={{ backgroundColor: selectedSubject === 'math' ? '#6366f1' : '#10b981' }}
+          style={{
+            backgroundColor:
+              selectedSubject === 'math'
+                ? '#6366f1'
+                : selectedSubject === 'intl-informatics'
+                  ? '#0ea5e9'
+                  : '#10b981',
+          }}
         />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex-1 space-y-3">
@@ -203,10 +212,11 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       </section>
 
       {/* Main Subject Selection Cards */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
         {SUBJECT_CATALOG.map((subj) => {
           const isMath = subj.id === 'math';
-          const Icon = isMath ? Calculator : Laptop;
+          const isIntl = subj.id === 'intl-informatics';
+          const Icon = isMath ? Calculator : isIntl ? Globe : Laptop;
           const stats = getSubjectMasteryStats(progress.mastery, subj.id, loadedNodesBySubject[subj.id]);
           const targetGrade = clampGradeForSubject(progress.selectedGrade, subj.id);
           const dueCount = dueCountBySubject[subj.id] || 0;
@@ -258,9 +268,11 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                         </span>
                       </div>
                       <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                        {isEn
-                          ? 'KNTT · Kite · Creative Horizons'
-                          : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
+                        {isIntl
+                          ? 'Certiport IC3 Spark & IC3 GS6'
+                          : isEn
+                            ? 'KNTT · Kite · Creative Horizons'
+                            : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
                       </p>
                     </div>
                   </div>
@@ -294,7 +306,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                       </span>
                     ))}
                     <span className="px-2.5 py-1 rounded-lg et-well text-[11px] font-mono text-[var(--text-muted)]">
-                      {isMath ? <MathText text="$a^2+b^2=c^2$" /> : 'def solve(x):'}
+                      {isMath ? <MathText text="$a^2+b^2=c^2$" /> : isIntl ? 'IC3 Spark · GS6' : 'def solve(x):'}
                     </span>
                   </div>
                 </div>
@@ -333,8 +345,13 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <div className="space-y-3 pt-1">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] text-[var(--text-muted)] mr-1">{t('home_quick_level_label')}</span>
-                  {LEVELS.map((lvl) => {
+                  {LEVELS.filter((lvl) => getGradesForLevel(lvl, subj.availableGrades).length > 0).map((lvl) => {
                     const gradeInLvl = defaultGradeForLevel(lvl, subj.id);
+                    const lvlDisplay = isIntl
+                      ? lvl === 'elementary'
+                        ? 'IC3 Spark (Lv 1–3)'
+                        : 'IC3 GS6 (Lv 1–3)'
+                      : `${levelLabel(lvl)} (${t('grade_prefix')} ${gradeInLvl}+)`;
                     return (
                       <button
                         key={lvl}
@@ -345,7 +362,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                         }}
                         className="px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
                       >
-                        {levelLabel(lvl)} ({t('grade_prefix')} {gradeInLvl}+)
+                        {lvlDisplay}
                       </button>
                     );
                   })}
@@ -362,8 +379,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     style={{ backgroundColor: subj.accentHex }}
                   >
                     <span>
-                      {stats.completed > 0 ? t('home_continue_subject') : t('home_enter_subject')} · {t('grade_prefix')}{' '}
-                      {targetGrade}
+                      {stats.completed > 0 ? t('home_continue_subject') : t('home_enter_subject')} ·{' '}
+                      {formatGradeOrLevelLabel(targetGrade, subj.id, language)}
                     </span>
                     <ArrowRight size={16} />
                   </button>

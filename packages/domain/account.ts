@@ -1,4 +1,4 @@
-import { AvatarOption, Grade, SubjectId, UserAccount, UserProgressState } from './types';
+import { AccountRole, AvatarOption, Grade, SubjectId, UserAccount, UserProgressState } from './types';
 import { createDefaultProgress } from './storage';
 
 export const AVATAR_OPTIONS: AvatarOption[] = [
@@ -64,6 +64,12 @@ export function getRankTitle(
   const isElem = grade <= 5;
   const isMid = grade >= 6 && grade <= 9;
   if (lang === 'en') {
+    if (subjectId === 'intl-informatics') {
+      if (xp < 300) return isElem ? 'IC3 Spark Starter' : 'IC3 GS6 Candidate';
+      if (xp < 1000) return isElem ? 'IC3 Spark Explorer' : 'IC3 GS6 Practitioner';
+      if (xp < 2500) return isElem ? 'IC3 Spark Achiever' : 'IC3 GS6 Specialist';
+      return isElem ? 'IC3 Spark Champion' : 'IC3 GS6 Master';
+    }
     if (subjectId === 'math') {
       if (xp < 300) return isElem ? 'Math Sprout' : 'Problem Starter';
       if (xp < 1000) return isElem ? 'Number Explorer' : 'Algebra Seeker';
@@ -76,6 +82,12 @@ export function getRankTitle(
     if (xp < 2500) return isElem ? 'Digital Knight' : isMid ? 'Code Warrior' : 'Algorithm Engineer';
     if (xp < 5000) return isElem ? 'Bug Hunter' : isMid ? 'Algorithm Expert' : 'Systems Architect';
     return isElem ? 'Informatics Champion' : 'Digital Ambassador';
+  }
+  if (subjectId === 'intl-informatics') {
+    if (xp < 300) return isElem ? 'Khởi đầu IC3 Spark' : 'Khởi đầu IC3 GS6';
+    if (xp < 1000) return isElem ? 'Công dân Số IC3 Spark' : 'Thực hành IC3 GS6';
+    if (xp < 2500) return isElem ? 'Chinh phục IC3 Spark' : 'Chuyên viên IC3 GS6';
+    return isElem ? 'Quán quân IC3 Spark' : 'Bậc thầy IC3 GS6';
   }
   if (subjectId === 'math') {
     if (xp < 300) return isElem ? 'Mầm non Toán học' : 'Khởi đầu Tư duy';
@@ -91,7 +103,55 @@ export function getRankTitle(
   return isElem ? 'Đại hiệp Tin học' : 'Đại sứ Tri thức Số';
 }
 
+export const DEFAULT_ADMIN_CREDENTIALS = {
+  username: 'admin',
+  password: 'admin123',
+  fullName: 'Quản trị viên EasyLearn',
+} as const;
+
 export class AccountManager {
+  static isAdmin(account?: UserAccount | null): boolean {
+    return account?.role === 'admin';
+  }
+
+  static ensureDefaultAdmin(): UserAccount {
+    const accounts = this.getAccounts();
+    const existing = accounts.find((a) => a.username.toLowerCase() === DEFAULT_ADMIN_CREDENTIALS.username);
+    if (existing) {
+      if (existing.role !== 'admin') {
+        existing.role = 'admin';
+        this.saveAccounts(accounts);
+      }
+      return existing;
+    }
+
+    const now = new Date().toISOString();
+    const avatarId = resolveMascotId('owl_scholar');
+    const avatarChoice = AVATAR_OPTIONS.find((a) => a.id === avatarId) || AVATAR_OPTIONS[0];
+    const initialProgress = createDefaultProgress(8);
+    initialProgress.nickname = DEFAULT_ADMIN_CREDENTIALS.fullName;
+    initialProgress.avatar = { base: avatarId, hat: 'explorer_cap', color: avatarChoice.badgeColor };
+
+    const adminAccount: UserAccount = {
+      id: 'usr_admin_root',
+      username: DEFAULT_ADMIN_CREDENTIALS.username,
+      passwordHash: hashPassword(DEFAULT_ADMIN_CREDENTIALS.password),
+      role: 'admin',
+      fullName: DEFAULT_ADMIN_CREDENTIALS.fullName,
+      grade: 8,
+      schoolName: 'EasyLearn System',
+      className: 'Administrator',
+      avatarId,
+      createdAt: now,
+      lastLoginAt: now,
+      progress: initialProgress,
+    };
+
+    accounts.unshift(adminAccount);
+    this.saveAccounts(accounts);
+    return adminAccount;
+  }
+
   static clearAll(): void {
     storageOp('rm', STORAGE_ACCOUNTS_KEY);
     storageOp('rm', STORAGE_ACTIVE_USER_KEY);
@@ -164,6 +224,7 @@ export class AccountManager {
       id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       username,
       passwordHash: hashPassword(password),
+      role: 'student',
       fullName,
       grade: params.grade,
       schoolName: params.schoolName?.trim() || undefined,
@@ -251,7 +312,23 @@ export class AccountManager {
     return { success: true, account };
   }
 
+  static setAccountRole(accountId: string, role: AccountRole): { success: boolean; account?: UserAccount; error?: string } {
+    const accounts = this.getAccounts();
+    const account = accounts.find((a) => a.id === accountId);
+    if (!account) return { success: false, error: 'Không tìm thấy tài khoản.' };
+    if (account.username.toLowerCase() === DEFAULT_ADMIN_CREDENTIALS.username && role !== 'admin') {
+      return { success: false, error: 'Không thể hạ quyền tài khoản Admin gốc.' };
+    }
+    account.role = role;
+    this.saveAccounts(accounts);
+    return { success: true, account };
+  }
+
   static deleteAccount(accountId: string): void {
+    const target = this.getAccounts().find((a) => a.id === accountId);
+    if (target?.username.toLowerCase() === DEFAULT_ADMIN_CREDENTIALS.username) {
+      return; // Bảo vệ tài khoản Admin gốc
+    }
     this.saveAccounts(this.getAccounts().filter((a) => a.id !== accountId));
     if (this.getActiveAccountId() === accountId) this.setActiveAccountId(null);
   }

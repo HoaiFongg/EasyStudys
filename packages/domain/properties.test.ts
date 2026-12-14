@@ -423,12 +423,12 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
 
   // Multi-Subject Registry & Grade 1-12 Support
   it('[Multi-Subject] clampGradeForSubject & getGradesForLevel respect subject bounds', () => {
-    expect(SUBJECT_CATALOG.map((s) => s.id)).toEqual(['informatics', 'math']);
+    expect(SUBJECT_CATALOG.map((s) => s.id)).toEqual(['informatics', 'math', 'intl-informatics']);
 
     fc.assert(
       fc.property(
         fc.integer({ min: 1, max: 12 }) as fc.Arbitrary<Grade>,
-        fc.constantFrom<SubjectId>('informatics', 'math'),
+        fc.constantFrom<SubjectId>('informatics', 'math', 'intl-informatics'),
         (grade, subject) => {
           const meta = getSubjectMeta(subject);
           const clamped = clampGradeForSubject(grade, subject);
@@ -667,8 +667,8 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
 
   // Bilingual curriculum translation integrity: English mode covers worlds, titles, theory,
   // worked examples, quizzes, and game prompts while preserving IDs and gradable answers.
-  it('[i18nCurriculum] loadLocalizedSubjectCurriculum translates Informatics & Math EN completely', async () => {
-    for (const subject of ['informatics', 'math'] as SubjectId[]) {
+  it('[i18nCurriculum] loadLocalizedSubjectCurriculum translates Informatics, Math & IC3 EN completely', async () => {
+    for (const subject of ['informatics', 'math', 'intl-informatics'] as SubjectId[]) {
       const viCurr = await loadLocalizedSubjectCurriculum(subject, 'vi');
       const enCurr = await loadLocalizedSubjectCurriculum(subject, 'en');
 

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { CurriculumNode, CurriculumWorld, Grade, NodeMasteryRecord, SubjectId } from '../../packages/domain/types';
 import { AccountManager, AVATAR_OPTIONS, getAvatarRole } from '../../packages/domain/account';
 import { LeitnerManager } from '../../packages/domain/mastery';
-import { getSubjectMeta, SUBJECT_CATALOG } from '../../packages/domain/subjects';
+import { formatGradeOrLevelLabel, getSubjectMeta } from '../../packages/domain/subjects';
 import {
   filterAndGroupNodes,
   getFirstLessonOfGrade,
@@ -35,14 +35,13 @@ import {
   Award,
   Sparkles,
   Eye,
-  Calculator,
-  Laptop,
   Settings,
 } from 'lucide-react';
 
 interface WorldMapProps {
   selectedSubject: SubjectId;
   selectedBook: TextbookFilterId;
+  isAdmin?: boolean;
   onSelectSubject: (subject: SubjectId) => void;
   currentWorld: CurriculumWorld;
   selectedGrade: Grade;
@@ -82,6 +81,11 @@ const SUBJECT_QUOTES: Record<'vi' | 'en', Record<SubjectId, string[]>> = {
       'Mỗi bài toán là một trò chơi rèn luyện trí tuệ sắc bén từ Lớp 1 đến Lớp 12.',
       'Đừng học vẹt công thức — hãy nhìn ví dụ trực quan và tự kiểm nghiệm từng bước!',
     ],
+    'intl-informatics': [
+      'Chuẩn bị vững chắc kỹ năng số toàn cầu theo chuẩn Certiport IC3 Spark & IC3 GS6!',
+      'Từ làm chủ máy tính, bộ công cụ văn phòng đến an toàn mạng và công dân số.',
+      'Mỗi cấp độ IC3 là một cột mốc chứng nhận năng lực Tin học Quốc tế của bạn!',
+    ],
   },
   en: {
     informatics: [
@@ -93,6 +97,11 @@ const SUBJECT_QUOTES: Record<'vi' | 'en', Record<SubjectId, string[]>> = {
       'Master math through visual diagrams, worked examples, and hands-on practice!',
       'Every math problem builds sharp analytical thinking from Grade 1 to Grade 12.',
       'Skip rote memorization — inspect the diagram and verify every step yourself!',
+    ],
+    'intl-informatics': [
+      'Build global digital literacy aligned with Certiport IC3 Spark & IC3 GS6 standards!',
+      'Master computing fundamentals, key applications, and responsible digital citizenship.',
+      'Every IC3 level brings you closer to international digital certification!',
     ],
   },
 };
@@ -139,7 +148,7 @@ const MappingBox: React.FC<{ node: CurriculumNode; selectedBook: TextbookFilterI
 export const WorldMap: React.FC<WorldMapProps> = ({
   selectedSubject,
   selectedBook,
-  onSelectSubject,
+  isAdmin = false,
   currentWorld,
   selectedGrade,
   nodes,
@@ -173,8 +182,17 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const subjectShort = isEn ? subjectMeta.nameEn : subjectMeta.shortName;
   const level = getSchoolLevelForGrade(selectedGrade);
   const gradesInLevel = getGradesForLevel(level, subjectMeta.availableGrades);
-  const levelLabel =
-    level === 'elementary' ? t('level_elementary_full') : level === 'middle' ? t('level_middle_full') : t('level_high_full');
+  const isIntl = selectedSubject === 'intl-informatics';
+  const levelLabel = isIntl
+    ? level === 'elementary'
+      ? (isEn ? 'Elementary · IC3 Spark' : 'Cấp 1 · IC3 Spark')
+      : (isEn ? 'Middle School · IC3 GS6' : 'Cấp 2 · IC3 GS6')
+    : level === 'elementary'
+      ? t('level_elementary_full')
+      : level === 'middle'
+        ? t('level_middle_full')
+        : t('level_high_full');
+  const selectedGradeLabel = formatGradeOrLevelLabel(selectedGrade, selectedSubject, language);
   const mascotId = AccountManager.getActiveAccount()?.avatarId || 'tin_bot';
   const mascot = AVATAR_OPTIONS.find((a) => a.id === mascotId) || AVATAR_OPTIONS[0];
   const quotes = SUBJECT_QUOTES[language][selectedSubject];
@@ -190,12 +208,12 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const gradeThreeStars = gradeNodes.filter((n) => mastery[n.id]?.stars === 3).length;
   const masteryPct = LeitnerManager.calculateMasteryPercentage(mastery, gradeNodes.length, gradeNodes.map((n) => n.id));
   const nextLesson =
-    gradeNodes.find((n) => !mastery[n.id]?.isCompleted && !isNodeLocked(n, gradeNodes, mastery)) ||
+    gradeNodes.find((n) => !mastery[n.id]?.isCompleted && !isNodeLocked(n, gradeNodes, mastery, isAdmin)) ||
     firstLesson ||
     gradeNodes[0];
 
   const getLockLabel = (node: CurriculumNode) => {
-    const lockState = getNodeLockState(node, gradeNodes, mastery);
+    const lockState = getNodeLockState(node, gradeNodes, mastery, isAdmin);
     const label =
       lockState.reason === 'first-lesson'
         ? t('wm_locked_first')
@@ -212,30 +230,46 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   const countIn = (gs: Grade[]) => nodes.filter((n) => gs.includes(n.grade as Grade)).length;
 
   const levels = [
-    {
-      id: 'elementary' as const,
-      grade: elemGrades[0] || (3 as Grade),
-      title: t('level_elementary_full'),
-      range: `${t('grade_prefix')} ${elemGrades[0]}–${elemGrades[elemGrades.length - 1]}`,
-      sub: `${countIn(elemGrades)} ${t('lessons_suffix')} · ${t('wm_series_count')}`,
-      icon: <PixelElementaryIcon size={24} />,
-    },
-    {
-      id: 'middle' as const,
-      grade: midGrades[0] || (6 as Grade),
-      title: t('level_middle_full'),
-      range: `${t('grade_prefix')} 6–9`,
-      sub: `${countIn(midGrades)} ${t('lessons_suffix')} · ${t('wm_series_count')}`,
-      icon: <PixelMiddleSchoolIcon size={24} />,
-    },
-    {
-      id: 'high' as const,
-      grade: highGrades[0] || (10 as Grade),
-      title: t('level_high_full'),
-      range: `${t('grade_prefix')} 10–12`,
-      sub: `${countIn(highGrades)} ${t('lessons_suffix')} · ${t('wm_series_count')}`,
-      icon: <PixelHighSchoolIcon size={24} />,
-    },
+    ...(elemGrades.length > 0
+      ? [
+          {
+            id: 'elementary' as const,
+            grade: elemGrades[0],
+            title: isIntl ? (isEn ? 'Elementary · IC3 Spark' : 'Cấp 1 · IC3 Spark') : t('level_elementary_full'),
+            range: isIntl ? 'Level 1–3' : `${t('grade_prefix')} ${elemGrades[0]}–${elemGrades[elemGrades.length - 1]}`,
+            sub: isIntl
+              ? `${countIn(elemGrades)} ${t('lessons_suffix')} · IC3 Spark`
+              : `${countIn(elemGrades)} ${t('lessons_suffix')} · ${t('wm_series_count')}`,
+            icon: <PixelElementaryIcon size={24} />,
+          },
+        ]
+      : []),
+    ...(midGrades.length > 0
+      ? [
+          {
+            id: 'middle' as const,
+            grade: midGrades[0],
+            title: isIntl ? (isEn ? 'Middle School · IC3 GS6' : 'Cấp 2 · IC3 GS6') : t('level_middle_full'),
+            range: isIntl ? 'Level 1–3' : `${t('grade_prefix')} ${midGrades[0]}–${midGrades[midGrades.length - 1]}`,
+            sub: isIntl
+              ? `${countIn(midGrades)} ${t('lessons_suffix')} · IC3 GS6`
+              : `${countIn(midGrades)} ${t('lessons_suffix')} · ${t('wm_series_count')}`,
+            icon: <PixelMiddleSchoolIcon size={24} />,
+          },
+        ]
+      : []),
+    ...(highGrades.length > 0
+      ? [
+          {
+            id: 'high' as const,
+            grade: highGrades[0],
+            title: t('level_high_full'),
+            range: `${t('grade_prefix')} ${highGrades[0]}–${highGrades[highGrades.length - 1]}`,
+            sub: `${countIn(highGrades)} ${t('lessons_suffix')} · ${t('wm_series_count')}`,
+            icon: <PixelHighSchoolIcon size={24} />,
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -247,51 +281,32 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             <GraduationCap size={14} className="text-[var(--accent)]" /> {t('wm_materials')} {subjectTitle}
           </span>
           <ChevronRight size={12} /> <span>{levelLabel}</span>
-          <ChevronRight size={12} /> <span className="font-semibold text-[var(--accent)]">{subjectTitle} · {t('grade_prefix')} {selectedGrade}</span>
+          <ChevronRight size={12} /> <span className="font-semibold text-[var(--accent)]">{subjectTitle} · {selectedGradeLabel}</span>
           <ChevronRight size={12} />
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onOpenTextbookSettings?.();
-            }}
-            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg et-well hover:border-[var(--accent-border)] text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors cursor-pointer"
-          >
-            <BookOpen size={12} />
-            <span>{BOOK_LABELS[language][selectedBook]}</span>
-            {onOpenTextbookSettings && (
-              <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[var(--accent)]">
-                · <Settings size={10} /> {t('wm_change_book')}
-              </span>
-            )}
-          </button>
+          {isIntl ? (
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg et-well text-[var(--text-secondary)]">
+              <BookOpen size={12} />
+              <span>Certiport IC3 Spark & GS6</span>
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenTextbookSettings?.();
+              }}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg et-well hover:border-[var(--accent-border)] text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+            >
+              <BookOpen size={12} />
+              <span>{BOOK_LABELS[language][selectedBook]}</span>
+              {onOpenTextbookSettings && (
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-mono text-[var(--accent)]">
+                  · <Settings size={10} /> {t('wm_change_book')}
+                </span>
+              )}
+            </button>
+          )}
         </nav>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          {SUBJECT_CATALOG.map((subj) => {
-            const active = selectedSubject === subj.id;
-            const Icon = subj.id === 'math' ? Calculator : Laptop;
-            return (
-              <button
-                key={subj.id}
-                type="button"
-                onClick={() => { sound.playClick(); onSelectSubject(subj.id); }}
-                className={`px-3 py-1.5 rounded-xl border text-xs flex items-center gap-2 transition-all cursor-pointer ${
-                  active
-                    ? 'bg-[var(--accent-soft)] border-[var(--accent-border)] text-[var(--accent)] font-semibold shadow-sm'
-                    : 'et-well text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <Icon size={14} />
-                <span>{isEn ? subj.nameEn : subj.name}</span>
-                <span className="text-[10px] font-mono opacity-80">{isEn ? `G${subj.availableGrades[0]}–${subj.availableGrades[subj.availableGrades.length - 1]}` : subj.badgeTag}</span>
-              </button>
-            );
-          })}
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-xl border border-dashed border-[var(--border-subtle)] text-[var(--text-muted)] hidden sm:inline">
-            {t('wm_upcoming')}
-          </span>
-        </div>
       </div>
 
       {/* Bento Hero + Grade Telemetry */}
@@ -304,7 +319,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                 <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" /> {subjectTitle} · {currentWorld.name}
               </div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
-                {subjectTitle} · {t('grade_prefix')} {selectedGrade}{' '}
+                {subjectTitle} · {selectedGradeLabel}{' '}
                 <span className="text-sm font-normal text-[var(--text-muted)]">({gradeNodes.length} {t('lessons_count')})</span>
               </h1>
               <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl">{currentWorld.description}</p>
@@ -333,7 +348,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
         <div className="xl:col-span-4 et-surface rounded-2xl p-5 flex flex-col justify-between gap-3">
           <div className="flex items-center justify-between">
             <div>
-              <div className="text-xs text-[var(--text-muted)]">{t('wm_progress')} {subjectShort} · {t('grade_prefix')} {selectedGrade}</div>
+              <div className="text-xs text-[var(--text-muted)]">{t('wm_progress')} {subjectShort} · {selectedGradeLabel}</div>
               <div className="text-2xl font-bold font-mono tabular-nums text-[var(--accent)]">{masteryPct}%</div>
             </div>
             <div className="p-2.5 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-border)] text-[var(--accent)]"><Award size={20} /></div>
@@ -345,7 +360,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             {[
               { val: `${gradeDone}/${gradeNodes.length}`, lbl: t('wm_completed'), cls: '' },
               { val: gradeThreeStars, lbl: t('wm_three_stars'), cls: 'text-amber-500' },
-              { val: isEn ? '3 Series' : '3 SGK', lbl: 'KNTT·CD·CTST', cls: 'text-sky-500' },
+              { val: isIntl ? 'IC3' : isEn ? '3 Series' : '3 SGK', lbl: isIntl ? 'Spark · GS6' : 'KNTT·CD·CTST', cls: 'text-sky-500' },
             ].map((s) => (
               <div key={s.lbl} className="et-well rounded-lg p-2">
                 <div className={`font-mono font-bold text-sm ${s.cls}`}>{s.val}</div>
@@ -358,7 +373,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
       {/* Level & Grade Navigation */}
       <div className="et-surface rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className={`grid grid-cols-1 ${levels.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-3`}>
           {levels.map((lv) => {
             const active = level === lv.id;
             return (
@@ -392,7 +407,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                 }`}
               >
-                <span>{t('grade_prefix')} {g}</span>
+                <span>{formatGradeOrLevelLabel(g, selectedSubject, language)}</span>
                 <span className={`text-[10px] font-mono px-1.5 rounded ${selectedGrade === g ? 'bg-white/20' : 'bg-[var(--bg-surface)] text-[var(--text-muted)]'}`}>
                   {nodes.filter((n) => n.grade === g).length}
                 </span>
@@ -427,7 +442,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
         </div>
       )}
 
-      {!loadingSubject && firstLesson && !firstLessonDone && gradeNodes.length > 1 && (
+      {!loadingSubject && !isAdmin && firstLesson && !firstLessonDone && gradeNodes.length > 1 && (
         <div className="et-surface rounded-2xl p-4 border-[var(--accent-border)] bg-[var(--accent-soft)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-xl bg-[var(--bg-surface)] border border-[var(--accent-border)] text-[var(--accent)] shrink-0 mt-0.5">
@@ -488,70 +503,124 @@ export const WorldMap: React.FC<WorldMapProps> = ({
           ))}
         </div>
       ) : groupedNodes.length > 0 ? (
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-6">
           {groupedNodes.map((group, gIdx) => {
             const doneCount = group.items.filter((it) => mastery[it.id]?.isCompleted).length;
             const allDone = doneCount === group.items.length;
+            const topicPct = group.items.length > 0 ? Math.round((doneCount / group.items.length) * 100) : 0;
             return (
-              <section key={group.domain} className="et-surface rounded-2xl overflow-hidden">
-                <div className="px-4 sm:px-5 py-3 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`p-2 rounded-lg ${allDone ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border border-[var(--border-subtle)]'}`}>
-                      <FolderOpen size={16} />
+              <section key={group.domain} className="et-surface rounded-2xl overflow-hidden border border-[var(--border-subtle)] shadow-sm">
+                <div className="relative px-4 sm:px-6 py-4 border-b border-[var(--border-subtle)] bg-gradient-to-r from-[var(--accent-soft)] via-[var(--bg-subtle)] to-[var(--bg-subtle)] flex items-center justify-between gap-3 flex-wrap">
+                  <div className="absolute inset-y-0 left-0 w-1.5 bg-[var(--accent)]" />
+                  <div className="flex items-center gap-3.5 pl-1">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-surface)] text-[var(--accent)] border border-[var(--accent-border)] shadow-sm flex items-center justify-center shrink-0">
+                      <FolderOpen size={18} />
                     </div>
-                    <div>
-                      <h2 className="font-semibold text-sm">{group.domain}</h2>
-                      <div className="text-[11px] text-[var(--text-muted)]">{t('wm_topic_prefix')} {gIdx + 1} · {group.items.length} {t('lessons_count')}</div>
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-[var(--accent)] text-white shadow-xs">
+                          {t('wm_topic_prefix')} {gIdx + 1}
+                        </span>
+                        <span className="text-[11px] font-medium text-[var(--text-muted)]">
+                          {group.items.length} {t('lessons_count')}
+                        </span>
+                      </div>
+                      <h2 className="font-bold text-sm sm:text-base text-[var(--text-primary)] tracking-tight">{group.domain}</h2>
                     </div>
                   </div>
-                  <span className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${allDone ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]' : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]'}`}>
-                    <CheckCircle2 size={12} /> {doneCount}/{group.items.length} {t('wm_done_count')}
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <div className="hidden sm:flex items-center gap-2">
+                      <div className="w-24 h-2 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] overflow-hidden">
+                        <div className="h-full bg-[var(--accent)] transition-all duration-300" style={{ width: `${topicPct}%` }} />
+                      </div>
+                      <span className="text-[11px] font-mono font-semibold text-[var(--text-muted)]">{topicPct}%</span>
+                    </div>
+                    <span className={`text-xs font-mono font-semibold px-3 py-1 rounded-full border flex items-center gap-1.5 shadow-xs ${allDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border-[var(--border-subtle)]'}`}>
+                      <CheckCircle2 size={13} className={allDone ? 'text-emerald-500' : 'text-[var(--accent)]'} /> {doneCount}/{group.items.length} {t('wm_done_count')}
+                    </span>
+                  </div>
                 </div>
 
                 {viewMode === 'list' ? (
-                  <div className="divide-y divide-[var(--border-subtle)]">
+                  <div className="p-3.5 sm:p-4 flex flex-col gap-3 bg-[var(--bg-canvas)]/40">
                     {group.items.map((node, idx) => {
                       const rec = mastery[node.id];
                       const completed = rec?.isCompleted || false;
                       const { locked, label: lockLabel } = getLockLabel(node);
                       const hasVisual = node.lesson_data.theory?.sections?.some((s) => Boolean(s.visual)) || node.lesson_data.theory?.worked_examples?.some((e) => Boolean(e.visual));
                       const hasExamples = Boolean(node.lesson_data.theory?.worked_examples?.length);
+                      const hasMapping = Boolean(node.textbook_mapping);
+                      const quizCount = node.lesson_data.quiz?.length || 0;
 
                       return (
-                        <div key={node.id} className={`p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${completed ? 'bg-[var(--accent-soft)]/50' : 'hover:bg-[var(--bg-subtle)]'} ${locked ? 'opacity-60' : ''}`}>
-                          <div className="flex items-start gap-3 flex-1 min-w-0">
-                            <div className="shrink-0 flex flex-col items-center pt-0.5 gap-1">
-                              <span className={`text-xs font-mono font-semibold px-2 py-0.5 rounded border ${completed ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]' : 'et-well'}`}>{t('wm_lesson_prefix')} {idx + 1}</span>
+                        <div
+                          key={node.id}
+                          className={`group rounded-xl border p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 transition-all ${
+                            completed
+                              ? 'bg-[var(--accent-soft)]/40 border-[var(--accent-border)]'
+                              : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--accent-border)] hover:shadow-md'
+                          } ${locked ? 'opacity-65' : ''}`}
+                        >
+                          <div className="flex items-start gap-3.5 flex-1 min-w-0">
+                            <div className="shrink-0 flex flex-col items-center gap-1.5">
+                              <div
+                                className={`w-11 h-11 rounded-xl flex flex-col items-center justify-center font-mono border shadow-xs ${
+                                  completed
+                                    ? 'bg-emerald-500 text-white border-emerald-600'
+                                    : locked
+                                      ? 'et-well text-[var(--text-muted)]'
+                                      : 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)] group-hover:bg-[var(--accent)] group-hover:text-white transition-colors'
+                                }`}
+                              >
+                                <span className="text-[9px] uppercase leading-none opacity-80">{t('wm_lesson_prefix')}</span>
+                                <span className="text-sm font-bold leading-tight">{String(idx + 1).padStart(2, '0')}</span>
+                              </div>
                               <StarStrip stars={rec?.stars || 0} size={11} />
                             </div>
-                            <div className="min-w-0 flex-1">
-                              <h3 onClick={() => !locked && onSelectNode(node)} className={`text-sm font-semibold leading-snug ${locked ? 'cursor-not-allowed' : 'cursor-pointer hover:text-[var(--accent)]'}`}>
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <h3
+                                onClick={() => !locked && onSelectNode(node)}
+                                className={`text-sm sm:text-[15px] font-bold leading-snug tracking-tight ${locked ? 'cursor-not-allowed' : 'cursor-pointer group-hover:text-[var(--accent)] transition-colors'}`}
+                              >
                                 <MathText text={node.title} />
                               </h3>
-                              <div className="flex items-center gap-2 mt-1.5 text-[10px] text-[var(--text-muted)] flex-wrap">
-                                <span className="px-2 py-0.5 rounded et-well text-[var(--text-secondary)]">{getTemplateLabel(node.template, language)}</span>
+                              {node.lesson_data.concept?.summary && (
+                                <p className="text-xs text-[var(--text-secondary)] line-clamp-1">
+                                  <MathText text={node.lesson_data.concept.summary} />
+                                </p>
+                              )}
+                              <div className="flex items-center gap-2 pt-1 text-[11px] text-[var(--text-muted)] flex-wrap">
+                                <span className="px-2.5 py-0.5 rounded-md bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)] font-medium">
+                                  {getTemplateLabel(node.template, language)}
+                                </span>
+                                {quizCount > 0 && (
+                                  <span className="px-2 py-0.5 rounded-md et-well font-mono text-[var(--text-secondary)]">
+                                    {quizCount} {isEn ? 'questions' : 'câu hỏi'}
+                                  </span>
+                                )}
                                 {hasVisual && (
-                                  <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-500 border border-sky-500/20 inline-flex items-center gap-1">
-                                    <Eye size={10} /> {t('wm_visual_badge')}
+                                  <span className="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-500 border border-sky-500/20 inline-flex items-center gap-1">
+                                    <Eye size={11} /> {t('wm_visual_badge')}
                                   </span>
                                 )}
                                 {hasExamples && (
-                                  <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 inline-flex items-center gap-1">
-                                    <Sparkles size={10} /> {t('wm_examples_badge')}
+                                  <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-500 border border-amber-500/20 inline-flex items-center gap-1">
+                                    <Sparkles size={11} /> {t('wm_examples_badge')}
                                   </span>
                                 )}
-                                <span className="font-mono flex items-center gap-1"><Clock size={10} /> ~{node.estimated_minutes}{isEn ? 'm' : 'p'}</span>
+                                <span className="font-mono flex items-center gap-1"><Clock size={11} /> ~{node.estimated_minutes}{isEn ? 'm' : 'p'}</span>
                               </div>
                             </div>
                           </div>
-                          <div className="lg:w-[320px] shrink-0"><MappingBox node={node} selectedBook={selectedBook} isEn={isEn} /></div>
+                          {hasMapping && (
+                            <div className="lg:w-[300px] shrink-0"><MappingBox node={node} selectedBook={selectedBook} isEn={isEn} /></div>
+                          )}
                           <div className="shrink-0 flex justify-end">
                             {locked ? (
-                              <span title={lockLabel} className="flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg et-well text-[var(--text-muted)]"><Lock size={13} /> {lockLabel}</span>
+                              <span title={lockLabel} className="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-xl et-well text-[var(--text-muted)]"><Lock size={13} /> {lockLabel}</span>
                             ) : (
-                              <Button variant={completed ? 'ghost' : 'primary'} size="sm" onClick={() => onSelectNode(node)}>
-                                <BookOpen size={13} /> {completed ? t('wm_review') : t('wm_study')}
+                              <Button variant={completed ? 'ghost' : 'primary'} size="sm" className="px-4 py-2 shadow-sm" onClick={() => onSelectNode(node)}>
+                                <BookOpen size={14} /> {completed ? t('wm_review') : t('wm_study')}
                               </Button>
                             )}
                           </div>
@@ -560,20 +629,30 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     })}
                   </div>
                 ) : (
-                  <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 bg-[var(--bg-canvas)]/40">
                     {group.items.map((node, idx) => {
                       const rec = mastery[node.id];
                       const completed = rec?.isCompleted || false;
                       const { locked, label: lockLabel } = getLockLabel(node);
+                      const hasMapping = Boolean(node.textbook_mapping);
                       return (
-                        <Card key={node.id} variant={completed ? 'green' : 'default'} className={`flex flex-col justify-between h-full et-card-hover ${locked ? 'opacity-60' : ''}`}>
+                        <Card key={node.id} variant={completed ? 'green' : 'default'} className={`flex flex-col justify-between h-full et-card-hover hover:border-[var(--accent-border)] ${locked ? 'opacity-65' : ''}`}>
                           <div className="flex flex-col flex-1">
-                            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 mb-2">
-                              <span className="text-xs font-mono font-semibold">{t('wm_lesson_prefix')} {idx + 1}</span>
+                            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5 mb-2.5">
+                              <span className={`text-xs font-mono font-bold px-2 py-0.5 rounded-md border ${completed ? 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' : 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]'}`}>
+                                {t('wm_lesson_prefix')} {String(idx + 1).padStart(2, '0')}
+                              </span>
                               <StarStrip stars={rec?.stars || 0} size={13} />
                             </div>
-                            <h3 className="font-semibold text-sm leading-snug line-clamp-2 min-h-[2.5rem] mb-2"><MathText text={node.title} /></h3>
-                            <div className="mt-auto"><MappingBox node={node} selectedBook={selectedBook} compact isEn={isEn} /></div>
+                            <h3 className="font-bold text-sm leading-snug line-clamp-2 min-h-[2.5rem] mb-1.5"><MathText text={node.title} /></h3>
+                            {node.lesson_data.concept?.summary && (
+                              <p className="text-[11px] text-[var(--text-secondary)] line-clamp-2 mb-2.5">
+                                <MathText text={node.lesson_data.concept.summary} />
+                              </p>
+                            )}
+                            {hasMapping && (
+                              <div className="mt-auto"><MappingBox node={node} selectedBook={selectedBook} compact isEn={isEn} /></div>
+                            )}
                           </div>
                           <div className="mt-3 pt-2.5 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
                             <span className="text-[10px] font-mono text-[var(--text-muted)] flex items-center gap-1"><Clock size={10} /> {node.estimated_minutes}{isEn ? 'm' : 'p'} · {getTemplateLabel(node.template, language)}</span>

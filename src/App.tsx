@@ -47,13 +47,22 @@ const DEFAULT_INFORMATICS: SubjectCurriculum = {
 export const App: React.FC = () => {
   const { t, language } = useI18n();
   const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'about'>('home');
-  const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => AccountManager.getActiveAccount());
+  const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => {
+    AccountManager.ensureDefaultAdmin();
+    return AccountManager.getActiveAccount();
+  });
+  const isAdmin = AccountManager.isAdmin(currentAccount);
   const [progress, setProgress] = useState<UserProgressState>(() => {
     const active = AccountManager.getActiveAccount();
     return withUpdatedStreak(active ? active.progress : LocalStorageAdapter.loadProgress());
   });
 
-  const selectedSubject: SubjectId = progress.selectedSubject === 'math' ? 'math' : 'informatics';
+  const selectedSubject: SubjectId =
+    progress.selectedSubject === 'math'
+      ? 'math'
+      : progress.selectedSubject === 'intl-informatics'
+        ? 'intl-informatics'
+        : 'informatics';
   const [curriculaMap, setCurriculaMap] = useState<Partial<Record<SubjectId, SubjectCurriculum>>>({
     informatics: DEFAULT_INFORMATICS,
   });
@@ -116,7 +125,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     if (language !== 'en') return;
     let cancelled = false;
-    const subjectsToLoad: SubjectId[] = ['informatics', 'math'];
+    const subjectsToLoad: SubjectId[] = ['informatics', 'math', 'intl-informatics'];
     for (const subj of subjectsToLoad) {
       if ((subj === selectedSubject || curriculaMap[subj] || showReview) && !enCurriculaMap[subj]) {
         loadLocalizedSubjectCurriculum(subj, 'en')
@@ -131,12 +140,17 @@ export const App: React.FC = () => {
     };
   }, [language, selectedSubject, curriculaMap, enCurriculaMap, showReview]);
 
-  // Ensure math nodes load lazily if user has math mastery when opening review
+  // Ensure math and intl-informatics nodes load lazily if user has mastery when opening review
   useEffect(() => {
     if (showReview && !curriculaMap.math) {
       loadSubjectCurriculum('math').then((loaded) => setCurriculaMap((prev) => ({ ...prev, math: loaded }))).catch(() => {});
     }
-  }, [showReview, curriculaMap.math]);
+    if (showReview && !curriculaMap['intl-informatics']) {
+      loadSubjectCurriculum('intl-informatics')
+        .then((loaded) => setCurriculaMap((prev) => ({ ...prev, 'intl-informatics': loaded })))
+        .catch(() => {});
+    }
+  }, [showReview, curriculaMap.math, curriculaMap['intl-informatics']]);
 
   useEffect(() => {
     if (currentAccount) {
@@ -156,7 +170,10 @@ export const App: React.FC = () => {
   const currentWorld = worlds.find((w) => w.grades.includes(effectiveGrade)) || worlds[0];
   const infoNodes = (language === 'en' ? enCurriculaMap.informatics?.nodes : undefined) || curriculaMap.informatics?.nodes;
   const mathNodes = (language === 'en' ? enCurriculaMap.math?.nodes : undefined) || curriculaMap.math?.nodes;
-  const allLoadedNodes = [...(infoNodes || []), ...(mathNodes || [])];
+  const intlNodes =
+    (language === 'en' ? enCurriculaMap['intl-informatics']?.nodes : undefined) ||
+    curriculaMap['intl-informatics']?.nodes;
+  const allLoadedNodes = [...(infoNodes || []), ...(mathNodes || []), ...(intlNodes || [])];
   const localizedActiveNode = activeNode
     ? allLoadedNodes.find((n) => n.id === activeNode.id) || activeNode
     : null;
@@ -164,6 +181,7 @@ export const App: React.FC = () => {
   const dueCountBySubject: Record<SubjectId, number> = {
     informatics: 0,
     math: 0,
+    'intl-informatics': 0,
   };
   for (const [id, rec] of Object.entries(progress.mastery)) {
     if (rec && LeitnerManager.isDueForReview(rec, nowMs)) {
@@ -234,6 +252,7 @@ export const App: React.FC = () => {
             loadedNodesBySubject={{
               informatics: infoNodes,
               math: mathNodes,
+              'intl-informatics': intlNodes,
             }}
             dueCountBySubject={dueCountBySubject}
             onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
@@ -259,6 +278,7 @@ export const App: React.FC = () => {
           <WorldMap
             selectedSubject={selectedSubject}
             selectedBook={selectedBook}
+            isAdmin={isAdmin}
             onSelectSubject={handleSubjectChange}
             currentWorld={currentWorld}
             selectedGrade={effectiveGrade}
@@ -354,6 +374,13 @@ export const App: React.FC = () => {
           selectedBook={selectedBook}
           selectedGrade={effectiveGrade}
           nodes={nodes}
+          isAdmin={isAdmin}
+          currentAccountId={currentAccount?.id}
+          onSwitchAccountSuccess={(acc) => {
+            setCurrentAccount(acc);
+            setProgress(withUpdatedStreak(acc.progress));
+            setActiveNode(null);
+          }}
           initialTab={settingsInitialTab}
           onSelectBook={handleSelectBook}
           onImportSuccess={setProgress}

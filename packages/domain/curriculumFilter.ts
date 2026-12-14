@@ -39,12 +39,13 @@ export function getFirstLessonOfGrade(
 export function getNodeLockState(
   node: CurriculumNode,
   nodesInScope: CurriculumNode[],
-  mastery: Record<string, NodeMasteryRecord>
+  mastery: Record<string, NodeMasteryRecord>,
+  bypassLock = false
 ): NodeLockState {
   const inGrade = nodesInScope.filter((n) => n.grade === node.grade);
   const firstLesson = inGrade.length > 0 ? sortGradeNodes(inGrade)[0] : undefined;
 
-  if (!firstLesson || node.id === firstLesson.id) {
+  if (bypassLock || !firstLesson || node.id === firstLesson.id) {
     return {
       locked: false,
       reason: 'none',
@@ -88,9 +89,10 @@ export function getNodeLockState(
 export function isNodeLocked(
   node: CurriculumNode,
   nodesInScope: CurriculumNode[],
-  mastery: Record<string, NodeMasteryRecord>
+  mastery: Record<string, NodeMasteryRecord>,
+  bypassLock = false
 ): boolean {
-  return getNodeLockState(node, nodesInScope, mastery).locked;
+  return getNodeLockState(node, nodesInScope, mastery, bypassLock).locked;
 }
 
 export interface TopicGroup {
@@ -131,7 +133,7 @@ export function filterAndGroupNodes(
 
   const filteredNodes = nodes.filter((n) => {
     if (n.grade !== grade) return false;
-    if (selectedBook !== 'all' && !n.textbook_mapping?.[selectedBook]) return false;
+    if (selectedBook !== 'all' && n.textbook_mapping && !n.textbook_mapping[selectedBook]) return false;
     if (!q) return true;
 
     return (

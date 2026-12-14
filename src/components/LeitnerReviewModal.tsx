@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CurriculumNode, NodeMasteryRecord, SubjectId } from '../../packages/domain/types';
+import { formatGradeOrLevelLabel, inferSubjectFromNodeId } from '../../packages/domain/subjects';
 import { LeitnerManager } from '../../packages/domain/mastery';
 import { useI18n } from '../i18nContext';
 import { Button, ModalShell } from './ui';
@@ -55,7 +56,15 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex p-1 rounded-lg et-well gap-1">
             {([
-              { id: 'current' as const, label: selectedSubject === 'math' ? t('leitner_only_math') : t('leitner_only_info') },
+              {
+                id: 'current' as const,
+                label:
+                  selectedSubject === 'math'
+                    ? t('leitner_only_math')
+                    : selectedSubject === 'intl-informatics'
+                      ? t('leitner_only_intl')
+                      : t('leitner_only_info'),
+              },
               { id: 'all' as const, label: t('leitner_all_subjects') },
             ]).map((opt) => (
               <button
@@ -87,17 +96,29 @@ export const LeitnerReviewModal: React.FC<LeitnerReviewModalProps> = ({
           </h3>
           <div className="flex flex-col gap-2.5">
             {dueNodes.map((node) => {
-              const isMath = (node.subject || 'informatics') === 'math' || node.id.startsWith('M');
+              const subj = node.subject || inferSubjectFromNodeId(node.id);
+              const badgeCls =
+                subj === 'math'
+                  ? 'bg-indigo-500/15 text-indigo-400'
+                  : subj === 'intl-informatics'
+                    ? 'bg-sky-500/15 text-sky-400'
+                    : 'bg-emerald-500/15 text-emerald-500';
+              const badgeLabel =
+                subj === 'math'
+                  ? (isEn ? 'Math' : 'Toán')
+                  : subj === 'intl-informatics'
+                    ? 'IC3'
+                    : (isEn ? 'Info' : 'Tin');
               return (
                 <div key={node.id} className="et-well rounded-xl p-3.5 flex items-center justify-between gap-3 hover:border-[var(--border-strong)] transition-colors">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${isMath ? 'bg-indigo-500/15 text-indigo-400' : 'bg-emerald-500/15 text-emerald-500'}`}>
-                        {isMath ? (isEn ? 'Math' : 'Toán') : (isEn ? 'Info' : 'Tin')}
+                      <span className={`text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded ${badgeCls}`}>
+                        {badgeLabel}
                       </span>
                       <div className="font-semibold text-xs sm:text-sm truncate"><MathText text={node.title} /></div>
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{t('grade_prefix')} {node.grade} · {node.standard_domain}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">{formatGradeOrLevelLabel(node.grade, subj, language)} · {node.standard_domain}</div>
                   </div>
                   <Button variant="primary" size="sm" onClick={() => onStartReviewNode(node)}>
                     <span>{t('leitner_review_now')}</span>

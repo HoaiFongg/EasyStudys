@@ -5,7 +5,8 @@ const STORAGE_KEY = 'easytin_user_progress_v1';
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const normalizeSubject = (v: unknown): SubjectId => (v === 'math' ? 'math' : 'informatics');
+const normalizeSubject = (v: unknown): SubjectId =>
+  v === 'math' ? 'math' : v === 'intl-informatics' ? 'intl-informatics' : 'informatics';
 
 export function createDefaultProgress(
   selectedGrade: Grade = 3,

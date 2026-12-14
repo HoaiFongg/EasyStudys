@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Grade, UserAccount } from '../../packages/domain/types';
-import { AccountManager, AVATAR_OPTIONS, getAvatarRole } from '../../packages/domain/account';
+import { AccountManager, AVATAR_OPTIONS, DEFAULT_ADMIN_CREDENTIALS, getAvatarRole } from '../../packages/domain/account';
 import { useI18n } from '../i18nContext';
 import { AlertBanner, Button, Field, ModalShell } from './ui';
 import { PixelMascot } from './PixelMascot';
 import { sound } from '../../packages/game-core/audio';
-import { UserPlus, LogIn, Users, Eye, EyeOff, Trash2, GraduationCap } from 'lucide-react';
+import { UserPlus, LogIn, Users, Eye, EyeOff, Trash2, GraduationCap, ShieldCheck } from 'lucide-react';
 
 interface AuthModalProps {
   initialTab?: 'register' | 'login' | 'accounts';
@@ -22,7 +22,10 @@ const GRADE_GROUPS: Array<{ grades: Grade[] }> = [
 export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', onClose, onAuthSuccess }) => {
   const { language, t } = useI18n();
   const isEn = language === 'en';
-  const [accounts, setAccounts] = useState(() => AccountManager.getAccounts());
+  const [accounts, setAccounts] = useState(() => {
+    AccountManager.ensureDefaultAdmin();
+    return AccountManager.getAccounts();
+  });
   const [tab, setTab] = useState<'register' | 'login' | 'accounts'>(
     initialTab === 'accounts' && accounts.length === 0 ? 'login' : initialTab
   );
@@ -140,6 +143,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
               </div>
             </Field>
             <Button type="submit" variant="primary" size="md" className="w-full"><LogIn size={15} /> {isEn ? 'Log In' : 'Đăng nhập'}</Button>
+            <div className="et-well rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-amber-500/30 bg-amber-500/[0.05]">
+              <div className="text-[11px] text-[var(--text-secondary)]">
+                <div className="font-semibold text-amber-500 flex items-center gap-1">
+                  <ShieldCheck size={13} /> {isEn ? 'System Admin Account' : 'Tài khoản Quản trị viên (Toàn quyền)'}
+                </div>
+                <div className="font-mono mt-0.5">
+                  user: <strong>{DEFAULT_ADMIN_CREDENTIALS.username}</strong> · pass: <strong>{DEFAULT_ADMIN_CREDENTIALS.password}</strong>
+                </div>
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  sound.playClick();
+                  setUsername(DEFAULT_ADMIN_CREDENTIALS.username);
+                  setPassword(DEFAULT_ADMIN_CREDENTIALS.password);
+                }}
+              >
+                {isEn ? 'Fill Admin' : 'Điền nhanh Admin'}
+              </Button>
+            </div>
           </form>
         )}
 
@@ -150,11 +175,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
                 <div className="flex items-center gap-3">
                   <PixelMascot mascotId={acc.avatarId} size={32} animated={false} />
                   <div>
-                    <div className="text-xs font-semibold">{acc.fullName} <span className="font-mono text-[10px] text-[var(--accent)]">@{acc.username}</span></div>
-                    <div className="text-[11px] text-[var(--text-muted)]">{t('grade_prefix')} {acc.grade} · {acc.progress.xp} XP</div>
+                    <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
+                      <span>{acc.fullName}</span>
+                      <span className="font-mono text-[10px] text-[var(--accent)]">@{acc.username}</span>
+                      {AccountManager.isAdmin(acc) && (
+                        <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                          <ShieldCheck size={9} /> ADMIN
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)]">
+                      {AccountManager.isAdmin(acc) ? (isEn ? 'Full Admin Access' : 'Toàn quyền hệ thống') : `${t('grade_prefix')} ${acc.grade}`} · {acc.progress.xp} XP
+                    </div>
                   </div>
                 </div>
-                <button type="button" onClick={(e) => { e.stopPropagation(); if (window.confirm(`${isEn ? 'Remove' : 'Gỡ'} "${acc.fullName}"?`)) { AccountManager.deleteAccount(acc.id); setAccounts(AccountManager.getAccounts()); } }} className="p-1.5 text-[var(--text-muted)] hover:text-rose-500"><Trash2 size={14} /></button>
+                {acc.username.toLowerCase() !== DEFAULT_ADMIN_CREDENTIALS.username && (
+                  <button type="button" onClick={(e) => { e.stopPropagation(); if (window.confirm(`${isEn ? 'Remove' : 'Gỡ'} "${acc.fullName}"?`)) { AccountManager.deleteAccount(acc.id); setAccounts(AccountManager.getAccounts()); } }} className="p-1.5 text-[var(--text-muted)] hover:text-rose-500"><Trash2 size={14} /></button>
+                )}
               </div>
             ))}
           </div>

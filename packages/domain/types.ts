@@ -1,4 +1,4 @@
-export type SubjectId = 'informatics' | 'math';
+export type SubjectId = 'informatics' | 'math' | 'intl-informatics';
 
 export type Grade = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
@@ -136,10 +136,13 @@ export interface UserProgressState {
   nickname?: string;
 }
 
+export type AccountRole = 'student' | 'admin';
+
 export interface UserAccount {
   id: string;
   username: string; // Tên đăng nhập
   passwordHash: string; // Chuỗi mã hóa mật khẩu an toàn trên client
+  role?: AccountRole; // Vai trò tài khoản ('student' | 'admin')
   fullName: string; // Họ và tên học sinh
   grade: Grade; // Khối lớp học
   schoolName?: string; // Tên trường (tùy chọn)

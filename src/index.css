@@ -55,6 +55,13 @@
   --accent-border: rgba(129, 140, 248, 0.34);
 }
 
+:root[data-subject="intl-informatics"] {
+  --accent: #0ea5e9;
+  --accent-hover: #0284c7;
+  --accent-soft: rgba(14, 165, 233, 0.14);
+  --accent-border: rgba(56, 189, 248, 0.34);
+}
+
 :root.light[data-subject="math"],
 :root[data-theme="light"][data-subject="math"] {
   --accent: #4f46e5;
