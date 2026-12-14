@@ -1,8 +1,8 @@
 {
-  "name": "easytin",
+  "name": "easystudys",
   "version": "1.0.0",
   "private": true,
-  "description": "EasyTin — Nền tảng học Tin học dạng game Pixel cho học sinh Việt Nam (Lớp 3–12)",
+  "description": "EasyStudys — Nền tảng học Toán & Tin học dạng game Pixel cho học sinh Việt Nam (Lớp 1–12)",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "forge": "node tools/sprite-forge/forge.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "katex": "^0.19.1",
     "lucide-react": "^0.460.0",

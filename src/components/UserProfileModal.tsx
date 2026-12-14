@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
-import { Grade, UserAccount } from '../../packages/domain/types';
+import React, { useEffect, useState } from 'react';
+import { AccountRole, Grade, UserAccount } from '../../packages/domain/types';
 import { AccountManager, AVATAR_OPTIONS, getRankTitle } from '../../packages/domain/account';
+import { AdminUserSummary, SecurityAuditLogRow, SupabaseBackend } from '../services/supabaseBackend';
 import { useI18n } from '../i18nContext';
 import { AlertBanner, Button, Field, ModalShell } from './ui';
 import { PixelMascot } from './PixelMascot';
 import { PixelXpIcon, PixelFlameIcon, PixelStarIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { User, Edit3, Key, LogOut, Users, Award } from 'lucide-react';
+import { User, Edit3, Key, LogOut, Users, Award, ShieldCheck, Activity } from 'lucide-react';
 
 interface UserProfileModalProps {
   account: UserAccount;
@@ -16,11 +17,21 @@ interface UserProfileModalProps {
   onUpdateSuccess: (updated: UserAccount) => void;
 }
 
-export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onClose, onLogout, onSwitchAccount, onUpdateSuccess }) => {
+export const UserProfileModal: React.FC<UserProfileModalProps> = ({
+  account,
+  onClose,
+  onLogout,
+  onSwitchAccount,
+  onUpdateSuccess,
+}) => {
   const { language, t } = useI18n();
   const isEn = language === 'en';
+  const useSupabase = SupabaseBackend.isEnabled();
+  const isAdmin = AccountManager.isAdmin(account);
+
   const [editing, setEditing] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
   const [fullName, setFullName] = useState(account.fullName);
   const [grade, setGrade] = useState<Grade>(account.grade);
   const [schoolName, setSchoolName] = useState(account.schoolName || '');
@@ -28,13 +39,77 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onC
   const [avatarId, setAvatarId] = useState(account.avatarId);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
+  const [saving, setSaving] = useState(false);
   const [alert, setAlert] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
+
+  const [adminUsers, setAdminUsers] = useState<AdminUserSummary[]>([]);
+  const [auditLogs, setAuditLogs] = useState<SecurityAuditLogRow[]>([]);
+  const [loadingAdmin, setLoadingAdmin] = useState(false);
 
   const completed = Object.values(account.progress.mastery).filter((m) => m.isCompleted).length;
   const threeStars = Object.values(account.progress.mastery).filter((m) => m.stars === 3).length;
 
-  const saveProfile = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!showAdminPanel || !isAdmin || !useSupabase) return;
+    let cancelled = false;
+    setLoadingAdmin(true);
+    Promise.all([SupabaseBackend.adminListUsers(), SupabaseBackend.adminListAuditLogs()])
+      .then(([uRes, lRes]) => {
+        if (cancelled) return;
+        setAdminUsers(uRes.data);
+        setAuditLogs(lRes.data);
+        if (uRes.error || lRes.error) {
+          setAlert({ type: 'error', msg: uRes.error || lRes.error || 'Lỗi tải dữ liệu Admin.' });
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAdmin(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showAdminPanel, isAdmin, useSupabase]);
+
+  const handleToggleUserRole = async (target: AdminUserSummary) => {
+    if (target.id === account.id) {
+      setAlert({
+        type: 'error',
+        msg: isEn ? 'Cannot demote your own active admin account.' : 'Không thể tự hạ quyền tài khoản Admin đang đăng nhập.',
+      });
+      return;
+    }
+    const nextRole: AccountRole = target.role === 'admin' ? 'student' : 'admin';
+    const res = await SupabaseBackend.adminUpdateUserRole(target.id, nextRole);
+    if (res.success) {
+      sound.playVictory();
+      setAdminUsers((prev) => prev.map((u) => (u.id === target.id ? { ...u, role: nextRole } : u)));
+      const logsRes = await SupabaseBackend.adminListAuditLogs();
+      setAuditLogs(logsRes.data);
+      setAlert({ type: 'success', msg: `${target.fullName} → ${nextRole.toUpperCase()}` });
+    } else {
+      sound.playMistake();
+      setAlert({ type: 'error', msg: res.error || 'Lỗi cập nhật quyền.' });
+    }
+  };
+
+  const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (useSupabase) {
+      setSaving(true);
+      const res = await SupabaseBackend.updateProfile(account.id, { fullName, grade, schoolName, className, avatarId });
+      setSaving(false);
+      if (res.success && res.account) {
+        sound.playVictory();
+        setAlert({ type: 'success', msg: isEn ? 'Profile updated.' : 'Đã cập nhật hồ sơ.' });
+        setEditing(false);
+        onUpdateSuccess(res.account);
+      } else {
+        sound.playMistake();
+        setAlert({ type: 'error', msg: res.error || (isEn ? 'Update failed.' : 'Lỗi cập nhật.') });
+      }
+      return;
+    }
+
     const res = AccountManager.updateProfile(account.id, { fullName, grade, schoolName, className, avatarId });
     if (res.success && res.account) {
       sound.playVictory();
@@ -47,14 +122,38 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onC
     }
   };
 
-  const changePass = (e: React.FormEvent) => {
+  const changePass = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (newPassword !== confirmPass) { sound.playMistake(); setAlert({ type: 'error', msg: isEn ? 'Passwords do not match.' : 'Mật khẩu không khớp.' }); return; }
+    if (newPassword !== confirmPass) {
+      sound.playMistake();
+      setAlert({ type: 'error', msg: isEn ? 'Passwords do not match.' : 'Mật khẩu không khớp.' });
+      return;
+    }
+
+    if (useSupabase) {
+      setSaving(true);
+      const res = await SupabaseBackend.changePassword(newPassword);
+      setSaving(false);
+      if (res.success) {
+        sound.playVictory();
+        setAlert({ type: 'success', msg: isEn ? 'Password changed securely.' : 'Đã đổi mật khẩu thành công.' });
+        setShowPass(false);
+        setNewPassword('');
+        setConfirmPass('');
+      } else {
+        sound.playMistake();
+        setAlert({ type: 'error', msg: res.error || (isEn ? 'Could not change password.' : 'Không thể đổi mật khẩu.') });
+      }
+      return;
+    }
+
     const res = AccountManager.updateProfile(account.id, { newPassword });
     if (res.success && res.account) {
       sound.playVictory();
       setAlert({ type: 'success', msg: isEn ? 'Password changed.' : 'Đã đổi mật khẩu.' });
-      setShowPass(false); setNewPassword(''); setConfirmPass('');
+      setShowPass(false);
+      setNewPassword('');
+      setConfirmPass('');
       onUpdateSuccess(res.account);
     } else {
       sound.playMistake();
@@ -63,18 +162,112 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onC
   };
 
   return (
-    <ModalShell title={`${isEn ? 'Profile' : 'Hồ sơ'} · ${account.fullName}`} subtitle={`@${account.username}`} icon={<User size={18} />} onClose={onClose} maxWidthClass="max-w-xl">
+    <ModalShell
+      title={`${isEn ? 'Profile' : 'Hồ sơ'} · ${account.fullName}`}
+      subtitle={`@${account.username}${isAdmin ? ' · ADMIN' : ''}`}
+      icon={<User size={18} />}
+      onClose={onClose}
+      maxWidthClass={showAdminPanel ? 'max-w-3xl' : 'max-w-xl'}
+    >
       <div className="p-5 overflow-y-auto flex-1 space-y-4">
         {alert && <AlertBanner type={alert.type} message={alert.msg} />}
-        {!editing ? (
+        {showAdminPanel && isAdmin && useSupabase ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-sm font-bold text-amber-500">
+                <ShieldCheck size={16} />
+                <span>{isEn ? 'Admin Security & User Management' : 'Bảng điều khiển Quản trị viên (PostgreSQL RLS)'}</span>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setShowAdminPanel(false)}>
+                {isEn ? 'Back to Profile' : 'Quay lại Hồ sơ'}
+              </Button>
+            </div>
+
+            {loadingAdmin ? (
+              <div className="et-well rounded-xl p-6 text-center text-xs text-[var(--text-muted)]">
+                {isEn ? 'Loading PostgreSQL data...' : 'Đang tải dữ liệu từ PostgreSQL...'}
+              </div>
+            ) : (
+              <>
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isEn ? `Registered Users (${adminUsers.length})` : `Danh sách người dùng (${adminUsers.length})`}
+                  </div>
+                  <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                    {adminUsers.map((u) => (
+                      <div key={u.id} className="et-well rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <div className="font-semibold flex items-center gap-1.5 flex-wrap">
+                            <span className="truncate">{u.fullName}</span>
+                            <span className="font-mono text-[10px] text-[var(--text-muted)]">@{u.username || 'user'}</span>
+                            <span
+                              className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+                                u.role === 'admin'
+                                  ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                                  : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                              }`}
+                            >
+                              {u.role.toUpperCase()}
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-[var(--text-muted)]">
+                            {t('grade_prefix')} {u.grade} · {u.xp} XP · {u.streakDays} {t('streak_days')}
+                          </div>
+                        </div>
+                        {u.id !== account.id && (
+                          <Button variant="ghost" size="sm" onClick={() => handleToggleUserRole(u)}>
+                            {u.role === 'admin' ? (isEn ? 'Set Student' : 'Hạ Student') : isEn ? 'Set Admin' : 'Cấp Admin'}
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
+                    <Activity size={13} className="text-sky-500" />
+                    <span>{isEn ? 'Security Audit Logs' : 'Nhật ký bảo mật (security_audit_logs)'}</span>
+                  </div>
+                  <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
+                    {auditLogs.length === 0 ? (
+                      <div className="text-[11px] text-[var(--text-muted)] et-well rounded-lg p-3">
+                        {isEn ? 'No audit events recorded yet.' : 'Chưa có sự kiện bảo mật nào.'}
+                      </div>
+                    ) : (
+                      auditLogs.map((log) => (
+                        <div key={log.id} className="et-well rounded-lg px-3 py-2 text-[11px] flex items-center justify-between gap-2">
+                          <span className="font-mono font-semibold text-sky-500">{log.event_type}</span>
+                          <span className="text-[var(--text-muted)] truncate flex-1">{JSON.stringify(log.details)}</span>
+                          <span className="text-[10px] font-mono text-[var(--text-muted)] shrink-0">
+                            {new Date(log.created_at).toLocaleString()}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        ) : !editing ? (
           <>
             <div className="et-well rounded-xl p-4 flex items-center gap-4">
               <div className="w-16 h-16 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
                 <PixelMascot mascotId={account.avatarId} size={48} animated={true} />
               </div>
               <div>
-                <div className="font-bold text-base">{account.fullName}</div>
-                <div className="text-xs text-[var(--accent)] font-medium">{t('grade_prefix')} {account.grade} {account.className ? `· ${account.className}` : ''}</div>
+                <div className="font-bold text-base flex items-center gap-2">
+                  <span>{account.fullName}</span>
+                  {isAdmin && (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
+                      <ShieldCheck size={10} /> ADMIN
+                    </span>
+                  )}
+                </div>
+                <div className="text-xs text-[var(--accent)] font-medium">
+                  {t('grade_prefix')} {account.grade} {account.className ? `· ${account.className}` : ''}
+                </div>
                 <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-amber-500/10 text-amber-500 border border-amber-500/30">
                   {getRankTitle(account.progress.xp, account.grade, account.progress.selectedSubject, language)}
                 </span>
@@ -97,41 +290,102 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ account, onC
             {showPass && (
               <form onSubmit={changePass} className="et-well rounded-xl p-4 space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <input type="password" required placeholder={isEn ? 'New password (>= 4 chars)' : 'Mật khẩu mới (>=4 ký tự)'} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="et-input p-2 text-xs" />
-                  <input type="password" required placeholder={isEn ? 'Confirm password' : 'Nhập lại mật khẩu'} value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} className="et-input p-2 text-xs" />
+                  <input
+                    type="password"
+                    required
+                    minLength={useSupabase ? 8 : 4}
+                    placeholder={useSupabase ? (isEn ? 'New password (>= 8 chars)' : 'Mật khẩu mới (>= 8 ký tự)') : isEn ? 'New password (>= 4 chars)' : 'Mật khẩu mới (>=4 ký tự)'}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="et-input p-2 text-xs"
+                  />
+                  <input
+                    type="password"
+                    required
+                    placeholder={isEn ? 'Confirm password' : 'Nhập lại mật khẩu'}
+                    value={confirmPass}
+                    onChange={(e) => setConfirmPass(e.target.value)}
+                    className="et-input p-2 text-xs"
+                  />
                 </div>
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setShowPass(false)}>{isEn ? 'Cancel' : 'Hủy'}</Button>
-                  <Button type="submit" variant="primary" size="sm">{isEn ? 'Save' : 'Lưu'}</Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => setShowPass(false)}>
+                    {isEn ? 'Cancel' : 'Hủy'}
+                  </Button>
+                  <Button type="submit" variant="primary" size="sm" disabled={saving}>
+                    {isEn ? 'Save' : 'Lưu'}
+                  </Button>
                 </div>
               </form>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button variant="primary" size="sm" onClick={() => setEditing(true)}><Edit3 size={13} /> {isEn ? 'Edit' : 'Chỉnh sửa'}</Button>
-              {!showPass && <Button variant="ghost" size="sm" onClick={() => setShowPass(true)}><Key size={13} /> {isEn ? 'Password' : 'Đổi mật khẩu'}</Button>}
-              <Button variant="ghost" size="sm" onClick={onSwitchAccount}><Users size={13} /> {isEn ? 'Switch User' : 'Đổi tài khoản'}</Button>
-              <Button variant="danger" size="sm" onClick={onLogout} className="ml-auto"><LogOut size={13} /> {isEn ? 'Log Out' : 'Đăng xuất'}</Button>
+              <Button variant="primary" size="sm" onClick={() => setEditing(true)}>
+                <Edit3 size={13} /> {isEn ? 'Edit' : 'Chỉnh sửa'}
+              </Button>
+              {!showPass && (
+                <Button variant="ghost" size="sm" onClick={() => setShowPass(true)}>
+                  <Key size={13} /> {isEn ? 'Password' : 'Đổi mật khẩu'}
+                </Button>
+              )}
+              {isAdmin && useSupabase && (
+                <Button variant="ghost" size="sm" onClick={() => setShowAdminPanel(true)}>
+                  <ShieldCheck size={13} className="text-amber-500" /> {isEn ? 'Admin Console' : 'Quản trị hệ thống'}
+                </Button>
+              )}
+              {!useSupabase && (
+                <Button variant="ghost" size="sm" onClick={onSwitchAccount}>
+                  <Users size={13} /> {isEn ? 'Switch User' : 'Đổi tài khoản'}
+                </Button>
+              )}
+              <Button variant="danger" size="sm" onClick={onLogout} className="ml-auto">
+                <LogOut size={13} /> {isEn ? 'Log Out' : 'Đăng xuất'}
+              </Button>
             </div>
           </>
         ) : (
           <form onSubmit={saveProfile} className="space-y-3">
             <div className="grid grid-cols-3 gap-2">
               {AVATAR_OPTIONS.map((av) => (
-                <button key={av.id} type="button" onClick={() => setAvatarId(av.id)} className={`p-2 rounded-lg border flex items-center gap-2 cursor-pointer ${avatarId === av.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'et-well'}`}>
+                <button
+                  key={av.id}
+                  type="button"
+                  onClick={() => setAvatarId(av.id)}
+                  className={`p-2 rounded-lg border flex items-center gap-2 cursor-pointer ${
+                    avatarId === av.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'et-well'
+                  }`}
+                >
                   <PixelMascot mascotId={av.id} size={24} animated={false} />
                   <span className="text-[11px] truncate">{av.name}</span>
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <Field label={isEn ? 'Full Name' : 'Họ tên'} required><input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
-              <Field label={isEn ? 'Grade' : 'Khối lớp'}><select value={grade} onChange={(e) => setGrade(Number(e.target.value) as Grade)} className="et-input w-full p-2 text-xs">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => <option key={g} value={g} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">{t('grade_prefix')} {g}</option>)}</select></Field>
-              <Field label={isEn ? 'School' : 'Trường'}><input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
-              <Field label={isEn ? 'Class' : 'Lớp'}><input type="text" value={className} onChange={(e) => setClassName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
+              <Field label={isEn ? 'Full Name' : 'Họ tên'} required>
+                <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" />
+              </Field>
+              <Field label={isEn ? 'Grade' : 'Khối lớp'}>
+                <select value={grade} onChange={(e) => setGrade(Number(e.target.value) as Grade)} className="et-input w-full p-2 text-xs">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
+                    <option key={g} value={g} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                      {t('grade_prefix')} {g}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label={isEn ? 'School' : 'Trường'}>
+                <input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} className="et-input w-full p-2 text-xs" />
+              </Field>
+              <Field label={isEn ? 'Class' : 'Lớp'}>
+                <input type="text" value={className} onChange={(e) => setClassName(e.target.value)} className="et-input w-full p-2 text-xs" />
+              </Field>
             </div>
             <div className="flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>{isEn ? 'Cancel' : 'Hủy'}</Button>
-              <Button type="submit" variant="primary" size="sm">{isEn ? 'Save Changes' : 'Lưu thay đổi'}</Button>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
+                {isEn ? 'Cancel' : 'Hủy'}
+              </Button>
+              <Button type="submit" variant="primary" size="sm" disabled={saving}>
+                {saving ? (isEn ? 'Saving...' : 'Đang lưu...') : isEn ? 'Save Changes' : 'Lưu thay đổi'}
+              </Button>
             </div>
           </form>
         )}

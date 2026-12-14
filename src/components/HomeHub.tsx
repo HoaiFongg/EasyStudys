@@ -153,7 +153,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     @{currentAccount.username}
                   </span>
                   <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                    {currentAccount.schoolName || 'EasyLearn Learner'}
+                    {currentAccount.schoolName || 'EasyStudys Learner'}
                   </span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">

@@ -413,7 +413,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="space-y-4">
               <div className="et-well rounded-xl p-5 flex justify-center"><PixelLogo size="lg" /></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs et-well rounded-xl p-4">
-                <div><span className="text-[var(--text-muted)]">{isEn ? 'Platform:' : 'Nền tảng:'}</span> <strong>EasyLearn Multi-Subject</strong></div>
+                <div><span className="text-[var(--text-muted)]">{isEn ? 'Platform:' : 'Nền tảng:'}</span> <strong>EasyStudys Multi-Subject</strong></div>
                 <div><span className="text-[var(--text-muted)]">{isEn ? 'Curricula:' : 'Chương trình:'}</span> <strong>{isEn ? 'Math G1–12 (144) · Info G3–12 (137)' : 'Toán 1–12 (144) · Tin 3–12 (137)'}</strong></div>
                 <div><span className="text-[var(--text-muted)]">{isEn ? 'Textbooks:' : 'Sách giáo khoa:'}</span> <strong>KNTT · Cánh Diều · CTST</strong></div>
                 <div><span className="text-[var(--text-muted)]">{isEn ? 'Formulas & Visuals:' : 'Công thức & Đồ họa:'}</span> <strong>KaTeX & Interactive SVG</strong></div>

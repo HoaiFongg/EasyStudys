@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Grade, UserAccount } from '../../packages/domain/types';
-import { AccountManager, AVATAR_OPTIONS, DEFAULT_ADMIN_CREDENTIALS, getAvatarRole } from '../../packages/domain/account';
+import { AccountManager, AVATAR_OPTIONS, getAvatarRole } from '../../packages/domain/account';
+import { SupabaseBackend } from '../services/supabaseBackend';
 import { useI18n } from '../i18nContext';
 import { AlertBanner, Button, Field, ModalShell } from './ui';
 import { PixelMascot } from './PixelMascot';
@@ -22,14 +23,14 @@ const GRADE_GROUPS: Array<{ grades: Grade[] }> = [
 export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', onClose, onAuthSuccess }) => {
   const { language, t } = useI18n();
   const isEn = language === 'en';
-  const [accounts, setAccounts] = useState(() => {
-    AccountManager.ensureDefaultAdmin();
-    return AccountManager.getAccounts();
-  });
+  const useSupabase = SupabaseBackend.isEnabled();
+
+  const [accounts, setAccounts] = useState(() => (useSupabase ? [] : AccountManager.getAccounts()));
   const [tab, setTab] = useState<'register' | 'login' | 'accounts'>(
-    initialTab === 'accounts' && accounts.length === 0 ? 'login' : initialTab
+    initialTab === 'accounts' && (useSupabase || accounts.length === 0) ? 'login' : initialTab
   );
   const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
@@ -38,24 +39,90 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
   const [className, setClassName] = useState('');
   const [avatarId, setAvatarId] = useState('tin_bot');
   const [showPass, setShowPass] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
 
-  const handleRegister = (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirmPass) { sound.playMistake(); setAlert({ type: 'error', msg: isEn ? 'Passwords do not match.' : 'Mật khẩu xác nhận không khớp.' }); return; }
+    if (password !== confirmPass) {
+      sound.playMistake();
+      setAlert({ type: 'error', msg: isEn ? 'Passwords do not match.' : 'Mật khẩu xác nhận không khớp.' });
+      return;
+    }
+
+    if (useSupabase) {
+      setLoading(true);
+      setAlert(null);
+      const res = await SupabaseBackend.signUp({
+        email,
+        password,
+        fullName,
+        username,
+        grade,
+        schoolName,
+        className,
+        avatarId,
+      });
+      setLoading(false);
+
+      if (res.success && res.needsEmailConfirm) {
+        sound.playVictory();
+        setAlert({
+          type: 'success',
+          msg: isEn
+            ? 'Account created! Please check your email to confirm before logging in.'
+            : 'Tạo tài khoản thành công! Vui lòng kiểm tra email để xác nhận trước khi đăng nhập.',
+        });
+        setTab('login');
+        return;
+      }
+
+      if (res.success && res.account) {
+        sound.playVictory();
+        setAlert({ type: 'success', msg: `${isEn ? 'Welcome' : 'Chào mừng'} ${res.account.fullName}!` });
+        setTimeout(() => {
+          onAuthSuccess(res.account!);
+          onClose();
+        }, 350);
+      } else {
+        sound.playMistake();
+        setAlert({ type: 'error', msg: res.error || (isEn ? 'Could not create account.' : 'Không thể tạo tài khoản.') });
+      }
+      return;
+    }
+
     const res = AccountManager.createAccount({ fullName, username, password, grade, schoolName, className, avatarId });
     if (res.success && res.account) {
       sound.playVictory();
       setAlert({ type: 'success', msg: `${isEn ? 'Welcome' : 'Chào mừng'} ${res.account.fullName}!` });
-      setTimeout(() => { onAuthSuccess(res.account!); onClose(); }, 350);
+      setTimeout(() => {
+        onAuthSuccess(res.account!);
+        onClose();
+      }, 350);
     } else {
       sound.playMistake();
       setAlert({ type: 'error', msg: res.error || (isEn ? 'Could not create account.' : 'Không thể tạo tài khoản.') });
     }
   };
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (useSupabase) {
+      setLoading(true);
+      setAlert(null);
+      const res = await SupabaseBackend.signIn(email, password);
+      setLoading(false);
+      if (res.success && res.account) {
+        sound.playVictory();
+        onAuthSuccess(res.account);
+        onClose();
+      } else {
+        sound.playMistake();
+        setAlert({ type: 'error', msg: res.error || (isEn ? 'Invalid email or password.' : 'Sai email hoặc mật khẩu.') });
+      }
+      return;
+    }
+
     const res = AccountManager.login(username, password);
     if (res.success && res.account) {
       sound.playVictory();
@@ -70,23 +137,62 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
   const tabs = [
     { id: 'register' as const, label: isEn ? 'Create Account' : 'Tạo tài khoản', Icon: UserPlus },
     { id: 'login' as const, label: isEn ? 'Log In' : 'Đăng nhập', Icon: LogIn },
-    ...(accounts.length > 0 ? [{ id: 'accounts' as const, label: `${isEn ? 'Saved' : 'Tài khoản'} (${accounts.length})`, Icon: Users }] : []),
+    ...(!useSupabase && accounts.length > 0
+      ? [{ id: 'accounts' as const, label: `${isEn ? 'Saved' : 'Tài khoản'} (${accounts.length})`, Icon: Users }]
+      : []),
   ];
 
-  const levelTitle = (idx: number) => idx === 0 ? t('level_elementary') : idx === 1 ? t('level_middle') : t('level_high');
+  const levelTitle = (idx: number) => (idx === 0 ? t('level_elementary') : idx === 1 ? t('level_middle') : t('level_high'));
 
   return (
     <ModalShell
-      title={tab === 'register' ? (isEn ? 'Create Study Account' : 'Tạo tài khoản học tập') : tab === 'login' ? (isEn ? 'Log In to EasyLearn' : 'Đăng nhập EasyLearn') : (isEn ? 'Accounts on This Device' : 'Tài khoản trên máy')}
-      subtitle={isEn ? 'Sync XP, study streaks, and 4-box Leitner review across subjects' : 'Đồng bộ tiến độ XP, chuỗi ngày học và hộp ôn tập Leitner'}
+      title={
+        tab === 'register'
+          ? isEn
+            ? 'Create EasyStudys Account'
+            : 'Tạo tài khoản EasyStudys'
+          : tab === 'login'
+            ? isEn
+              ? 'Log In to EasyStudys'
+              : 'Đăng nhập EasyStudys'
+            : isEn
+              ? 'Accounts on This Device'
+              : 'Tài khoản trên máy'
+      }
+      subtitle={
+        useSupabase
+          ? isEn
+            ? 'Secured by Supabase Auth & PostgreSQL Row Level Security'
+            : 'Bảo mật bởi Supabase Auth & PostgreSQL Row Level Security'
+          : isEn
+            ? 'Sync XP, study streaks, and 4-box Leitner review across subjects'
+            : 'Đồng bộ tiến độ XP, chuỗi ngày học và hộp ôn tập Leitner'
+      }
       icon={<GraduationCap size={18} />}
       onClose={onClose}
       maxWidthClass="max-w-2xl"
-      footer={<><span className="text-xs text-[var(--text-muted)]">{isEn ? 'Grades 1 – 12' : 'Lớp 1 – Lớp 12'}</span><button onClick={onClose} className="text-xs text-[var(--accent)] hover:underline cursor-pointer">{isEn ? 'Continue as Guest >' : 'Học chế độ Khách >'}</button></>}
+      footer={
+        <>
+          <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Grades 1 – 12' : 'Lớp 1 – Lớp 12'}</span>
+          <button onClick={onClose} className="text-xs text-[var(--accent)] hover:underline cursor-pointer">
+            {isEn ? 'Continue as Guest >' : 'Học chế độ Khách >'}
+          </button>
+        </>
+      }
     >
       <div className="flex border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-4 gap-1 shrink-0">
         {tabs.map(({ id, label, Icon }) => (
-          <button key={id} onClick={() => { sound.playClick(); setTab(id); setAlert(null); }} className={`px-3 py-2 text-xs font-medium flex items-center gap-1.5 border-b-2 cursor-pointer ${tab === id ? 'border-[var(--accent)] text-[var(--accent)] font-semibold' : 'border-transparent text-[var(--text-muted)]'}`}>
+          <button
+            key={id}
+            onClick={() => {
+              sound.playClick();
+              setTab(id);
+              setAlert(null);
+            }}
+            className={`px-3 py-2 text-xs font-medium flex items-center gap-1.5 border-b-2 cursor-pointer ${
+              tab === id ? 'border-[var(--accent)] text-[var(--accent)] font-semibold' : 'border-transparent text-[var(--text-muted)]'
+            }`}
+          >
             <Icon size={14} /> {label}
           </button>
         ))}
@@ -98,80 +204,166 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
           <form onSubmit={handleRegister} className="space-y-4">
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {AVATAR_OPTIONS.map((av) => (
-                <button key={av.id} type="button" onClick={() => setAvatarId(av.id)} className={`p-2 rounded-xl border flex items-center gap-2 text-left cursor-pointer ${avatarId === av.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] et-well'}`}>
+                <button
+                  key={av.id}
+                  type="button"
+                  onClick={() => setAvatarId(av.id)}
+                  className={`p-2 rounded-xl border flex items-center gap-2 text-left cursor-pointer ${
+                    avatarId === av.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border-subtle)] et-well'
+                  }`}
+                >
                   <PixelMascot mascotId={av.id} size={28} animated={false} />
-                  <div className="min-w-0"><div className="text-xs font-semibold truncate">{av.name}</div><div className="text-[10px] text-[var(--text-muted)] truncate">{getAvatarRole(av, language)}</div></div>
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold truncate">{av.name}</div>
+                    <div className="text-[10px] text-[var(--text-muted)] truncate">{getAvatarRole(av, language)}</div>
+                  </div>
                 </button>
               ))}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label={isEn ? 'Full Name' : 'Họ và tên'} required><input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
-              <Field label={isEn ? 'Username (ASCII)' : 'Tên đăng nhập (không dấu)'} required><input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="et-input w-full p-2 text-xs font-mono" /></Field>
-              <Field label={isEn ? 'Password (>= 4 chars)' : 'Mật khẩu (>= 4 ký tự)'} required>
+              {useSupabase && (
+                <Field label="Email" required>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="student@easystudys.vn"
+                    className="et-input w-full p-2 text-xs"
+                  />
+                </Field>
+              )}
+              <Field label={isEn ? 'Full Name' : 'Họ và tên'} required>
+                <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" />
+              </Field>
+              <Field label={isEn ? 'Username (ASCII)' : 'Tên đăng nhập (không dấu)'} required>
+                <input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="et-input w-full p-2 text-xs font-mono" />
+              </Field>
+              <Field label={useSupabase ? (isEn ? 'Password (>= 8 chars)' : 'Mật khẩu (>= 8 ký tự)') : isEn ? 'Password (>= 4 chars)' : 'Mật khẩu (>= 4 ký tự)'} required>
                 <div className="relative">
-                  <input type={showPass ? 'text' : 'password'} required value={password} onChange={(e) => setPassword(e.target.value)} className="et-input w-full p-2 pr-8 text-xs" />
-                  <button type="button" onClick={() => setShowPass((p) => !p)} className="absolute right-2.5 top-2 text-[var(--text-muted)]">{showPass ? <EyeOff size={14} /> : <Eye size={14} />}</button>
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    required
+                    minLength={useSupabase ? 8 : 4}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="et-input w-full p-2 pr-8 text-xs"
+                  />
+                  <button type="button" onClick={() => setShowPass((p) => !p)} className="absolute right-2.5 top-2 text-[var(--text-muted)]">
+                    {showPass ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
                 </div>
               </Field>
-              <Field label={isEn ? 'Confirm Password' : 'Xác nhận mật khẩu'} required><input type={showPass ? 'text' : 'password'} required value={confirmPass} onChange={(e) => setConfirmPass(e.target.value)} className="et-input w-full p-2 text-xs" /></Field>
+              <Field label={isEn ? 'Confirm Password' : 'Xác nhận mật khẩu'} required>
+                <input
+                  type={showPass ? 'text' : 'password'}
+                  required
+                  value={confirmPass}
+                  onChange={(e) => setConfirmPass(e.target.value)}
+                  className="et-input w-full p-2 text-xs"
+                />
+              </Field>
             </div>
             <div className="space-y-1.5">
               {GRADE_GROUPS.map((grp, gIdx) => (
                 <div key={gIdx} className="et-well rounded-xl p-2 flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-semibold w-24 shrink-0 px-1">{levelTitle(gIdx)}:</span>
                   {grp.grades.map((g) => (
-                    <button key={g} type="button" onClick={() => setGrade(g)} className={`px-2.5 py-1 text-xs rounded-lg border cursor-pointer ${grade === g ? 'bg-[var(--accent)] text-white border-[var(--accent-border)]' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'}`}>{t('grade_prefix')} {g}</button>
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGrade(g)}
+                      className={`px-2.5 py-1 text-xs rounded-lg border cursor-pointer ${
+                        grade === g ? 'bg-[var(--accent)] text-white border-[var(--accent-border)]' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+                      }`}
+                    >
+                      {t('grade_prefix')} {g}
+                    </button>
                   ))}
                 </div>
               ))}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} placeholder={isEn ? 'School (optional)' : 'Trường học (tùy chọn)'} className="et-input w-full p-2 text-xs" />
-              <input type="text" value={className} onChange={(e) => setClassName(e.target.value)} placeholder={isEn ? 'Class (optional)' : 'Tên lớp (tùy chọn)'} className="et-input w-full p-2 text-xs" />
+              <input
+                type="text"
+                value={schoolName}
+                onChange={(e) => setSchoolName(e.target.value)}
+                placeholder={isEn ? 'School (optional)' : 'Trường học (tùy chọn)'}
+                className="et-input w-full p-2 text-xs"
+              />
+              <input
+                type="text"
+                value={className}
+                onChange={(e) => setClassName(e.target.value)}
+                placeholder={isEn ? 'Class (optional)' : 'Tên lớp (tùy chọn)'}
+                className="et-input w-full p-2 text-xs"
+              />
             </div>
-            <Button type="submit" variant="primary" size="md" className="w-full"><UserPlus size={15} /> {isEn ? 'Create Account' : 'Tạo tài khoản'}</Button>
+            <Button type="submit" variant="primary" size="md" className="w-full" disabled={loading}>
+              <UserPlus size={15} /> {loading ? (isEn ? 'Creating...' : 'Đang tạo...') : isEn ? 'Create Account' : 'Tạo tài khoản'}
+            </Button>
           </form>
         )}
 
         {tab === 'login' && (
           <form onSubmit={handleLogin} className="space-y-4">
-            <Field label={isEn ? 'Username' : 'Tên đăng nhập'} required><input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="et-input w-full p-2.5 text-xs font-mono" /></Field>
+            {useSupabase ? (
+              <Field label="Email" required>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@easystudys.vn"
+                  className="et-input w-full p-2.5 text-xs font-mono"
+                />
+              </Field>
+            ) : (
+              <Field label={isEn ? 'Username' : 'Tên đăng nhập'} required>
+                <input type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className="et-input w-full p-2.5 text-xs font-mono" />
+              </Field>
+            )}
             <Field label={isEn ? 'Password' : 'Mật khẩu'} required>
               <div className="relative">
                 <input type={showPass ? 'text' : 'password'} required value={password} onChange={(e) => setPassword(e.target.value)} className="et-input w-full p-2.5 pr-8 text-xs" />
-                <button type="button" onClick={() => setShowPass((p) => !p)} className="absolute right-2.5 top-2.5 text-[var(--text-muted)]">{showPass ? <EyeOff size={15} /> : <Eye size={15} />}</button>
+                <button type="button" onClick={() => setShowPass((p) => !p)} className="absolute right-2.5 top-2.5 text-[var(--text-muted)]">
+                  {showPass ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
               </div>
             </Field>
-            <Button type="submit" variant="primary" size="md" className="w-full"><LogIn size={15} /> {isEn ? 'Log In' : 'Đăng nhập'}</Button>
-            <div className="et-well rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border border-amber-500/30 bg-amber-500/[0.05]">
-              <div className="text-[11px] text-[var(--text-secondary)]">
-                <div className="font-semibold text-amber-500 flex items-center gap-1">
-                  <ShieldCheck size={13} /> {isEn ? 'System Admin Account' : 'Tài khoản Quản trị viên (Toàn quyền)'}
-                </div>
-                <div className="font-mono mt-0.5">
-                  user: <strong>{DEFAULT_ADMIN_CREDENTIALS.username}</strong> · pass: <strong>{DEFAULT_ADMIN_CREDENTIALS.password}</strong>
+            <Button type="submit" variant="primary" size="md" className="w-full" disabled={loading}>
+              <LogIn size={15} /> {loading ? (isEn ? 'Signing in...' : 'Đang đăng nhập...') : isEn ? 'Log In' : 'Đăng nhập'}
+            </Button>
+            {useSupabase && (
+              <div className="et-well rounded-xl p-3 flex items-start gap-2.5 border border-emerald-500/30 bg-emerald-500/[0.05] text-[11px] text-[var(--text-secondary)]">
+                <ShieldCheck size={16} className="text-emerald-500 shrink-0 mt-0.5" />
+                <div>
+                  <div className="font-semibold text-emerald-500">
+                    {isEn ? 'Protected by Supabase Auth & PostgreSQL RLS' : 'Bảo mật chuẩn Supabase Auth & PostgreSQL RLS'}
+                  </div>
+                  <div className="mt-0.5">
+                    {isEn
+                      ? 'Administrators sign in using their assigned admin email and password.'
+                      : 'Quản trị viên đăng nhập bằng email Admin và mật khẩu bảo mật riêng.'}
+                  </div>
                 </div>
               </div>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  sound.playClick();
-                  setUsername(DEFAULT_ADMIN_CREDENTIALS.username);
-                  setPassword(DEFAULT_ADMIN_CREDENTIALS.password);
-                }}
-              >
-                {isEn ? 'Fill Admin' : 'Điền nhanh Admin'}
-              </Button>
-            </div>
+            )}
           </form>
         )}
 
-        {tab === 'accounts' && (
+        {tab === 'accounts' && !useSupabase && (
           <div className="space-y-2">
             {accounts.map((acc) => (
-              <div key={acc.id} onClick={() => { setUsername(acc.username); setTab('login'); setAlert(null); }} className="et-well rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-[var(--accent-border)]">
+              <div
+                key={acc.id}
+                onClick={() => {
+                  setUsername(acc.username);
+                  setTab('login');
+                  setAlert(null);
+                }}
+                className="et-well rounded-xl p-3 flex items-center justify-between cursor-pointer hover:border-[var(--accent-border)]"
+              >
                 <div className="flex items-center gap-3">
                   <PixelMascot mascotId={acc.avatarId} size={32} animated={false} />
                   <div>
@@ -189,9 +381,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
                     </div>
                   </div>
                 </div>
-                {acc.username.toLowerCase() !== DEFAULT_ADMIN_CREDENTIALS.username && (
-                  <button type="button" onClick={(e) => { e.stopPropagation(); if (window.confirm(`${isEn ? 'Remove' : 'Gỡ'} "${acc.fullName}"?`)) { AccountManager.deleteAccount(acc.id); setAccounts(AccountManager.getAccounts()); } }} className="p-1.5 text-[var(--text-muted)] hover:text-rose-500"><Trash2 size={14} /></button>
-                )}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (window.confirm(`${isEn ? 'Remove' : 'Gỡ'} "${acc.fullName}"?`)) {
+                      AccountManager.deleteAccount(acc.id);
+                      setAccounts(AccountManager.getAccounts());
+                    }
+                  }}
+                  className="p-1.5 text-[var(--text-muted)] hover:text-rose-500"
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             ))}
           </div>

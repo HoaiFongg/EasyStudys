@@ -10,6 +10,8 @@ import {
 } from '../packages/domain/subjects';
 import { LocalStorageAdapter } from '../packages/domain/storage';
 import { AccountManager } from '../packages/domain/account';
+import { SupabaseBackend } from './services/supabaseBackend';
+import { getSupabaseClient } from './lib/supabase';
 import { LeitnerManager } from '../packages/domain/mastery';
 import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak';
 import { Header } from './components/Header';
@@ -48,11 +50,14 @@ export const App: React.FC = () => {
   const { t, language } = useI18n();
   const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'about'>('home');
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => {
-    AccountManager.ensureDefaultAdmin();
+    if (SupabaseBackend.isEnabled()) return null;
     return AccountManager.getActiveAccount();
   });
   const isAdmin = AccountManager.isAdmin(currentAccount);
   const [progress, setProgress] = useState<UserProgressState>(() => {
+    if (SupabaseBackend.isEnabled()) {
+      return withUpdatedStreak(LocalStorageAdapter.loadProgress());
+    }
     const active = AccountManager.getActiveAccount();
     return withUpdatedStreak(active ? active.progress : LocalStorageAdapter.loadProgress());
   });
@@ -153,7 +158,36 @@ export const App: React.FC = () => {
   }, [showReview, curriculaMap.math, curriculaMap['intl-informatics']]);
 
   useEffect(() => {
+    if (!SupabaseBackend.isEnabled()) return;
+    let active = true;
+    SupabaseBackend.fetchCurrentAccount().then((acc) => {
+      if (!active || !acc) return;
+      setCurrentAccount(acc);
+      setProgress(withUpdatedStreak(acc.progress));
+    });
+    const supabase = getSupabaseClient();
+    const { data: sub } = supabase
+      ? supabase.auth.onAuthStateChange((event) => {
+          if (event === 'SIGNED_OUT') {
+            setCurrentAccount(null);
+            setProgress(LocalStorageAdapter.loadProgress());
+          }
+        })
+      : { data: { subscription: null } };
+    return () => {
+      active = false;
+      sub.subscription?.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
     if (currentAccount) {
+      if (SupabaseBackend.isEnabled()) {
+        const timer = window.setTimeout(() => {
+          SupabaseBackend.syncProgress(currentAccount.id, progress).catch(() => {});
+        }, 500);
+        return () => window.clearTimeout(timer);
+      }
       AccountManager.updateAccountProgress(currentAccount.id, progress);
     } else {
       LocalStorageAdapter.saveProgress(progress);
@@ -344,8 +378,12 @@ export const App: React.FC = () => {
         <UserProfileModal
           account={currentAccount}
           onClose={() => setShowProfile(false)}
-          onLogout={() => {
-            AccountManager.logout();
+          onLogout={async () => {
+            if (SupabaseBackend.isEnabled()) {
+              await SupabaseBackend.signOut();
+            } else {
+              AccountManager.logout();
+            }
             setCurrentAccount(null);
             setProgress(LocalStorageAdapter.loadProgress());
             setShowProfile(false);
@@ -388,7 +426,7 @@ export const App: React.FC = () => {
         />
       )}
       <footer className="relative z-10 border-t border-[var(--border-subtle)] py-4 px-4 text-center text-xs text-[var(--text-muted)]">
-        © {new Date().getFullYear()} EasyTin · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> · Liên hệ:{' '}
+        © {new Date().getFullYear()} EasyStudys · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> · Liên hệ:{' '}
         <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-[var(--text-primary)]">
           hoaifongg@gmail.com
         </a>

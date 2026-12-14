@@ -66,7 +66,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
               ))}
             </div>
             <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
-              EasyLearn Enterprise EdTech
+              EasyStudys Enterprise EdTech
             </span>
           </div>
         </div>
@@ -147,7 +147,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
           <PixelMapIcon size={14} /> <span>{t('about_btn_explore')}</span> <ArrowRight size={14} />
         </Button>
         <p className="text-xs text-[var(--text-muted)] pt-1">
-          © {new Date().getFullYear()} EasyTin · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> ·{' '}
+          © {new Date().getFullYear()} EasyStudys · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> ·{' '}
           <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-[var(--text-primary)]">
             hoaifongg@gmail.com
           </a>
