@@ -308,13 +308,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
         {tab === 'login' && (
           <form onSubmit={handleLogin} className="space-y-4">
             {useSupabase ? (
-              <Field label="Email" required>
+              <Field label={isEn ? 'Email or Username' : 'Email hoặc Tên đăng nhập'} required>
                 <input
-                  type="email"
+                  type="text"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="email@easystudys.vn"
+                  placeholder="hoaifong hoặc email@easystudys.vn"
                   className="et-input w-full p-2.5 text-xs font-mono"
                 />
               </Field>

@@ -103,12 +103,23 @@ export const SupabaseBackend = {
     return { success: true, account: account ?? undefined };
   },
 
-  async signIn(email: string, password: string): Promise<{ success: boolean; account?: UserAccount; error?: string }> {
+  async signIn(identifier: string, password: string): Promise<{ success: boolean; account?: UserAccount; error?: string }> {
     const supabase = getSupabaseClient();
     if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
 
+    let loginEmail = identifier.trim();
+    if (!loginEmail.includes('@')) {
+      const { data: resolvedEmail, error: rpcErr } = await supabase.rpc('resolve_login_email', {
+        p_identifier: loginEmail,
+      });
+      if (rpcErr || !resolvedEmail) {
+        return { success: false, error: 'Tên đăng nhập hoặc mật khẩu không đúng.' };
+      }
+      loginEmail = resolvedEmail;
+    }
+
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email: loginEmail,
       password,
     });
 
