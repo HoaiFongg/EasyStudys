@@ -22,6 +22,7 @@ export interface SupabaseSignUpInput {
 
 export interface AdminUserSummary {
   id: string;
+  email: string;
   username: string | null;
   fullName: string;
   role: AccountRole;
@@ -29,10 +30,16 @@ export interface AdminUserSummary {
   schoolName: string | null;
   className: string | null;
   avatarId: string;
+  isActive: boolean;
+  adminNote: string | null;
+  emailConfirmed: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+  selectedSubject: SubjectId;
   xp: number;
   streakDays: number;
+  completedLessons: number;
+  totalStars: number;
 }
 
 export interface SecurityAuditLogRow {
@@ -134,7 +141,7 @@ export const SupabaseBackend = {
 
     const account = await this.fetchCurrentAccount();
     if (!account) {
-      return { success: false, error: 'Không tải được hồ sơ người dùng từ PostgreSQL.' };
+      return { success: false, error: 'Tài khoản đang bị tạm khóa hoặc không tải được hồ sơ.' };
     }
     return { success: true, account };
   },
@@ -160,7 +167,6 @@ export const SupabaseBackend = {
     const supabase = getSupabaseClient();
     if (!supabase) return null;
 
-    // Use getUser() for server-verified JWT authenticity
     const { data: userData, error: userErr } = await supabase.auth.getUser();
     if (userErr || !userData.user) return null;
 
@@ -174,6 +180,12 @@ export const SupabaseBackend = {
       ]);
 
     if (profErr || !profile) return null;
+
+    // Enforce account suspension
+    if (profile.is_active === false) {
+      await supabase.auth.signOut();
+      return null;
+    }
 
     const grade = clampGrade(progressRow?.selected_grade ?? profile.grade ?? 3);
     const defaultProg = createDefaultProgress(grade);
@@ -218,7 +230,7 @@ export const SupabaseBackend = {
     return {
       id: profile.id,
       username: profile.username || userData.user.email?.split('@')[0] || 'user',
-      passwordHash: '', // Never stored on client for Supabase Auth users
+      passwordHash: '',
       role,
       fullName: profile.full_name,
       grade: clampGrade(profile.grade ?? 3),
@@ -300,36 +312,31 @@ export const SupabaseBackend = {
     const supabase = getSupabaseClient();
     if (!supabase) return { data: [], error: 'Supabase chưa được cấu hình.' };
 
-    const [{ data: profiles, error: pErr }, { data: progresses }] = await Promise.all([
-      supabase.from('profiles').select('*').order('created_at', { ascending: false }),
-      supabase.from('user_progress').select('user_id, xp, streak_days'),
-    ]);
-
-    if (pErr) return { data: [], error: pErr.message };
-
-    const progMap = new Map<string, { xp: number; streak_days: number }>();
-    for (const row of progresses || []) {
-      progMap.set(row.user_id, { xp: row.xp, streak_days: row.streak_days });
-    }
+    const { data, error } = await supabase.rpc('admin_list_users_full');
+    if (error) return { data: [], error: error.message };
 
     return {
-      data: (profiles || []).map((p) => {
-        const pr = progMap.get(p.id);
-        return {
-          id: p.id,
-          username: p.username,
-          fullName: p.full_name,
-          role: p.role === 'admin' ? 'admin' : 'student',
-          grade: p.grade,
-          schoolName: p.school_name,
-          className: p.class_name,
-          avatarId: p.avatar_id,
-          createdAt: p.created_at,
-          lastLoginAt: p.last_login_at,
-          xp: pr?.xp ?? 0,
-          streakDays: pr?.streak_days ?? 0,
-        };
-      }),
+      data: (data || []).map((row: Record<string, unknown>) => ({
+        id: String(row.id),
+        email: String(row.email || ''),
+        username: row.username ? String(row.username) : null,
+        fullName: String(row.full_name || ''),
+        role: row.role === 'admin' ? 'admin' : 'student',
+        grade: Number(row.grade) || 3,
+        schoolName: row.school_name ? String(row.school_name) : null,
+        className: row.class_name ? String(row.class_name) : null,
+        avatarId: String(row.avatar_id || 'tin_bot'),
+        isActive: row.is_active !== false,
+        adminNote: row.admin_note ? String(row.admin_note) : null,
+        emailConfirmed: Boolean(row.email_confirmed),
+        createdAt: String(row.created_at || ''),
+        lastLoginAt: row.last_login_at ? String(row.last_login_at) : null,
+        selectedSubject: normalizeSubject(row.selected_subject as string),
+        xp: Number(row.xp) || 0,
+        streakDays: Number(row.streak_days) || 0,
+        completedLessons: Number(row.completed_lessons) || 0,
+        totalStars: Number(row.total_stars) || 0,
+      })),
     };
   },
 
@@ -341,7 +348,7 @@ export const SupabaseBackend = {
       .from('security_audit_logs')
       .select('*')
       .order('created_at', { ascending: false })
-      .limit(50);
+      .limit(100);
 
     if (error) return { data: [], error: error.message };
     return { data: (data || []) as SecurityAuditLogRow[] };
@@ -356,6 +363,54 @@ export const SupabaseBackend = {
       .update({ role: newRole })
       .eq('id', targetUserId);
 
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
+  async adminSetUserActive(targetUserId: string, isActive: boolean): Promise<{ success: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ is_active: isActive })
+      .eq('id', targetUserId);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
+  async adminUpdateUserNote(targetUserId: string, adminNote: string): Promise<{ success: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({ admin_note: adminNote.trim() || null })
+      .eq('id', targetUserId);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
+  async adminResetUserProgress(targetUserId: string): Promise<{ success: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
+
+    const { error } = await supabase.rpc('admin_reset_user_progress', {
+      p_target_user_id: targetUserId,
+    });
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
+  async adminSendPasswordReset(email: string): Promise<{ success: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
+
+    const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) return { success: false, error: error.message };
     return { success: true };
   },

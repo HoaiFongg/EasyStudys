@@ -15,8 +15,8 @@ interface HeaderProps {
   selectedSubject: SubjectId;
   onSelectSubject: (subjectId: SubjectId) => void;
   currentAccount: UserAccount | null;
-  currentView: 'home' | 'curriculum' | 'geometry3d' | 'about';
-  onNavigate: (view: 'home' | 'curriculum' | 'geometry3d' | 'about') => void;
+  currentView: 'home' | 'curriculum' | 'geometry3d' | 'about' | 'admin';
+  onNavigate: (view: 'home' | 'curriculum' | 'geometry3d' | 'about' | 'admin') => void;
   onOpenReview: () => void;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
@@ -50,6 +50,9 @@ export const Header: React.FC<HeaderProps> = ({
               { id: 'curriculum' as const, label: t('nav_curriculum'), icon: <PixelMapIcon size={14} /> },
               { id: 'geometry3d' as const, label: t('nav_geometry3d'), icon: <Box size={14} className="text-indigo-500" /> },
               { id: 'about' as const, label: t('nav_about'), icon: <PixelInfoIcon size={14} /> },
+              ...(AccountManager.isAdmin(currentAccount)
+                ? [{ id: 'admin' as const, label: 'Admin', icon: <ShieldCheck size={14} className="text-amber-500" /> }]
+                : []),
             ]).map((tab) => {
               const active = currentView === tab.id;
               return (
@@ -85,7 +88,7 @@ export const Header: React.FC<HeaderProps> = ({
             <BookOpen size={14} className="text-sky-500" />
             <span>{t('review_button')}</span>
             {dueCount > 0 && (
-              <span className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-mono font-semibold tabular-nums anim-pulse-glow">
+              <span className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-mono font-semibold tabular-nums">
                 {dueCount}
               </span>
             )}

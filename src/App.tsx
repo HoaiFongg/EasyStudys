@@ -19,6 +19,7 @@ import { HomeHub } from './components/HomeHub';
 import { WorldMap } from './components/WorldMap';
 import { Geometry3DLab } from './components/Geometry3DLab';
 import { AboutPage } from './components/AboutPage';
+import { AdminDashboard } from './components/AdminDashboard';
 import { AmbientPixelCanvas } from './components/AmbientPixelCanvas';
 import { LessonModal } from './components/LessonModal';
 import { LeitnerReviewModal } from './components/LeitnerReviewModal';
@@ -48,7 +49,7 @@ const DEFAULT_INFORMATICS: SubjectCurriculum = {
 
 export const App: React.FC = () => {
   const { t, language } = useI18n();
-  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'about'>('home');
+  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'about' | 'admin'>('home');
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => {
     if (SupabaseBackend.isEnabled()) return null;
     return AccountManager.getActiveAccount();
@@ -296,6 +297,7 @@ export const App: React.FC = () => {
             onOpenProfile={() => setShowProfile(true)}
             onOpenReview={() => setShowReview(true)}
             onOpenAbout={() => setCurrentView('about')}
+            onOpenAdmin={() => setCurrentView('admin')}
             onOpenGeometry3D={() => {
               handleSubjectChange('math');
               setCurrentView('geometry3d');
@@ -310,6 +312,8 @@ export const App: React.FC = () => {
           />
         ) : currentView === 'about' ? (
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
+        ) : currentView === 'admin' && isAdmin && currentAccount ? (
+          <AdminDashboard currentAccount={currentAccount} onBackHome={() => setCurrentView('home')} />
         ) : (
           <WorldMap
             selectedSubject={selectedSubject}

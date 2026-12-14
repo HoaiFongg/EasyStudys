@@ -80,11 +80,20 @@ body {
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Enterprise semantic surfaces */
+/* Enterprise semantic surfaces: crisp 1px border (no ghost double-shadow) */
 .et-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .et-well {
@@ -148,7 +157,6 @@ body {
 .anim-pixel-idle { animation: pixel-idle 2.4s ease-in-out infinite; }
 .anim-flame { display: inline-block; transform-origin: center bottom; animation: flame-flicker 1.9s ease-in-out infinite; }
 .anim-shimmer-star { display: inline-block; animation: shimmer-star 2.2s ease-in-out infinite; }
-.anim-pulse-glow { animation: pulse-glow 2s infinite; }
 .anim-terminal-cursor, .anim-pixel-blink { animation: retro-cursor-blink 1s steps(2, jump-none) infinite; }
 
 .et-card-hover {

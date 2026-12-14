@@ -15,6 +15,7 @@ import {
 } from '../../packages/domain/subjects';
 import { getGradesForLevel, SchoolLevel } from '../../packages/domain/curriculumFilter';
 import { getRankTitle } from '../../packages/domain/account';
+import { SupabaseBackend } from '../services/supabaseBackend';
 import { useI18n } from '../i18nContext';
 import { Button } from './ui';
 import { PixelMascot } from './PixelMascot';
@@ -32,7 +33,7 @@ import {
   Laptop,
   Layers,
   LogIn,
-  Sparkles,
+  ShieldCheck,
   UserCheck,
   UserPlus,
   Users,
@@ -50,6 +51,7 @@ interface HomeHubProps {
   onOpenProfile: () => void;
   onOpenReview: () => void;
   onOpenAbout: () => void;
+  onOpenAdmin?: () => void;
   onOpenGeometry3D?: () => void;
 }
 
@@ -67,6 +69,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onOpenProfile,
   onOpenReview,
   onOpenAbout,
+  onOpenAdmin,
   onOpenGeometry3D,
 }) => {
   const { t, language } = useI18n();
@@ -84,19 +87,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   return (
     <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-6 pb-8 anim-fade-up">
       {/* Top Personalized Welcome + Account Entry Hero */}
-      <section className="et-surface rounded-2xl p-5 sm:p-8 relative overflow-hidden">
-        <div
-          className="absolute -top-24 -right-16 w-72 h-72 rounded-full pointer-events-none opacity-25 blur-3xl"
-          style={{
-            backgroundColor:
-              selectedSubject === 'math'
-                ? '#6366f1'
-                : selectedSubject === 'intl-informatics'
-                  ? '#0ea5e9'
-                  : '#10b981',
-          }}
-        />
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <section className="et-surface rounded-2xl p-5 sm:p-8">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="flex-1 space-y-3">
             {currentAccount ? (
               <>
@@ -132,10 +124,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               </>
             ) : (
               <>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full et-well text-[11px] font-mono font-medium text-[var(--text-secondary)]">
-                  <Sparkles size={13} className="text-[var(--accent)]" />
-                  <span>{t('home_badge')}</span>
-                </div>
                 <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t('home_guest_title')}</h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
                   {t('home_guest_subtitle')}
@@ -160,9 +148,19 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   <Button variant="primary" size="sm" onClick={onOpenProfile}>
                     <UserCheck size={14} /> {isEn ? 'Profile' : 'Hồ sơ'}
                   </Button>
-                  <Button variant="ghost" size="sm" onClick={() => onOpenAuth('accounts')}>
-                    <Users size={14} /> {isEn ? 'Switch User' : 'Đổi tài khoản'}
-                  </Button>
+                  {currentAccount.role === 'admin' && onOpenAdmin ? (
+                    <Button variant="ghost" size="sm" onClick={onOpenAdmin}>
+                      <ShieldCheck size={14} className="text-amber-500" /> {isEn ? 'Admin Console' : 'Quản trị Admin'}
+                    </Button>
+                  ) : !SupabaseBackend.isEnabled() ? (
+                    <Button variant="ghost" size="sm" onClick={() => onOpenAuth('accounts')}>
+                      <Users size={14} /> {isEn ? 'Switch User' : 'Đổi tài khoản'}
+                    </Button>
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={onOpenReview}>
+                      <BookOpen size={14} className="text-sky-500" /> {t('review_button')}
+                    </Button>
+                  )}
                 </div>
                 <Button variant="ghost" size="sm" className="w-full justify-between" onClick={onOpenReview}>
                   <span className="inline-flex items-center gap-1.5">
@@ -226,17 +224,11 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           return (
             <div
               key={subj.id}
-              className="et-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 relative overflow-hidden et-card-hover"
+              className="et-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 et-card-hover"
               style={{
                 borderColor: isSelected ? `${subj.accentHex}66` : undefined,
               }}
             >
-              {/* Top Accent Strip */}
-              <div
-                className="absolute inset-x-0 top-0 h-1"
-                style={{ backgroundColor: subj.accentHex }}
-              />
-
               <div className="space-y-4">
                 {/* Header */}
                 <div className="flex items-start justify-between gap-3">
