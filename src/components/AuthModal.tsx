@@ -314,7 +314,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="hoaifong hoặc email@easystudys.vn"
+                  placeholder={isEn ? 'Username or email' : 'Nhập email hoặc tên đăng nhập'}
                   className="et-input w-full p-2.5 text-xs font-mono"
                 />
               </Field>
