@@ -159,6 +159,8 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (!SupabaseBackend.isEnabled()) return;
+    // Wipe any legacy localStorage accounts (including old hardcoded demo admin)
+    AccountManager.clearAll();
     let active = true;
     SupabaseBackend.fetchCurrentAccount().then((acc) => {
       if (!active || !acc) return;
@@ -223,7 +225,7 @@ export const App: React.FC = () => {
     }
   }
   const dueCount = dueCountBySubject[selectedSubject];
-  const savedAccountsCount = AccountManager.getAccounts().length;
+  const savedAccountsCount = SupabaseBackend.isEnabled() ? 0 : AccountManager.getAccounts().length;
 
   const handleGradeChange = (nextGrade: Grade) =>
     setProgress((p) => ({ ...p, selectedGrade: clampGradeForSubject(nextGrade, p.selectedSubject || 'informatics') }));

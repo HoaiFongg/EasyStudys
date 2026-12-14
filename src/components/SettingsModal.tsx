@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { CurriculumNode, Grade, UserAccount, UserProgressState } from '../../packages/domain/types';
 import { countByTextbook, TextbookFilterId } from '../../packages/domain/curriculumFilter';
-import { AccountManager, DEFAULT_ADMIN_CREDENTIALS } from '../../packages/domain/account';
+import { AccountManager } from '../../packages/domain/account';
+import { SupabaseBackend } from '../services/supabaseBackend';
 import { LeitnerManager } from '../../packages/domain/mastery';
 import { LocalStorageAdapter } from '../../packages/domain/storage';
 import { PreferencesManager } from '../../packages/domain/preferences';
@@ -299,59 +300,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <div className="text-xs font-semibold text-[var(--text-secondary)]">
-                  {isEn ? `All Accounts on Device (${accountsList.length})` : `Quản lý tài khoản trên máy (${accountsList.length})`}
-                </div>
-                {accountsList.map((acc) => {
-                  const isRoot = acc.username.toLowerCase() === DEFAULT_ADMIN_CREDENTIALS.username;
-                  const accAdmin = AccountManager.isAdmin(acc);
-                  return (
-                    <div key={acc.id} className="et-well rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
-                          <span>{acc.fullName}</span>
-                          <span className="font-mono text-[10px] text-[var(--accent)]">@{acc.username}</span>
-                          {accAdmin && (
-                            <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">ADMIN</span>
-                          )}
-                          {acc.id === currentAccountId && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">{isEn ? 'Active' : 'Đang dùng'}</span>
-                          )}
+              {!SupabaseBackend.isEnabled() ? (
+                <div className="space-y-2">
+                  <div className="text-xs font-semibold text-[var(--text-secondary)]">
+                    {isEn ? `All Accounts on Device (${accountsList.length})` : `Quản lý tài khoản trên máy (${accountsList.length})`}
+                  </div>
+                  {accountsList.map((acc) => {
+                    const accAdmin = AccountManager.isAdmin(acc);
+                    return (
+                      <div key={acc.id} className="et-well rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="text-xs font-semibold flex items-center gap-1.5 flex-wrap">
+                            <span>{acc.fullName}</span>
+                            <span className="font-mono text-[10px] text-[var(--accent)]">@{acc.username}</span>
+                            {accAdmin && (
+                              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">ADMIN</span>
+                            )}
+                            {acc.id === currentAccountId && (
+                              <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">{isEn ? 'Active' : 'Đang dùng'}</span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted)]">
+                            {t('grade_prefix')} {acc.grade} · {acc.progress.xp} XP · {Object.values(acc.progress.mastery).filter((m) => m.isCompleted).length} {t('lessons_suffix')}
+                          </div>
                         </div>
-                        <div className="text-[11px] text-[var(--text-muted)]">
-                          {t('grade_prefix')} {acc.grade} · {acc.progress.xp} XP · {Object.values(acc.progress.mastery).filter((m) => m.isCompleted).length} {t('lessons_suffix')}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {!isRoot && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              const nextRole = accAdmin ? 'student' : 'admin';
-                              AccountManager.setAccountRole(acc.id, nextRole);
-                              setAccountsList(AccountManager.getAccounts());
-                              notify(isEn ? `Updated role for @${acc.username}` : `Đã đổi quyền @${acc.username} thành ${nextRole.toUpperCase()}`);
-                            }}
-                          >
-                            {accAdmin ? (isEn ? 'Set Student' : 'Hạ Student') : (isEn ? 'Make Admin' : 'Cấp Admin')}
-                          </Button>
-                        )}
-                        {acc.id !== currentAccountId && onSwitchAccountSuccess && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              AccountManager.setActiveAccountId(acc.id);
-                              onSwitchAccountSuccess(acc);
-                              notify(isEn ? `Switched to @${acc.username}` : `Đã chuyển sang @${acc.username}`);
-                            }}
-                          >
-                            {isEn ? 'Impersonate' : 'Đăng nhập vào'}
-                          </Button>
-                        )}
-                        {!isRoot && (
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {acc.id !== currentAccountId && onSwitchAccountSuccess && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                AccountManager.setActiveAccountId(acc.id);
+                                onSwitchAccountSuccess(acc);
+                                notify(isEn ? `Switched to @${acc.username}` : `Đã chuyển sang @${acc.username}`);
+                              }}
+                            >
+                              {isEn ? 'Switch' : 'Chuyển'}
+                            </Button>
+                          )}
                           <button
                             type="button"
                             onClick={() => {
@@ -365,12 +351,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           >
                             <Trash2 size={14} />
                           </button>
-                        )}
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="et-well rounded-xl p-3.5 text-xs text-[var(--text-secondary)]">
+                  {isEn
+                    ? 'User & role management is secured in PostgreSQL. Open Profile → Admin Console to manage users and audit logs.'
+                    : 'Quản lý tài khoản và phân quyền được bảo mật hoàn toàn trên PostgreSQL RLS. Hãy mở Hồ sơ → Quản trị hệ thống để thao tác.'}
+                </div>
+              )}
             </div>
           )}
 
