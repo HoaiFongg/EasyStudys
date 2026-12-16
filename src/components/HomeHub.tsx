@@ -68,9 +68,11 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
+  const [swapDir, setSwapDir] = React.useState<'up' | 'down'>('down');
   const activeSubjectIndex = Math.max(0, SUBJECT_CATALOG.findIndex((s) => s.id === selectedSubject));
   const activeSubjectMeta = SUBJECT_CATALOG[activeSubjectIndex] || SUBJECT_CATALOG[0];
   const cycleSubject = (delta: -1 | 1) => {
+    setSwapDir(delta < 0 ? 'up' : 'down');
     const nextIdx = (activeSubjectIndex + delta + SUBJECT_CATALOG.length) % SUBJECT_CATALOG.length;
     sound.playClick();
     onSelectSubject(SUBJECT_CATALOG[nextIdx].id);
@@ -250,7 +252,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   onClick={() => cycleSubject(-1)}
                   aria-label={isEn ? 'Previous subject' : 'Môn trước'}
                   title={isEn ? 'Previous subject (Up arrow)' : 'Môn trước (Mũi tên lên)'}
-                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
                 >
                   <ChevronUp size={15} />
                 </button>
@@ -259,14 +261,14 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                   onClick={() => cycleSubject(1)}
                   aria-label={isEn ? 'Next subject' : 'Môn tiếp theo'}
                   title={isEn ? 'Next subject (Down arrow)' : 'Môn tiếp theo (Mũi tên xuống)'}
-                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
                 >
                   <ChevronDown size={15} />
                 </button>
               </div>
             </div>
 
-            <div key={selectedSubject} className="space-y-4 et-swap-in">
+            <div key={selectedSubject} className={`space-y-4 ${swapDir === 'up' ? 'et-swap-up' : 'et-swap-down'}`}>
               <div className="space-y-1">
                 <div className="text-2xl font-bold font-mono tracking-tight">
                   {selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
