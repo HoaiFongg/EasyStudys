@@ -54,7 +54,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
       setLoading(true);
       setAlert(null);
       const res = await SupabaseBackend.signUp({
-        email,
         password,
         fullName,
         username,
@@ -221,18 +220,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
               ))}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {useSupabase && (
-                <Field label="Email" required>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="student@easystudys.vn"
-                    className="et-input w-full p-2 text-xs"
-                  />
-                </Field>
-              )}
               <Field label={isEn ? 'Full Name' : 'Họ và tên'} required>
                 <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" />
               </Field>
@@ -308,13 +295,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
         {tab === 'login' && (
           <form onSubmit={handleLogin} className="space-y-4">
             {useSupabase ? (
-              <Field label={isEn ? 'Email or Username' : 'Email hoặc Tên đăng nhập'} required>
+              <Field label={isEn ? 'Username (or linked Email)' : 'Tên đăng nhập (hoặc Email đã liên kết)'} required>
                 <input
                   type="text"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder={isEn ? 'Username or email' : 'Nhập email hoặc tên đăng nhập'}
+                  placeholder={isEn ? 'Username or email' : 'Nhập tên đăng nhập'}
                   className="et-input w-full p-2.5 text-xs font-mono"
                 />
               </Field>

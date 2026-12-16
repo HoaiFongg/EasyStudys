@@ -10,7 +10,6 @@ import { createDefaultProgress } from '../../packages/domain/storage';
 import { getSupabaseClient } from '../lib/supabase';
 
 export interface SupabaseSignUpInput {
-  email: string;
   password: string;
   fullName: string;
   username: string;
@@ -80,30 +79,28 @@ export const SupabaseBackend = {
       return { success: false, error: 'Mật khẩu phải có ít nhất 8 ký tự để đảm bảo an toàn.' };
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email: input.email.trim(),
-      password: input.password,
-      options: {
-        data: {
-          full_name: input.fullName.trim(),
-          username: cleanUsername,
-          grade: input.grade,
-          school_name: input.schoolName?.trim() || '',
-          class_name: input.className?.trim() || '',
-          avatar_id: input.avatarId || 'tin_bot',
-        },
-      },
+    const { error: regErr } = await supabase.rpc('register_username_account', {
+      p_username: cleanUsername,
+      p_password: input.password,
+      p_full_name: input.fullName.trim(),
+      p_grade: input.grade,
+      p_school_name: input.schoolName?.trim() || null,
+      p_class_name: input.className?.trim() || null,
+      p_avatar_id: input.avatarId || 'tin_bot',
     });
 
-    if (error) {
-      return { success: false, error: error.message };
-    }
-    if (!data.user) {
-      return { success: false, error: 'Không thể tạo tài khoản.' };
+    if (regErr) {
+      return { success: false, error: regErr.message };
     }
 
-    if (!data.session) {
-      return { success: true, needsEmailConfirm: true };
+    const internalEmail = `${cleanUsername}@users.easystudys.local`;
+    const { error: signInErr } = await supabase.auth.signInWithPassword({
+      email: internalEmail,
+      password: input.password,
+    });
+
+    if (signInErr) {
+      return { success: false, error: signInErr.message };
     }
 
     const account = await this.fetchCurrentAccount();
@@ -237,6 +234,7 @@ export const SupabaseBackend = {
       schoolName: profile.school_name || undefined,
       className: profile.class_name || undefined,
       avatarId: profile.avatar_id || 'tin_bot',
+      contactEmail: profile.contact_email || undefined,
       createdAt: profile.created_at,
       lastLoginAt: profile.last_login_at || profile.created_at,
       progress,
@@ -251,6 +249,7 @@ export const SupabaseBackend = {
       schoolName?: string;
       className?: string;
       avatarId?: string;
+      contactEmail?: string | null;
     }
   ): Promise<{ success: boolean; account?: UserAccount; error?: string }> {
     const supabase = getSupabaseClient();
@@ -262,6 +261,13 @@ export const SupabaseBackend = {
     if (updates.schoolName !== undefined) payload.school_name = updates.schoolName.trim() || null;
     if (updates.className !== undefined) payload.class_name = updates.className.trim() || null;
     if (updates.avatarId !== undefined) payload.avatar_id = updates.avatarId;
+    if (updates.contactEmail !== undefined) {
+      const cleaned = updates.contactEmail ? updates.contactEmail.trim().toLowerCase() : null;
+      if (cleaned && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+        return { success: false, error: 'Địa chỉ email không hợp lệ.' };
+      }
+      payload.contact_email = cleaned;
+    }
 
     const { error } = await supabase.from('profiles').update(payload).eq('id', userId);
     if (error) return { success: false, error: error.message };

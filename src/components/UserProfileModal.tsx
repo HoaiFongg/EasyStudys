@@ -36,6 +36,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [grade, setGrade] = useState<Grade>(account.grade);
   const [schoolName, setSchoolName] = useState(account.schoolName || '');
   const [className, setClassName] = useState(account.className || '');
+  const [contactEmail, setContactEmail] = useState(account.contactEmail || '');
   const [avatarId, setAvatarId] = useState(account.avatarId);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
@@ -96,7 +97,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     e.preventDefault();
     if (useSupabase) {
       setSaving(true);
-      const res = await SupabaseBackend.updateProfile(account.id, { fullName, grade, schoolName, className, avatarId });
+      const res = await SupabaseBackend.updateProfile(account.id, { fullName, grade, schoolName, className, avatarId, contactEmail: contactEmail || null });
       setSaving(false);
       if (res.success && res.account) {
         sound.playVictory();
@@ -378,6 +379,17 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <Field label={isEn ? 'Class' : 'Lớp'}>
                 <input type="text" value={className} onChange={(e) => setClassName(e.target.value)} className="et-input w-full p-2 text-xs" />
               </Field>
+              {useSupabase && (
+                <Field label={isEn ? 'Linked Email (optional)' : 'Email liên kết (tùy chọn)'}>
+                  <input
+                    type="email"
+                    value={contactEmail}
+                    onChange={(e) => setContactEmail(e.target.value)}
+                    placeholder={isEn ? 'Link email if desired' : 'Nhập email nếu muốn liên kết'}
+                    className="et-input w-full p-2 text-xs font-mono"
+                  />
+                </Field>
+              )}
             </div>
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>

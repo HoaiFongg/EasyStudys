@@ -148,6 +148,7 @@ export interface UserAccount {
   schoolName?: string; // Tên trường (tùy chọn)
   className?: string; // Tên lớp (tùy chọn)
   avatarId: string; // Mã nhận diện avatar
+  contactEmail?: string; // Email liên kết tùy chọn
   createdAt: string; // Thời gian khởi tạo (ISO)
   lastLoginAt: string; // Thời gian đăng nhập gần nhất (ISO)
   progress: UserProgressState; // Dữ liệu tiến độ học tập gắn liền với tài khoản
