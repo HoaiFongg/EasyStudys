@@ -28,7 +28,6 @@ import { UserProfileModal } from './components/UserProfileModal';
 import { SettingsModal, SettingsTabId } from './components/SettingsModal';
 import { PreferencesManager } from '../packages/domain/preferences';
 import { TextbookFilterId } from '../packages/domain/curriculumFilter';
-import { sound } from '../packages/game-core/audio';
 import { useI18n } from './i18nContext';
 
 function withUpdatedStreak(state: UserProgressState): UserProgressState {
@@ -336,22 +335,18 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <footer className="relative z-10 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] py-4 px-4 sm:px-6 lg:px-8 text-xs text-[var(--text-muted)]">
-        <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span>{t('footer_copyright')}</span>
-            <span>·</span>
-            <button
-              onClick={() => {
-                sound.playClick();
-                setCurrentView((v) => (v === 'about' ? 'home' : 'about'));
-              }}
-              className="font-medium text-[var(--text-primary)] hover:underline cursor-pointer"
-            >
-              {currentView === 'about' ? t('nav_home') : t('nav_about')}
-            </button>
+      <footer className="relative z-10 bg-[#114B36] text-white/90 py-5 px-4 sm:px-6 lg:px-8 text-xs">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div className="space-y-1">
+            <div>{t('footer_copyright')}</div>
+            <div className="text-emerald-100/80">
+              Tạo bởi <strong className="text-white">hoaifong</strong> · Liên hệ:{' '}
+              <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-white">
+                hoaifongg@gmail.com
+              </a>
+            </div>
           </div>
-          <div className="text-[11px]">{t('footer_standard')}</div>
+          <div className="text-[11px] text-emerald-100/80">{t('footer_standard')}</div>
         </div>
       </footer>
 
@@ -431,12 +426,6 @@ export const App: React.FC = () => {
           onClose={() => setShowSettings(false)}
         />
       )}
-      <footer className="relative z-10 border-t border-[var(--border-subtle)] py-4 px-4 text-center text-xs text-[var(--text-muted)]">
-        © {new Date().getFullYear()} EasyStudys · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> · Liên hệ:{' '}
-        <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-[var(--text-primary)]">
-          hoaifongg@gmail.com
-        </a>
-      </footer>
     </div>
   );
 };

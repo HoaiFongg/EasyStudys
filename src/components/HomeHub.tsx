@@ -13,30 +13,22 @@ import {
   formatGradeOrLevelLabel,
   getSubjectMasteryStats,
 } from '../../packages/domain/subjects';
-import { getGradesForLevel, SchoolLevel } from '../../packages/domain/curriculumFilter';
-import { getRankTitle } from '../../packages/domain/account';
-import { SupabaseBackend } from '../services/supabaseBackend';
+import { SchoolLevel } from '../../packages/domain/curriculumFilter';
 import { useI18n } from '../i18nContext';
-import { Button } from './ui';
-import { PixelMascot } from './PixelMascot';
-import { PixelFlameIcon, PixelInfoIcon, PixelStarIcon, PixelXpIcon } from './PixelIcons';
-import { MathText } from './MathText';
 import { sound } from '../../packages/game-core/audio';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Box,
   Calculator,
-  CheckCircle2,
+  Download,
   Globe,
-  GraduationCap,
   Laptop,
-  Layers,
-  LogIn,
+  RefreshCw,
   ShieldCheck,
   UserCheck,
-  UserPlus,
-  Users,
+  Zap,
 } from 'lucide-react';
 
 interface HomeHubProps {
@@ -61,9 +53,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   selectedSubject,
   progress,
   currentAccount,
-  savedAccountsCount,
   loadedNodesBySubject,
-  dueCountBySubject,
   onSelectSubjectAndEnter,
   onOpenAuth,
   onOpenProfile,
@@ -74,308 +64,338 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
-  const totalDue = (dueCountBySubject.informatics || 0) + (dueCountBySubject.math || 0);
+  const activeSubjectMeta = SUBJECT_CATALOG.find((s) => s.id === selectedSubject) || SUBJECT_CATALOG[0];
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
-  const rankTitle = getRankTitle(progress.xp, effectiveGrade, selectedSubject, language);
+  const activeStats = getSubjectMasteryStats(
+    progress.mastery,
+    selectedSubject,
+    loadedNodesBySubject[selectedSubject]
+  );
 
-  const levelLabel = (lvl: SchoolLevel): string => {
-    if (lvl === 'elementary') return t('level_elementary');
-    if (lvl === 'middle') return t('level_middle');
-    return t('level_high');
+  const levelQuickLabel = (subjId: SubjectId, lvl: SchoolLevel): string => {
+    if (subjId === 'intl-informatics') {
+      if (lvl === 'elementary') return 'IC3 Spark (Lv 1–3)';
+      return 'IC3 GS6 (Lv 1–3)';
+    }
+    if (lvl === 'elementary') {
+      return subjId === 'math' ? (isEn ? 'Elementary (G1+)' : 'Tiểu học (Lớp 1+)') : isEn ? 'Elementary (G3+)' : 'Tiểu học (Lớp 3+)';
+    }
+    if (lvl === 'middle') return isEn ? 'Middle (G6+)' : 'THCS (Lớp 6+)';
+    return isEn ? 'High (G10+)' : 'THPT (Lớp 10+)';
   };
 
+  const features = [
+    {
+      title: isEn ? 'Interactive Lessons' : 'Bài học tương tác',
+      desc: isEn ? 'Short guided stages' : 'Học từng chặng ngắn',
+      Icon: BookOpen,
+      onClick: () => onSelectSubjectAndEnter(selectedSubject, effectiveGrade),
+    },
+    {
+      title: isEn ? 'Spaced Review' : 'Ôn tập',
+      desc: isEn ? 'Reinforce what you learned' : 'Củng cố điều đã học',
+      Icon: RefreshCw,
+      onClick: onOpenReview,
+    },
+    {
+      title: isEn ? '3D Geometry' : 'Hình học 3D',
+      desc: isEn ? 'Inspect solid shapes' : 'Quan sát hình khối',
+      Icon: Box,
+      onClick: () => onOpenGeometry3D?.(),
+    },
+    {
+      title: isEn ? 'XP & Streaks' : 'XP & chuỗi ngày',
+      desc: isEn ? 'Keep daily momentum' : 'Giữ nhịp học mỗi ngày',
+      Icon: Zap,
+    },
+    {
+      title: isEn ? 'IC3 Certificate' : 'Chứng chỉ IC3',
+      desc: isEn ? 'Certiport aligned' : 'Luyện chuẩn Certiport',
+      Icon: Award,
+      onClick: () => onSelectSubjectAndEnter('intl-informatics', 3),
+    },
+    {
+      title: isEn ? 'Offline Ready' : 'Học offline',
+      desc: isEn ? 'Works without internet' : 'Dùng được khi mất mạng',
+      Icon: Download,
+    },
+  ];
+
   return (
-    <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-6 pb-8 anim-fade-up">
-      {/* Top Personalized Welcome + Account Entry Hero */}
-      <section className="et-surface rounded-2xl p-5 sm:p-8">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex-1 space-y-3">
-            {currentAccount ? (
-              <>
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="et-well p-1.5 rounded-xl border border-[var(--border-subtle)] shrink-0">
-                    <PixelMascot mascotId={currentAccount.avatarId} size={44} animated={true} />
-                  </div>
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-[var(--accent)]">
-                      <UserCheck size={13} />
-                      <span>{rankTitle}</span>
-                    </div>
-                    <h1 className="text-xl sm:text-3xl font-bold tracking-tight">
-                      {t('home_welcome_back')}, {currentAccount.fullName}
-                    </h1>
-                  </div>
-                </div>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-                  {t('home_logged_hint')}
-                </p>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg et-well text-xs font-medium">
-                    <GraduationCap size={13} className="text-[var(--accent)]" />
-                    {t('grade_prefix')} {currentAccount.grade}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg et-well text-xs font-mono font-semibold text-amber-500">
-                    <PixelXpIcon size={13} /> {progress.xp} {t('xp_label')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg et-well text-xs font-mono font-semibold text-orange-500">
-                    <PixelFlameIcon size={13} /> {progress.streakDays} {t('streak_days')}
-                  </span>
-                </div>
-              </>
-            ) : (
-              <>
-                <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t('home_guest_title')}</h1>
-                <p className="text-xs sm:text-sm text-[var(--text-secondary)] max-w-2xl leading-relaxed">
-                  {t('home_guest_subtitle')}
-                </p>
-              </>
-            )}
+    <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-10 pb-12 anim-fade-up">
+      {/* HERO SPLIT */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4">
+        <div className="lg:col-span-7 space-y-5">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            {isEn ? 'K-12 LEARNING PLATFORM · GDPT 2018' : 'NỀN TẢNG HỌC TẬP · CHUẨN GDPT 2018'}
           </div>
 
-          {/* Account Action Card */}
-          <div className="et-well rounded-2xl p-4 sm:p-5 w-full lg:w-[360px] shrink-0 space-y-3 border border-[var(--border-subtle)]">
+          <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-[#114B36] dark:text-emerald-400">
+            EasyStudys
+          </h1>
+
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
+            {isEn
+              ? 'Math Grades 1–12 and Informatics Grades 3–12 aligned with 3 national textbook series. Start right away or sign in to sync progress.'
+              : 'Toán lớp 1–12 và Tin học lớp 3–12 theo 3 bộ sách giáo khoa. Học ngay hoặc đăng nhập để lưu tiến độ.'}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onSelectSubjectAndEnter(selectedSubject, effectiveGrade);
+              }}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#114B36] hover:bg-[#0D3B2A] text-white text-sm font-semibold transition-colors cursor-pointer"
+            >
+              <span>{isEn ? 'Start learning now' : 'Bắt đầu học ngay'}</span>
+              <ArrowRight size={15} />
+            </button>
+
             {currentAccount ? (
               <>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
-                    @{currentAccount.username}
-                  </span>
-                  <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                    {currentAccount.schoolName || 'EasyStudys Learner'}
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button variant="primary" size="sm" onClick={onOpenProfile}>
-                    <UserCheck size={14} /> {isEn ? 'Profile' : 'Hồ sơ'}
-                  </Button>
-                  {currentAccount.role === 'admin' && onOpenAdmin ? (
-                    <Button variant="ghost" size="sm" onClick={onOpenAdmin}>
-                      <ShieldCheck size={14} className="text-amber-500" /> {isEn ? 'Admin Console' : 'Quản trị Admin'}
-                    </Button>
-                  ) : !SupabaseBackend.isEnabled() ? (
-                    <Button variant="ghost" size="sm" onClick={() => onOpenAuth('accounts')}>
-                      <Users size={14} /> {isEn ? 'Switch User' : 'Đổi tài khoản'}
-                    </Button>
-                  ) : (
-                    <Button variant="ghost" size="sm" onClick={onOpenReview}>
-                      <BookOpen size={14} className="text-sky-500" /> {t('review_button')}
-                    </Button>
-                  )}
-                </div>
-                <Button variant="ghost" size="sm" className="w-full justify-between" onClick={onOpenReview}>
-                  <span className="inline-flex items-center gap-1.5">
-                    <BookOpen size={14} className="text-sky-500" />
-                    <span>{t('review_box_title')}</span>
-                  </span>
-                  {totalDue > 0 && (
-                    <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded-full bg-rose-500 text-white">
-                      {totalDue}
-                    </span>
-                  )}
-                </Button>
-              </>
-            ) : (
-              <>
-                <div className="text-xs font-semibold text-[var(--text-primary)]">
-                  {isEn ? 'Sync Progress Across Sessions' : 'Lưu tiến độ học tập cá nhân'}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button variant="primary" size="sm" onClick={() => onOpenAuth('login')}>
-                    <LogIn size={14} /> {t('home_login_btn')}
-                  </Button>
-                  <Button variant="ghost" size="sm" onClick={() => onOpenAuth('register')}>
-                    <UserPlus size={14} /> {t('home_register_btn')}
-                  </Button>
-                </div>
-                {savedAccountsCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onOpenProfile();
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+                >
+                  <UserCheck size={15} />
+                  <span>{currentAccount.fullName}</span>
+                </button>
+                {currentAccount.role === 'admin' && onOpenAdmin && (
                   <button
                     type="button"
                     onClick={() => {
                       sound.playClick();
-                      onOpenAuth('accounts');
+                      onOpenAdmin();
                     }}
-                    className="w-full py-1.5 px-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] flex items-center justify-between cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/15 text-sm font-semibold text-amber-600 dark:text-amber-400 transition-colors cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-1.5">
-                      <Users size={13} className="text-[var(--accent)]" />
-                      {t('home_switch_saved')}
-                    </span>
-                    <span className="font-mono font-semibold text-[var(--text-primary)]">{savedAccountsCount}</span>
+                    <ShieldCheck size={15} />
+                    <span>{isEn ? 'Admin Console' : 'Quản trị Admin'}</span>
                   </button>
                 )}
               </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenAuth('login');
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+              >
+                <span>{isEn ? 'Sign in to save progress' : 'Đăng nhập để lưu tiến độ'}</span>
+              </button>
             )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-8 pt-4">
+            <div>
+              <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)]">281</div>
+              <div className="text-xs text-[var(--text-muted)]">{isEn ? 'lessons' : 'bài học'}</div>
+            </div>
+            <div>
+              <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)]">12</div>
+              <div className="text-xs text-[var(--text-muted)]">{isEn ? 'grade levels' : 'khối lớp'}</div>
+            </div>
+            <div>
+              <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)]">3</div>
+              <div className="text-xs text-[var(--text-muted)]">{isEn ? 'textbook series' : 'bộ sách giáo khoa'}</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Featured Active Subject Card */}
+        <div className="lg:col-span-5">
+          <div className="rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-sm">
+            <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-emerald-200/80">
+              <span>{isEn ? 'ACTIVE SUBJECT' : 'ĐANG CHỌN'}</span>
+              <span>{selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Spark · GS6' : 'def solve(x):'}</span>
+            </div>
+
+            <div className="space-y-1">
+              <div className="text-2xl font-bold font-mono tracking-tight">
+                {selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
+              </div>
+              <div className="text-base font-bold text-white">
+                {isEn ? activeSubjectMeta.nameEn : activeSubjectMeta.name} ·{' '}
+                {formatGradeOrLevelLabel(effectiveGrade, selectedSubject, language)}
+              </div>
+              <div className="text-xs text-emerald-100/75">
+                {selectedSubject === 'intl-informatics'
+                  ? 'Certiport IC3 Spark & IC3 GS6'
+                  : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
+              </div>
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between text-xs text-emerald-100/90">
+                <span>{t('home_progress_label')}</span>
+                <span className="font-mono tabular-nums font-semibold">
+                  {activeStats.completed}/{activeStats.total} {isEn ? 'lessons' : 'bài'} ({activeStats.masteryPct}%)
+                </span>
+              </div>
+              <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-300 transition-all"
+                  style={{ width: `${activeStats.masteryPct}%` }}
+                />
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onSelectSubjectAndEnter(selectedSubject, effectiveGrade);
+              }}
+              className="w-full py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <span>
+                {isEn ? 'Enter subject' : 'Vào học môn này'} · {formatGradeOrLevelLabel(effectiveGrade, selectedSubject, language)}
+              </span>
+              <ArrowRight size={15} />
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Main Subject Selection Cards */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-        {SUBJECT_CATALOG.map((subj) => {
-          const isMath = subj.id === 'math';
-          const isIntl = subj.id === 'intl-informatics';
-          const Icon = isMath ? Calculator : isIntl ? Globe : Laptop;
-          const stats = getSubjectMasteryStats(progress.mastery, subj.id, loadedNodesBySubject[subj.id]);
-          const targetGrade = clampGradeForSubject(progress.selectedGrade, subj.id);
-          const dueCount = dueCountBySubject[subj.id] || 0;
-          const isSelected = selectedSubject === subj.id;
-          const highlights = isEn ? subj.highlightsEn : subj.highlights;
+      {/* 6-ITEM FEATURE STRIP */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {features.map((f) => (
+          <button
+            key={f.title}
+            type="button"
+            onClick={() => {
+              if (f.onClick) {
+                sound.playClick();
+                f.onClick();
+              }
+            }}
+            className={`et-surface rounded-xl p-4 text-left space-y-2.5 transition-colors ${
+              f.onClick ? 'hover:border-[var(--border-strong)] cursor-pointer' : 'cursor-default'
+            }`}
+          >
+            <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] text-[#114B36] dark:text-emerald-400 flex items-center justify-center">
+              <f.Icon size={16} />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-[var(--text-primary)]">{f.title}</div>
+              <div className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">{f.desc}</div>
+            </div>
+          </button>
+        ))}
+      </section>
 
-          return (
-            <div
-              key={subj.id}
-              className="et-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 et-card-hover"
-              style={{
-                borderColor: isSelected ? `${subj.accentHex}66` : undefined,
-              }}
-            >
-              <div className="space-y-4">
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center border shrink-0"
-                      style={{
-                        backgroundColor: `${subj.accentHex}1A`,
-                        borderColor: `${subj.accentHex}4D`,
-                        color: subj.accentHex,
-                      }}
-                    >
-                      <Icon size={24} />
+      {/* SUBJECT SELECTION CARDS */}
+      <section className="space-y-4">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            {isEn ? 'SUBJECTS' : 'MÔN HỌC'}
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] mt-1">
+            {t('home_guest_title')}
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {SUBJECT_CATALOG.map((subj) => {
+            const isMath = subj.id === 'math';
+            const isIntl = subj.id === 'intl-informatics';
+            const Icon = isMath ? Calculator : isIntl ? Globe : Laptop;
+            const stats = getSubjectMasteryStats(progress.mastery, subj.id, loadedNodesBySubject[subj.id]);
+            const targetGrade = clampGradeForSubject(progress.selectedGrade, subj.id);
+            const isSelected = selectedSubject === subj.id;
+
+            const levelButtons: SchoolLevel[] = isIntl ? ['elementary', 'middle'] : LEVELS;
+
+            return (
+              <div
+                key={subj.id}
+                className={`et-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
+                  isSelected ? 'border-[#114B36] dark:border-emerald-500 ring-1 ring-[#114B36]/20' : ''
+                }`}
+              >
+                <div className="space-y-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--bg-subtle)] text-[var(--text-primary)] flex items-center justify-center shrink-0">
+                      <Icon size={20} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg sm:text-xl font-bold tracking-tight">
+                        <h3 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
                           {isEn ? subj.nameEn : subj.name}
-                        </h2>
-                        <span
-                          className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md border"
-                          style={{
-                            backgroundColor: `${subj.accentHex}14`,
-                            borderColor: `${subj.accentHex}40`,
-                            color: subj.accentHex,
-                          }}
-                        >
+                        </h3>
+                        <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-[#114B36] dark:text-emerald-400">
                           {subj.badgeTag}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                        {isIntl
-                          ? 'Certiport IC3 Spark & IC3 GS6'
-                          : isEn
-                            ? 'KNTT · Kite · Creative Horizons'
-                            : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
-                      </p>
                     </div>
                   </div>
 
-                  {isSelected && (
-                    <span
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0"
-                      style={{
-                        backgroundColor: `${subj.accentHex}1A`,
-                        color: subj.accentHex,
-                      }}
-                    >
-                      <CheckCircle2 size={12} />
-                      <span>{isEn ? 'Active' : 'Đang chọn'}</span>
-                    </span>
-                  )}
-                </div>
-
-                {/* Description + Preview Pill */}
-                <div className="space-y-2.5">
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed">
                     {isEn ? subj.descriptionEn : subj.description}
                   </p>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    {highlights.map((chip) => (
-                      <span
-                        key={chip}
-                        className="px-2.5 py-1 rounded-lg et-well text-[11px] font-medium text-[var(--text-secondary)]"
-                      >
-                        {chip}
-                      </span>
-                    ))}
-                    <span className="px-2.5 py-1 rounded-lg et-well text-[11px] font-mono text-[var(--text-muted)]">
-                      {isMath ? <MathText text="$a^2+b^2=c^2$" /> : isIntl ? 'IC3 Spark · GS6' : 'def solve(x):'}
-                    </span>
-                  </div>
-                </div>
 
-                {/* Progress Bar */}
-                <div className="et-well rounded-xl p-3.5 space-y-2">
-                  <div className="flex items-center justify-between text-xs gap-2">
-                    <span className="font-medium text-[var(--text-secondary)]">{t('home_progress_label')}</span>
-                    <div className="flex items-center gap-3 font-mono text-xs">
-                      <span className="inline-flex items-center gap-1 text-amber-500 font-semibold">
-                        <PixelStarIcon size={12} filled={true} /> {stats.totalStars}
+                  {/* Progress Box */}
+                  <div className="et-well rounded-xl p-3.5 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-[var(--text-secondary)] font-medium">
+                        {isEn ? 'Progress' : 'Tiến độ'}
                       </span>
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        {stats.completed}/{stats.total} {t('lessons_suffix')} ({stats.masteryPct}%)
+                      <span className="font-mono tabular-nums font-bold text-[var(--text-primary)]">
+                        {stats.completed}/{stats.total} {isEn ? 'lessons' : 'bài'}
                       </span>
                     </div>
-                  </div>
-                  <div className="w-full h-2 rounded-full bg-[var(--bg-surface)] overflow-hidden border border-[var(--border-subtle)]">
-                    <div
-                      className="h-full rounded-full transition-all duration-300"
-                      style={{
-                        width: `${Math.max(stats.completed > 0 ? 4 : 0, stats.masteryPct)}%`,
-                        backgroundColor: subj.accentHex,
-                      }}
-                    />
-                  </div>
-                  {dueCount > 0 && (
-                    <div className="text-[11px] text-rose-500 font-medium">
-                      {dueCount} {isEn ? 'cards due for Leitner review' : 'thẻ đến hạn ôn tập Leitner'}
+                    <div className="h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#114B36] dark:bg-emerald-400 transition-all"
+                        style={{ width: `${stats.masteryPct}%` }}
+                      />
                     </div>
-                  )}
-                </div>
-              </div>
+                  </div>
 
-              {/* Quick Level Jump + Enter CTA */}
-              <div className="space-y-3 pt-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-[var(--text-muted)] mr-1">{t('home_quick_level_label')}</span>
-                  {LEVELS.filter((lvl) => getGradesForLevel(lvl, subj.availableGrades).length > 0).map((lvl) => {
-                    const gradeInLvl = defaultGradeForLevel(lvl, subj.id);
-                    const lvlDisplay = isIntl
-                      ? lvl === 'elementary'
-                        ? 'IC3 Spark (Lv 1–3)'
-                        : 'IC3 GS6 (Lv 1–3)'
-                      : `${levelLabel(lvl)} (${t('grade_prefix')} ${gradeInLvl}+)`;
-                    return (
-                      <button
-                        key={lvl}
-                        type="button"
-                        onClick={() => {
-                          sound.playClick();
-                          onSelectSubjectAndEnter(subj.id, gradeInLvl);
-                        }}
-                        className="px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
-                      >
-                        {lvlDisplay}
-                      </button>
-                    );
-                  })}
+                  {/* Level Quick Pills */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {levelButtons.map((lvl) => {
+                      const startGrade = defaultGradeForLevel(lvl, subj.id);
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            onSelectSubjectAndEnter(subj.id, startGrade);
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                        >
+                          {levelQuickLabel(subj.id, lvl)}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="space-y-2 pt-1">
                   <button
                     type="button"
                     onClick={() => {
                       sound.playClick();
                       onSelectSubjectAndEnter(subj.id, targetGrade);
                     }}
-                    className="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center justify-center gap-2 shadow-sm hover:opacity-95 active:scale-[0.99] transition-all cursor-pointer"
-                    style={{ backgroundColor: subj.accentHex }}
+                    className="w-full py-2.5 px-4 rounded-xl bg-[#114B36] hover:bg-[#0D3B2A] text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <span>
-                      {stats.completed > 0 ? t('home_continue_subject') : t('home_enter_subject')} ·{' '}
-                      {formatGradeOrLevelLabel(targetGrade, subj.id, language)}
+                      {t('home_enter_subject')} · {formatGradeOrLevelLabel(targetGrade, subj.id, language)}
                     </span>
-                    <ArrowRight size={16} />
+                    <ArrowRight size={14} />
                   </button>
+
                   {isMath && onOpenGeometry3D && (
                     <button
                       type="button"
@@ -383,44 +403,46 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                         sound.playClick();
                         onOpenGeometry3D();
                       }}
-                      className="px-3.5 py-2.5 rounded-xl border border-indigo-500/35 bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500/15 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition-colors"
+                      className="w-full py-2 px-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Box size={15} />
-                      <span>{isEn ? '3D Geometry Lab' : 'Xưởng Hình học 3D'}</span>
+                      <Box size={14} />
+                      <span>{t('nav_geometry3d')}</span>
                     </button>
                   )}
                 </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </section>
 
-      {/* Bottom Roadmap & Platform Overview Strip */}
-      <section className="et-well rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-[var(--border-subtle)]">
-        <div className="flex items-start sm:items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
-            <Layers size={16} className="text-[var(--accent)]" />
-          </div>
-          <div>
-            <h3 className="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{t('home_upcoming_title')}</h3>
-            <p className="text-xs text-[var(--text-muted)] mt-0.5">{t('home_upcoming_desc')}</p>
-          </div>
+      {/* EXPANSION BAR */}
+      <section className="et-well rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <div className="text-sm font-bold text-[var(--text-primary)]">{t('home_upcoming_title')}</div>
+          <div className="text-xs text-[var(--text-muted)] mt-0.5">{t('home_upcoming_desc')}</div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           {(isEn ? ['Physics', 'Chemistry', 'Literature', 'English'] : ['Vật lí', 'Hóa học', 'Ngữ văn', 'Tiếng Anh']).map(
             (name) => (
               <span
                 key={name}
-                className="px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] font-mono text-[var(--text-muted)]"
+                className="px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)]"
               >
                 {name}
               </span>
             )
           )}
-          <Button variant="ghost" size="sm" onClick={onOpenAbout}>
-            <PixelInfoIcon size={13} /> {t('nav_about')}
-          </Button>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              onOpenAbout();
+            }}
+            className="px-3.5 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+          >
+            {t('nav_about')}
+          </button>
         </div>
       </section>
     </div>

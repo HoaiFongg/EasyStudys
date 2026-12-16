@@ -25,7 +25,7 @@ function safeSetStorage(key: string, value: string): void {
 export class ThemeManager {
   static getStoredTheme(): ThemeMode {
     const saved = safeGetStorage(STORAGE_THEME_KEY);
-    return saved === 'dark' || saved === 'light' || saved === 'system' ? saved : 'dark';
+    return saved === 'dark' || saved === 'light' || saved === 'system' ? saved : 'light';
   }
 
   static setStoredTheme(theme: ThemeMode): void {

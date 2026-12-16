@@ -28,23 +28,25 @@
 
 :root.light,
 :root[data-theme="light"] {
-  --bg-app: #f8fafc;
+  --bg-app: #faf7f0;
   --bg-surface: #ffffff;
   --bg-elevated: #ffffff;
-  --bg-subtle: #f1f5f9;
-  --bg-glass: rgba(255, 255, 255, 0.86);
-  --bg-scrim: rgba(15, 23, 42, 0.52);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
-  --accent: #059669;
-  --accent-hover: #047857;
-  --accent-soft: rgba(5, 150, 105, 0.09);
-  --accent-border: rgba(5, 150, 105, 0.28);
-  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 6px 20px -8px rgba(15, 23, 42, 0.08);
-  --shadow-modal: 0 24px 64px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --bg-subtle: #f4efe4;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --bg-scrim: rgba(15, 23, 20, 0.52);
+  --text-primary: #15201b;
+  --text-secondary: #4a5850;
+  --text-muted: #707d75;
+  --border-subtle: #e4dfd3;
+  --border-strong: #cdc6b6;
+  --accent: #114b36;
+  --accent-hover: #0d3b2a;
+  --accent-soft: rgba(17, 75, 54, 0.09);
+  --accent-border: rgba(17, 75, 54, 0.28);
+  --brand-forest: #114b36;
+  --brand-forest-hover: #0d3b2a;
+  --shadow-card: 0 1px 2px rgba(21, 32, 27, 0.04);
+  --shadow-modal: 0 24px 64px -12px rgba(15, 23, 20, 0.2), 0 0 0 1px rgba(21, 32, 27, 0.06);
   color-scheme: light;
 }
 
@@ -64,10 +66,10 @@
 
 :root.light[data-subject="math"],
 :root[data-theme="light"][data-subject="math"] {
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.09);
-  --accent-border: rgba(79, 70, 229, 0.28);
+  --accent: #114b36;
+  --accent-hover: #0d3b2a;
+  --accent-soft: rgba(17, 75, 54, 0.09);
+  --accent-border: rgba(17, 75, 54, 0.28);
 }
 
 :root[data-font-scale="large"] {

@@ -5,9 +5,8 @@ import { useI18n } from '../i18nContext';
 import { useTheme } from '../ThemeContext';
 import { PixelLogo } from './PixelLogo';
 import { PixelMascot } from './PixelMascot';
-import { PixelXpIcon, PixelFlameIcon, PixelMapIcon, PixelInfoIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { BookOpen, Box, UserPlus, Settings, Sun, Moon, Home, ShieldCheck } from 'lucide-react';
+import { BookOpen, Flame, Moon, Settings, ShieldCheck, Sun, UserPlus, Zap } from 'lucide-react';
 
 interface HeaderProps {
   progress: UserProgressState;
@@ -37,23 +36,24 @@ export const Header: React.FC<HeaderProps> = ({
   const { t, language } = useI18n();
   const { effectiveTheme, toggleTheme } = useTheme();
   const isLight = effectiveTheme === 'light';
+  const isAdmin = AccountManager.isAdmin(currentAccount);
+
+  const navItems = [
+    { id: 'home' as const, label: t('nav_home') },
+    { id: 'curriculum' as const, label: t('nav_curriculum') },
+    { id: 'geometry3d' as const, label: t('nav_geometry3d') },
+    { id: 'about' as const, label: language === 'en' ? 'About' : 'Giới thiệu' },
+    ...(isAdmin ? [{ id: 'admin' as const, label: 'Admin' }] : []),
+  ];
 
   return (
-    <header className="sticky top-0 z-30 et-glass-header px-4 sm:px-6 lg:px-8 py-2.5 w-full">
-      <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+    <header className="sticky top-0 z-30 et-glass-header px-4 sm:px-6 lg:px-8 w-full">
+      <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3 py-2.5">
+        <div className="flex items-center gap-6 flex-wrap">
           <PixelLogo size="md" onClick={() => onNavigate('home')} />
 
-          <nav className="flex items-center p-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-            {([
-              { id: 'home' as const, label: t('nav_home'), icon: <Home size={14} /> },
-              { id: 'curriculum' as const, label: t('nav_curriculum'), icon: <PixelMapIcon size={14} /> },
-              { id: 'geometry3d' as const, label: t('nav_geometry3d'), icon: <Box size={14} className="text-indigo-500" /> },
-              { id: 'about' as const, label: t('nav_about'), icon: <PixelInfoIcon size={14} /> },
-              ...(AccountManager.isAdmin(currentAccount)
-                ? [{ id: 'admin' as const, label: 'Admin', icon: <ShieldCheck size={14} className="text-amber-500" /> }]
-                : []),
-            ]).map((tab) => {
+          <nav className="flex items-center gap-1 sm:gap-2">
+            {navItems.map((tab) => {
               const active = currentView === tab.id;
               return (
                 <button
@@ -62,30 +62,35 @@ export const Header: React.FC<HeaderProps> = ({
                     sound.playClick();
                     onNavigate(tab.id);
                   }}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 text-xs rounded-lg transition-all cursor-pointer ${
+                  className={`relative px-3 py-2 text-xs sm:text-[13px] transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] font-semibold shadow-sm'
+                      ? 'text-[var(--text-primary)] font-semibold'
                       : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] font-medium'
                   }`}
                 >
-                  {tab.icon}
-                  <span className="hidden sm:inline">{tab.label}</span>
+                  <span className="inline-flex items-center gap-1.5">
+                    {tab.id === 'admin' && <ShieldCheck size={13} className="text-amber-500" />}
+                    {tab.label}
+                  </span>
+                  {active && (
+                    <span className="absolute inset-x-2 -bottom-[11px] h-[2px] bg-[var(--accent)] rounded-full" />
+                  )}
                 </button>
               );
             })}
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <button
             onClick={() => {
               sound.playClick();
               onOpenReview();
             }}
-            className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg cursor-pointer transition-colors"
             title={t('review_box_title')}
           >
-            <BookOpen size={14} className="text-sky-500" />
+            <BookOpen size={14} />
             <span>{t('review_button')}</span>
             {dueCount > 0 && (
               <span className="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full font-mono font-semibold tabular-nums">
@@ -94,16 +99,16 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </button>
 
-          <div className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs rounded-lg select-none">
-            <PixelXpIcon size={14} />
-            <span className="font-mono tabular-nums font-semibold text-amber-500">{progress.xp}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">{t('xp_label')}</span>
+          <div className="flex items-center gap-1 text-xs font-mono tabular-nums text-[var(--text-secondary)] select-none">
+            <Zap size={13} className="text-[var(--text-muted)]" />
+            <span className="font-semibold text-[var(--text-primary)]">{progress.xp}</span>
+            <span>{t('xp_label')}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs rounded-lg select-none">
-            <PixelFlameIcon size={14} className="anim-flame" />
-            <span className="font-mono tabular-nums font-semibold text-orange-500">{progress.streakDays}</span>
-            <span className="text-[10px] text-[var(--text-muted)]">{t('streak_days')}</span>
+          <div className="flex items-center gap-1 text-xs font-mono tabular-nums text-[var(--text-secondary)] select-none">
+            <Flame size={13} className="text-[var(--text-muted)]" />
+            <span className="font-semibold text-[var(--text-primary)]">{progress.streakDays}</span>
+            <span>{t('streak_days')}</span>
           </div>
 
           {currentAccount ? (
@@ -118,16 +123,18 @@ export const Header: React.FC<HeaderProps> = ({
               <PixelMascot mascotId={currentAccount.avatarId} size={22} animated={false} />
               <div className="flex flex-col text-left leading-tight">
                 <div className="flex items-center gap-1">
-                  <span className="font-semibold text-xs max-w-[100px] truncate">{currentAccount.fullName}</span>
-                  {AccountManager.isAdmin(currentAccount) && (
-                    <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-500 border border-amber-500/30">
-                      <ShieldCheck size={9} /> ADMIN
+                  <span className="font-semibold text-xs max-w-[110px] truncate">{currentAccount.fullName}</span>
+                  {isAdmin && (
+                    <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 border border-amber-500/30">
+                      ADMIN
                     </span>
                   )}
                 </div>
                 <span className="text-[10px] text-[var(--text-muted)]">
-                  {AccountManager.isAdmin(currentAccount)
-                    ? (language === 'en' ? 'Full Access' : 'Toàn quyền hệ thống')
+                  {isAdmin
+                    ? language === 'en'
+                      ? 'Full Access'
+                      : 'Toàn quyền hệ thống'
                     : `${t('grade_prefix')} ${currentAccount.grade}`}
                 </span>
               </div>
@@ -138,9 +145,9 @@ export const Header: React.FC<HeaderProps> = ({
                 sound.playClick();
                 onOpenAuth();
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white shadow-sm transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#114B36] hover:bg-[#0D3B2A] text-white transition-colors cursor-pointer"
             >
-              <UserPlus size={14} />
+              <UserPlus size={14} className="sm:hidden" />
               <span className="hidden sm:inline">{t('account_button')}</span>
               <span className="sm:hidden">{t('account_button_short')}</span>
             </button>
@@ -151,14 +158,11 @@ export const Header: React.FC<HeaderProps> = ({
               sound.playClick();
               onOpenSettings();
             }}
-            className="flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-2.5 py-1.5 text-xs rounded-lg cursor-pointer transition-colors"
+            aria-label={t('settings_title')}
             title={t('settings_title')}
+            className="flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] w-8 h-8 rounded-lg cursor-pointer transition-colors"
           >
-            <Settings size={14} className="text-[var(--text-muted)]" />
-            <span className="hidden md:inline font-medium">{t('settings_button')}</span>
-            <span className="text-[10px] px-1.5 py-0.5 font-mono rounded bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
-              {language.toUpperCase()}
-            </span>
+            <Settings size={14} className="text-[var(--text-secondary)]" />
           </button>
 
           <button
@@ -170,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
             title={t('theme_toggle_title')}
             className="flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] w-8 h-8 rounded-lg cursor-pointer transition-colors"
           >
-            {isLight ? <Moon size={14} className="text-slate-700" /> : <Sun size={14} className="text-amber-400" />}
+            {isLight ? <Moon size={14} className="text-[var(--text-secondary)]" /> : <Sun size={14} className="text-amber-400" />}
           </button>
         </div>
       </div>
