@@ -77,7 +77,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     setSwapDir(delta < 0 ? 'up' : 'down');
     setLeavingSubject(selectedSubject);
     if (shuffleTimerRef.current) window.clearTimeout(shuffleTimerRef.current);
-    shuffleTimerRef.current = window.setTimeout(() => setLeavingSubject(null), 500);
+    shuffleTimerRef.current = window.setTimeout(() => setLeavingSubject(null), 750);
     const nextIdx = (activeSubjectIndex + delta + SUBJECT_CATALOG.length) % SUBJECT_CATALOG.length;
     sound.playClick();
     onSelectSubject(SUBJECT_CATALOG[nextIdx].id);
