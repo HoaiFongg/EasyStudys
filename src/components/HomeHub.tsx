@@ -69,20 +69,108 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   const { t, language } = useI18n();
   const isEn = language === 'en';
   const [swapDir, setSwapDir] = React.useState<'up' | 'down'>('down');
+  const [leavingSubject, setLeavingSubject] = React.useState<SubjectId | null>(null);
+  const shuffleTimerRef = React.useRef<number | null>(null);
   const activeSubjectIndex = Math.max(0, SUBJECT_CATALOG.findIndex((s) => s.id === selectedSubject));
-  const activeSubjectMeta = SUBJECT_CATALOG[activeSubjectIndex] || SUBJECT_CATALOG[0];
+
   const cycleSubject = (delta: -1 | 1) => {
     setSwapDir(delta < 0 ? 'up' : 'down');
+    setLeavingSubject(selectedSubject);
+    if (shuffleTimerRef.current) window.clearTimeout(shuffleTimerRef.current);
+    shuffleTimerRef.current = window.setTimeout(() => setLeavingSubject(null), 500);
     const nextIdx = (activeSubjectIndex + delta + SUBJECT_CATALOG.length) % SUBJECT_CATALOG.length;
     sound.playClick();
     onSelectSubject(SUBJECT_CATALOG[nextIdx].id);
   };
+
+  const renderFeaturedCardBody = (subjId: SubjectId, isGhost = false) => {
+    const meta = SUBJECT_CATALOG.find((s) => s.id === subjId) || SUBJECT_CATALOG[0];
+    const idx = Math.max(0, SUBJECT_CATALOG.findIndex((s) => s.id === subjId));
+    const grade = clampGradeForSubject(progress.selectedGrade, subjId);
+    const stats = getSubjectMasteryStats(progress.mastery, subjId, loadedNodesBySubject[subjId]);
+    return (
+      <>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-200/80">
+            <span>{isEn ? 'ACTIVE SUBJECT' : 'ĐANG CHỌN'}</span>
+            <span className="px-1.5 py-0.5 rounded bg-white/10 text-emerald-100 tabular-nums">
+              {idx + 1}/{SUBJECT_CATALOG.length}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              disabled={isGhost}
+              onClick={() => cycleSubject(-1)}
+              aria-label={isEn ? 'Previous subject' : 'Môn trước'}
+              title={isEn ? 'Previous subject (Up arrow)' : 'Môn trước (Mũi tên lên)'}
+              className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
+            >
+              <ChevronUp size={15} />
+            </button>
+            <button
+              type="button"
+              disabled={isGhost}
+              onClick={() => cycleSubject(1)}
+              aria-label={isEn ? 'Next subject' : 'Môn tiếp theo'}
+              title={isEn ? 'Next subject (Down arrow)' : 'Môn tiếp theo (Mũi tên xuống)'}
+              className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
+            >
+              <ChevronDown size={15} />
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <div className="text-2xl font-bold font-mono tracking-tight">
+              {subjId === 'math' ? 'a² + b² = c²' : subjId === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
+            </div>
+            <div className="text-base font-bold text-white">
+              {isEn ? meta.nameEn : meta.name} · {formatGradeOrLevelLabel(grade, subjId, language)}
+            </div>
+            <div className="text-xs text-emerald-100/75">
+              {subjId === 'intl-informatics'
+                ? 'Certiport IC3 Spark & IC3 GS6'
+                : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between text-xs text-emerald-100/90">
+              <span>{t('home_progress_label')}</span>
+              <span className="font-mono tabular-nums font-semibold">
+                {stats.completed}/{stats.total} {isEn ? 'lessons' : 'bài'} ({stats.masteryPct}%)
+              </span>
+            </div>
+            <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-300 transition-all duration-300"
+                style={{ width: `${stats.masteryPct}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          disabled={isGhost}
+          onClick={() => {
+            sound.playClick();
+            onSelectSubjectAndEnter(subjId, grade);
+          }}
+          className="w-full py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <span>
+            {isEn ? 'Enter subject' : 'Vào học môn này'} · {formatGradeOrLevelLabel(grade, subjId, language)}
+          </span>
+          <ArrowRight size={15} />
+        </button>
+      </>
+    );
+  };
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
-  const activeStats = getSubjectMasteryStats(
-    progress.mastery,
-    selectedSubject,
-    loadedNodesBySubject[selectedSubject]
-  );
 
   const levelQuickLabel = (subjId: SubjectId, lvl: SchoolLevel): string => {
     if (subjId === 'intl-informatics') {
@@ -134,7 +222,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   ];
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-10 pb-12 anim-fade-up">
+    <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-10 pb-12 overflow-x-clip anim-fade-up">
       {/* HERO SPLIT */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4">
         <div className="lg:col-span-7 space-y-5">
@@ -222,8 +310,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
           </div>
         </div>
 
-        {/* Right Featured Active Subject Card */}
-        <div className="lg:col-span-5">
+        {/* Right Featured Active Subject Card Deck (Arc / Parabolic Shuffle) */}
+        <div className="lg:col-span-5 pb-4">
           <div
             tabIndex={0}
             onKeyDown={(e) => {
@@ -236,83 +324,40 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               }
             }}
             aria-label={isEn ? 'Active subject selector (use Up and Down arrows to switch)' : 'Môn học đang chọn (dùng phím mũi tên lên xuống để đổi môn)'}
-            className="rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="relative focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-2xl"
           >
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-200/80">
-                <span>{isEn ? 'ACTIVE SUBJECT' : 'ĐANG CHỌN'}</span>
-                <span className="px-1.5 py-0.5 rounded bg-white/10 text-emerald-100 tabular-nums">
-                  {activeSubjectIndex + 1}/{SUBJECT_CATALOG.length}
-                </span>
-              </div>
+            {/* Stacked background deck cards */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-2xl bg-[#092B1F] translate-y-4 scale-[0.94] z-[1] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-2xl bg-[#0D3B2A] translate-y-2 scale-[0.97] z-[10] pointer-events-none"
+            />
 
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => cycleSubject(-1)}
-                  aria-label={isEn ? 'Previous subject' : 'Môn trước'}
-                  title={isEn ? 'Previous subject (Up arrow)' : 'Môn trước (Mũi tên lên)'}
-                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
-                >
-                  <ChevronUp size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => cycleSubject(1)}
-                  aria-label={isEn ? 'Next subject' : 'Môn tiếp theo'}
-                  title={isEn ? 'Next subject (Down arrow)' : 'Môn tiếp theo (Mũi tên xuống)'}
-                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
-                >
-                  <ChevronDown size={15} />
-                </button>
-              </div>
-            </div>
-
-            <div key={selectedSubject} className={`space-y-4 ${swapDir === 'up' ? 'et-swap-up' : 'et-swap-down'}`}>
-              <div className="space-y-1">
-                <div className="text-2xl font-bold font-mono tracking-tight">
-                  {selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
-                </div>
-                <div className="text-base font-bold text-white">
-                  {isEn ? activeSubjectMeta.nameEn : activeSubjectMeta.name} ·{' '}
-                  {formatGradeOrLevelLabel(effectiveGrade, selectedSubject, language)}
-                </div>
-                <div className="text-xs text-emerald-100/75">
-                  {selectedSubject === 'intl-informatics'
-                    ? 'Certiport IC3 Spark & IC3 GS6'
-                    : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
-                </div>
-              </div>
-
-              <div className="space-y-2 pt-1">
-                <div className="flex items-center justify-between text-xs text-emerald-100/90">
-                  <span>{t('home_progress_label')}</span>
-                  <span className="font-mono tabular-nums font-semibold">
-                    {activeStats.completed}/{activeStats.total} {isEn ? 'lessons' : 'bài'} ({activeStats.masteryPct}%)
-                  </span>
-                </div>
-                <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-emerald-300 transition-all duration-300"
-                    style={{ width: `${activeStats.masteryPct}%` }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                onSelectSubjectAndEnter(selectedSubject, effectiveGrade);
-              }}
-              className="w-full py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            {/* Active front card */}
+            <div
+              key={selectedSubject}
+              className={`relative z-[20] rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-md ${
+                leavingSubject ? 'anim-deck-rise' : ''
+              }`}
             >
-              <span>
-                {isEn ? 'Enter subject' : 'Vào học môn này'} · {formatGradeOrLevelLabel(effectiveGrade, selectedSubject, language)}
-              </span>
-              <ArrowRight size={15} />
-            </button>
+              {renderFeaturedCardBody(selectedSubject)}
+            </div>
+
+            {/* Outgoing card performing parabolic arc + z-index drop at 50% */}
+            {leavingSubject && leavingSubject !== selectedSubject && (
+              <div
+                key={`leaving-${leavingSubject}`}
+                aria-hidden="true"
+                className={`absolute inset-0 rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-lg pointer-events-none ${
+                  swapDir === 'up' ? 'anim-shuffle-prev' : 'anim-shuffle-next'
+                }`}
+              >
+                {renderFeaturedCardBody(leavingSubject, true)}
+              </div>
+            )}
           </div>
         </div>
       </section>

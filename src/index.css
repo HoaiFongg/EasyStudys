@@ -139,13 +139,57 @@ body {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes et-swap-up {
-  from { opacity: 0; transform: translateY(-14px); filter: blur(2px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+@keyframes card-shuffle-next {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    z-index: 30;
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(58%, -18px, 0) rotate(14deg) scale(0.98);
+    z-index: 30;
+    opacity: 0.96;
+  }
+  50% {
+    transform: translate3d(60%, -14px, 0) rotate(13deg) scale(0.96);
+    z-index: 5;
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 18px, 0) rotate(0deg) scale(0.94);
+    z-index: 5;
+    opacity: 0;
+  }
 }
-@keyframes et-swap-down {
-  from { opacity: 0; transform: translateY(14px); filter: blur(2px); }
-  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+@keyframes card-shuffle-prev {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    z-index: 30;
+    opacity: 1;
+  }
+  45% {
+    transform: translate3d(-58%, -18px, 0) rotate(-14deg) scale(0.98);
+    z-index: 30;
+    opacity: 0.96;
+  }
+  50% {
+    transform: translate3d(-60%, -14px, 0) rotate(-13deg) scale(0.96);
+    z-index: 5;
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(0, 18px, 0) rotate(0deg) scale(0.94);
+    z-index: 5;
+    opacity: 0;
+  }
+}
+@keyframes card-deck-rise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.97);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
 }
 @keyframes pixel-idle {
   0%, 100% { transform: translateY(0); }
@@ -170,8 +214,9 @@ body {
 
 .anim-modal-in { animation: et-modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .anim-fade-up { animation: et-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.et-swap-up { animation: et-swap-up 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.et-swap-down { animation: et-swap-down 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-shuffle-next { animation: card-shuffle-next 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-shuffle-prev { animation: card-shuffle-prev 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-deck-rise { animation: card-deck-rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-pixel-idle { animation: pixel-idle 2.4s ease-in-out infinite; }
 .anim-flame { display: inline-block; transform-origin: center bottom; animation: flame-flicker 1.9s ease-in-out infinite; }
 .anim-shimmer-star { display: inline-block; animation: shimmer-star 2.2s ease-in-out infinite; }
