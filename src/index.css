@@ -141,61 +141,91 @@ body {
 }
 @keyframes card-shuffle-next {
   0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0%, 0px, 0) rotate(0deg) scale(1);
     z-index: 30;
     opacity: 1;
   }
-  38% {
-    transform: translate3d(52%, -22px, 0) rotate(13deg) scale(0.985);
+  15% {
+    transform: translate3d(26%, -12px, 0) rotate(7deg) scale(0.992);
     z-index: 30;
     opacity: 1;
   }
-  50% {
-    transform: translate3d(58%, -16px, 0) rotate(14deg) scale(0.97);
-    z-index: 5;
-    opacity: 0.96;
+  32% {
+    transform: translate3d(50%, -22px, 0) rotate(13deg) scale(0.982);
+    z-index: 30;
+    opacity: 1;
   }
-  78% {
-    transform: translate3d(20%, 6px, 0) rotate(5deg) scale(0.95);
+  48% {
+    transform: translate3d(60%, -18px, 0) rotate(14.5deg) scale(0.972);
+    z-index: 30;
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(59%, -14px, 0) rotate(14deg) scale(0.968);
     z-index: 5;
-    opacity: 0.82;
+    opacity: 0.98;
+  }
+  70% {
+    transform: translate3d(34%, 0px, 0) rotate(8deg) scale(0.955);
+    z-index: 5;
+    opacity: 0.92;
+  }
+  86% {
+    transform: translate3d(12%, 11px, 0) rotate(2.5deg) scale(0.945);
+    z-index: 5;
+    opacity: 0.65;
   }
   100% {
-    transform: translate3d(0, 16px, 0) rotate(0deg) scale(0.94);
+    transform: translate3d(0%, 16px, 0) rotate(0deg) scale(0.94);
     z-index: 5;
     opacity: 0;
   }
 }
 @keyframes card-shuffle-prev {
   0% {
-    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    transform: translate3d(0%, 0px, 0) rotate(0deg) scale(1);
     z-index: 30;
     opacity: 1;
   }
-  38% {
-    transform: translate3d(-52%, -22px, 0) rotate(-13deg) scale(0.985);
+  15% {
+    transform: translate3d(-26%, -12px, 0) rotate(-7deg) scale(0.992);
     z-index: 30;
     opacity: 1;
   }
-  50% {
-    transform: translate3d(-58%, -16px, 0) rotate(-14deg) scale(0.97);
-    z-index: 5;
-    opacity: 0.96;
+  32% {
+    transform: translate3d(-50%, -22px, 0) rotate(-13deg) scale(0.982);
+    z-index: 30;
+    opacity: 1;
   }
-  78% {
-    transform: translate3d(-20%, 6px, 0) rotate(-5deg) scale(0.95);
+  48% {
+    transform: translate3d(-60%, -18px, 0) rotate(-14.5deg) scale(0.972);
+    z-index: 30;
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(-59%, -14px, 0) rotate(-14deg) scale(0.968);
     z-index: 5;
-    opacity: 0.82;
+    opacity: 0.98;
+  }
+  70% {
+    transform: translate3d(-34%, 0px, 0) rotate(-8deg) scale(0.955);
+    z-index: 5;
+    opacity: 0.92;
+  }
+  86% {
+    transform: translate3d(-12%, 11px, 0) rotate(-2.5deg) scale(0.945);
+    z-index: 5;
+    opacity: 0.65;
   }
   100% {
-    transform: translate3d(0, 16px, 0) rotate(0deg) scale(0.94);
+    transform: translate3d(0%, 16px, 0) rotate(0deg) scale(0.94);
     z-index: 5;
     opacity: 0;
   }
 }
 @keyframes card-deck-rise {
   0% {
-    transform: translate3d(0, 10px, 0) scale(0.97);
+    transform: translate3d(0, 8px, 0) scale(0.97);
   }
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -225,16 +255,19 @@ body {
 .anim-modal-in { animation: et-modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 .anim-fade-up { animation: et-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-shuffle-next {
-  animation: card-shuffle-next 0.72s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation: card-shuffle-next 0.78s linear forwards;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 .anim-shuffle-prev {
-  animation: card-shuffle-prev 0.72s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation: card-shuffle-prev 0.78s linear forwards;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 .anim-deck-rise {
-  animation: card-deck-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+  animation: card-deck-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
   will-change: transform;
+  backface-visibility: hidden;
 }
 .anim-pixel-idle { animation: pixel-idle 2.4s ease-in-out infinite; }
 .anim-flame { display: inline-block; transform-origin: center bottom; animation: flame-flicker 1.9s ease-in-out infinite; }

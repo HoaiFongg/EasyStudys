@@ -18,19 +18,14 @@ import { useI18n } from '../i18nContext';
 import { sound } from '../../packages/game-core/audio';
 import {
   ArrowRight,
-  Award,
-  BookOpen,
   Box,
   Calculator,
   ChevronDown,
   ChevronUp,
-  Download,
   Globe,
   Laptop,
-  RefreshCw,
   ShieldCheck,
   UserCheck,
-  Zap,
 } from 'lucide-react';
 
 interface HomeHubProps {
@@ -61,7 +56,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onSelectSubjectAndEnter,
   onOpenAuth,
   onOpenProfile,
-  onOpenReview,
   onOpenAbout,
   onOpenAdmin,
   onOpenGeometry3D,
@@ -77,7 +71,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     setSwapDir(delta < 0 ? 'up' : 'down');
     setLeavingSubject(selectedSubject);
     if (shuffleTimerRef.current) window.clearTimeout(shuffleTimerRef.current);
-    shuffleTimerRef.current = window.setTimeout(() => setLeavingSubject(null), 750);
+    shuffleTimerRef.current = window.setTimeout(() => setLeavingSubject(null), 820);
     const nextIdx = (activeSubjectIndex + delta + SUBJECT_CATALOG.length) % SUBJECT_CATALOG.length;
     sound.playClick();
     onSelectSubject(SUBJECT_CATALOG[nextIdx].id);
@@ -183,43 +177,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
     if (lvl === 'middle') return isEn ? 'Middle (G6+)' : 'THCS (Lớp 6+)';
     return isEn ? 'High (G10+)' : 'THPT (Lớp 10+)';
   };
-
-  const features = [
-    {
-      title: isEn ? 'Interactive Lessons' : 'Bài học tương tác',
-      desc: isEn ? 'Short guided stages' : 'Học từng chặng ngắn',
-      Icon: BookOpen,
-      onClick: () => onSelectSubjectAndEnter(selectedSubject, effectiveGrade),
-    },
-    {
-      title: isEn ? 'Spaced Review' : 'Ôn tập',
-      desc: isEn ? 'Reinforce what you learned' : 'Củng cố điều đã học',
-      Icon: RefreshCw,
-      onClick: onOpenReview,
-    },
-    {
-      title: isEn ? '3D Geometry' : 'Hình học 3D',
-      desc: isEn ? 'Inspect solid shapes' : 'Quan sát hình khối',
-      Icon: Box,
-      onClick: () => onOpenGeometry3D?.(),
-    },
-    {
-      title: isEn ? 'XP & Streaks' : 'XP & chuỗi ngày',
-      desc: isEn ? 'Keep daily momentum' : 'Giữ nhịp học mỗi ngày',
-      Icon: Zap,
-    },
-    {
-      title: isEn ? 'IC3 Certificate' : 'Chứng chỉ IC3',
-      desc: isEn ? 'Certiport aligned' : 'Luyện chuẩn Certiport',
-      Icon: Award,
-      onClick: () => onSelectSubjectAndEnter('intl-informatics', 3),
-    },
-    {
-      title: isEn ? 'Offline Ready' : 'Học offline',
-      desc: isEn ? 'Works without internet' : 'Dùng được khi mất mạng',
-      Icon: Download,
-    },
-  ];
 
   return (
     <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-10 pb-12 overflow-x-clip anim-fade-up">
@@ -360,33 +317,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             )}
           </div>
         </div>
-      </section>
-
-      {/* 6-ITEM FEATURE STRIP */}
-      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {features.map((f) => (
-          <button
-            key={f.title}
-            type="button"
-            onClick={() => {
-              if (f.onClick) {
-                sound.playClick();
-                f.onClick();
-              }
-            }}
-            className={`et-surface rounded-xl p-4 text-left space-y-2.5 transition-colors ${
-              f.onClick ? 'hover:border-[var(--border-strong)] cursor-pointer' : 'cursor-default'
-            }`}
-          >
-            <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] text-[#114B36] dark:text-emerald-400 flex items-center justify-center">
-              <f.Icon size={16} />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-[var(--text-primary)]">{f.title}</div>
-              <div className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">{f.desc}</div>
-            </div>
-          </button>
-        ))}
       </section>
 
       {/* SUBJECT SELECTION CARDS */}
