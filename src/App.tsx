@@ -20,7 +20,6 @@ import { WorldMap } from './components/WorldMap';
 import { Geometry3DLab } from './components/Geometry3DLab';
 import { AboutPage } from './components/AboutPage';
 import { AdminDashboard } from './components/AdminDashboard';
-import { AmbientPixelCanvas } from './components/AmbientPixelCanvas';
 import { LessonModal } from './components/LessonModal';
 import { LeitnerReviewModal } from './components/LeitnerReviewModal';
 import { AuthModal } from './components/AuthModal';
@@ -262,8 +261,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
-      <AmbientPixelCanvas />
-
       <Header
         progress={progress}
         dueCount={dueCount}
@@ -291,6 +288,7 @@ export const App: React.FC = () => {
               'intl-informatics': intlNodes,
             }}
             dueCountBySubject={dueCountBySubject}
+            onSelectSubject={handleSubjectChange}
             onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
             onOpenAuth={(tab) => openAuthModal(tab)}
             onOpenProfile={() => setShowProfile(true)}

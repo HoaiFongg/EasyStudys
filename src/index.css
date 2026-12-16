@@ -65,7 +65,9 @@
 }
 
 :root.light[data-subject="math"],
-:root[data-theme="light"][data-subject="math"] {
+:root[data-theme="light"][data-subject="math"],
+:root.light[data-subject="intl-informatics"],
+:root[data-theme="light"][data-subject="intl-informatics"] {
   --accent: #114b36;
   --accent-hover: #0d3b2a;
   --accent-soft: rgba(17, 75, 54, 0.09);
@@ -74,6 +76,10 @@
 
 :root[data-font-scale="large"] {
   --font-scale: 1.125;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
@@ -130,7 +136,11 @@ body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes et-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes et-swap-in {
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes pixel-idle {
@@ -154,8 +164,9 @@ body {
   50%, 100% { opacity: 0; }
 }
 
-.anim-modal-in { animation: et-modal-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-.anim-fade-up { animation: et-fade-up 0.26s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-modal-in { animation: et-modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.anim-fade-up { animation: et-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.et-swap-in { animation: et-swap-in 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .anim-pixel-idle { animation: pixel-idle 2.4s ease-in-out infinite; }
 .anim-flame { display: inline-block; transform-origin: center bottom; animation: flame-flicker 1.9s ease-in-out infinite; }
 .anim-shimmer-star { display: inline-block; animation: shimmer-star 2.2s ease-in-out infinite; }

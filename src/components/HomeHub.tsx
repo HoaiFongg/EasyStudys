@@ -22,6 +22,8 @@ import {
   BookOpen,
   Box,
   Calculator,
+  ChevronDown,
+  ChevronUp,
   Download,
   Globe,
   Laptop,
@@ -38,6 +40,7 @@ interface HomeHubProps {
   savedAccountsCount: number;
   loadedNodesBySubject: Partial<Record<SubjectId, CurriculumNode[]>>;
   dueCountBySubject: Record<SubjectId, number>;
+  onSelectSubject: (subjectId: SubjectId) => void;
   onSelectSubjectAndEnter: (subjectId: SubjectId, targetGrade?: Grade) => void;
   onOpenAuth: (tab?: 'register' | 'login' | 'accounts') => void;
   onOpenProfile: () => void;
@@ -54,6 +57,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   progress,
   currentAccount,
   loadedNodesBySubject,
+  onSelectSubject,
   onSelectSubjectAndEnter,
   onOpenAuth,
   onOpenProfile,
@@ -64,7 +68,13 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
-  const activeSubjectMeta = SUBJECT_CATALOG.find((s) => s.id === selectedSubject) || SUBJECT_CATALOG[0];
+  const activeSubjectIndex = Math.max(0, SUBJECT_CATALOG.findIndex((s) => s.id === selectedSubject));
+  const activeSubjectMeta = SUBJECT_CATALOG[activeSubjectIndex] || SUBJECT_CATALOG[0];
+  const cycleSubject = (delta: -1 | 1) => {
+    const nextIdx = (activeSubjectIndex + delta + SUBJECT_CATALOG.length) % SUBJECT_CATALOG.length;
+    sound.playClick();
+    onSelectSubject(SUBJECT_CATALOG[nextIdx].id);
+  };
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
   const activeStats = getSubjectMasteryStats(
     progress.mastery,
@@ -212,39 +222,79 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
         {/* Right Featured Active Subject Card */}
         <div className="lg:col-span-5">
-          <div className="rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-sm">
-            <div className="flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-emerald-200/80">
-              <span>{isEn ? 'ACTIVE SUBJECT' : 'ĐANG CHỌN'}</span>
-              <span>{selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Spark · GS6' : 'def solve(x):'}</span>
-            </div>
-
-            <div className="space-y-1">
-              <div className="text-2xl font-bold font-mono tracking-tight">
-                {selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
-              </div>
-              <div className="text-base font-bold text-white">
-                {isEn ? activeSubjectMeta.nameEn : activeSubjectMeta.name} ·{' '}
-                {formatGradeOrLevelLabel(effectiveGrade, selectedSubject, language)}
-              </div>
-              <div className="text-xs text-emerald-100/75">
-                {selectedSubject === 'intl-informatics'
-                  ? 'Certiport IC3 Spark & IC3 GS6'
-                  : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
-              </div>
-            </div>
-
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between text-xs text-emerald-100/90">
-                <span>{t('home_progress_label')}</span>
-                <span className="font-mono tabular-nums font-semibold">
-                  {activeStats.completed}/{activeStats.total} {isEn ? 'lessons' : 'bài'} ({activeStats.masteryPct}%)
+          <div
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                cycleSubject(-1);
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                cycleSubject(1);
+              }
+            }}
+            aria-label={isEn ? 'Active subject selector (use Up and Down arrows to switch)' : 'Môn học đang chọn (dùng phím mũi tên lên xuống để đổi môn)'}
+            className="rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-emerald-200/80">
+                <span>{isEn ? 'ACTIVE SUBJECT' : 'ĐANG CHỌN'}</span>
+                <span className="px-1.5 py-0.5 rounded bg-white/10 text-emerald-100 tabular-nums">
+                  {activeSubjectIndex + 1}/{SUBJECT_CATALOG.length}
                 </span>
               </div>
-              <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-emerald-300 transition-all"
-                  style={{ width: `${activeStats.masteryPct}%` }}
-                />
+
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => cycleSubject(-1)}
+                  aria-label={isEn ? 'Previous subject' : 'Môn trước'}
+                  title={isEn ? 'Previous subject (Up arrow)' : 'Môn trước (Mũi tên lên)'}
+                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronUp size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => cycleSubject(1)}
+                  aria-label={isEn ? 'Next subject' : 'Môn tiếp theo'}
+                  title={isEn ? 'Next subject (Down arrow)' : 'Môn tiếp theo (Mũi tên xuống)'}
+                  className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <ChevronDown size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div key={selectedSubject} className="space-y-4 et-swap-in">
+              <div className="space-y-1">
+                <div className="text-2xl font-bold font-mono tracking-tight">
+                  {selectedSubject === 'math' ? 'a² + b² = c²' : selectedSubject === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
+                </div>
+                <div className="text-base font-bold text-white">
+                  {isEn ? activeSubjectMeta.nameEn : activeSubjectMeta.name} ·{' '}
+                  {formatGradeOrLevelLabel(effectiveGrade, selectedSubject, language)}
+                </div>
+                <div className="text-xs text-emerald-100/75">
+                  {selectedSubject === 'intl-informatics'
+                    ? 'Certiport IC3 Spark & IC3 GS6'
+                    : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <div className="flex items-center justify-between text-xs text-emerald-100/90">
+                  <span>{t('home_progress_label')}</span>
+                  <span className="font-mono tabular-nums font-semibold">
+                    {activeStats.completed}/{activeStats.total} {isEn ? 'lessons' : 'bài'} ({activeStats.masteryPct}%)
+                  </span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-300 transition-all duration-300"
+                    style={{ width: `${activeStats.masteryPct}%` }}
+                  />
+                </div>
               </div>
             </div>
 
