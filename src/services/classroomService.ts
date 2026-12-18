@@ -222,6 +222,15 @@ export const ClassroomService = {
     return { inviteCode: nextCode };
   },
 
+  async disbandClassroom(classroomId: string): Promise<{ success: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
+
+    const { error } = await supabase.from('classrooms').delete().eq('id', classroomId);
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
   async lookupByCode(rawCodeOrLink: string): Promise<{ data?: ClassroomLookupResult; error?: string }> {
     const supabase = getSupabaseClient();
     if (!supabase) return { error: 'Supabase chưa được cấu hình.' };

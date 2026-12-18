@@ -106,6 +106,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
   const [loadingSubs, setLoadingSubs] = useState(false);
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { score: string; feedback: string }>>({});
 
+  const isTeacherAccount = currentAccount?.role === 'teacher';
+
   const selectedClass = useMemo(
     () => classrooms.find((c) => c.id === selectedClassId) || null,
     [classrooms, selectedClassId]
@@ -461,6 +463,24 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     }
   };
 
+  const handleDisbandClassroom = async (cls: ClassroomSummary) => {
+    const confirmed = window.confirm(
+      isEn
+        ? `Disband "${cls.name}"? All members and assignments in this classroom will be permanently removed.`
+        : `Bạn có chắc muốn giải tán lớp "${cls.name}"? Toàn bộ thành viên và bài tập trong lớp sẽ bị xóa vĩnh viễn.`
+    );
+    if (!confirmed) return;
+
+    const res = await ClassroomService.disbandClassroom(cls.id);
+    if (!res.success) {
+      setAlert({ type: 'error', msg: res.error || 'Không thể giải tán lớp học.' });
+      return;
+    }
+    setSelectedClassId(null);
+    await loadClassrooms();
+    setAlert({ type: 'success', msg: isEn ? 'Classroom disbanded.' : 'Đã giải tán lớp học.' });
+  };
+
   if (!currentAccount) {
     return (
       <div className="w-full max-w-[900px] mx-auto py-8 anim-fade-up">
@@ -499,12 +519,20 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
             <ArrowLeft size={14} />
             <span>{isEn ? 'All Classrooms' : 'Danh sách lớp học'}</span>
           </Button>
-          {(isTeacher || isApproved) && (
-            <Button variant="ghost" size="sm" onClick={() => loadClassDetail(selectedClass)} disabled={loadingDetail}>
-              <RefreshCw size={14} className={loadingDetail ? 'animate-spin' : ''} />
-              <span>{isEn ? 'Refresh' : 'Làm mới'}</span>
-            </Button>
-          )}
+          <div className="flex items-center gap-2 flex-wrap">
+            {(isTeacher || isApproved) && (
+              <Button variant="ghost" size="sm" onClick={() => loadClassDetail(selectedClass)} disabled={loadingDetail}>
+                <RefreshCw size={14} className={loadingDetail ? 'animate-spin' : ''} />
+                <span>{isEn ? 'Refresh' : 'Làm mới'}</span>
+              </Button>
+            )}
+            {isTeacher && isTeacherAccount && (
+              <Button variant="danger" size="sm" onClick={() => handleDisbandClassroom(selectedClass)}>
+                <Trash2 size={14} />
+                <span>{isEn ? 'Disband Class' : 'Giải tán lớp học'}</span>
+              </Button>
+            )}
+          </div>
         </div>
 
         {alert && <AlertBanner type={alert.type} message={alert.msg} />}
@@ -1152,10 +1180,12 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
               : 'Tham gia lớp học bằng đường link (cần giáo viên phê duyệt) hoặc tạo lớp để giao và chấm bài tập.'}
           </p>
         </div>
-        <Button variant="primary" size="md" onClick={() => setShowCreateClass(true)}>
-          <Plus size={15} />
-          <span>{isEn ? 'Create Classroom' : 'Tạo lớp học'}</span>
-        </Button>
+        {isTeacherAccount && (
+          <Button variant="primary" size="md" onClick={() => setShowCreateClass(true)}>
+            <Plus size={15} />
+            <span>{isEn ? 'Create Classroom' : 'Tạo lớp học'}</span>
+          </Button>
+        )}
       </section>
 
       {alert && <AlertBanner type={alert.type} message={alert.msg} />}

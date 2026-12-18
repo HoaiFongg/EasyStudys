@@ -35,6 +35,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
   const [password, setPassword] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [grade, setGrade] = useState<Grade>(3);
+  const [accountRole, setAccountRole] = useState<'student' | 'teacher'>('student');
   const [schoolName, setSchoolName] = useState('');
   const [className, setClassName] = useState('');
   const [avatarId, setAvatarId] = useState('tin_bot');
@@ -57,6 +58,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
         password,
         fullName,
         username,
+        role: accountRole,
         grade,
         schoolName,
         className,
@@ -159,13 +161,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
               : 'Tài khoản trên máy'
       }
       subtitle={
-        useSupabase
-          ? isEn
-            ? 'Secured by Supabase Auth & PostgreSQL Row Level Security'
-            : 'Bảo mật bởi Supabase Auth & PostgreSQL Row Level Security'
-          : isEn
-            ? 'Sync XP, study streaks, and 4-box Leitner review across subjects'
-            : 'Đồng bộ tiến độ XP, chuỗi ngày học và hộp ôn tập Leitner'
+        isEn
+          ? 'Sync XP, study streaks, and 4-box Leitner review across subjects'
+          : 'Đồng bộ tiến độ XP, chuỗi ngày học và hộp ôn tập Leitner'
       }
       icon={<GraduationCap size={18} />}
       onClose={onClose}
@@ -201,6 +199,34 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
         {alert && <AlertBanner type={alert.type} message={alert.msg} />}
         {tab === 'register' && (
           <form onSubmit={handleRegister} className="space-y-4">
+            {useSupabase && (
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAccountRole('student')}
+                  className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer ${
+                    accountRole === 'student'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] et-well text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <GraduationCap size={15} />
+                  <span>{isEn ? 'Student Account' : 'Tài khoản Học sinh'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAccountRole('teacher')}
+                  className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer ${
+                    accountRole === 'teacher'
+                      ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border-[var(--border-subtle)] et-well text-[var(--text-secondary)]'
+                  }`}
+                >
+                  <Users size={15} />
+                  <span>{isEn ? 'Teacher Account' : 'Tài khoản Giáo viên'}</span>
+                </button>
+              </div>
+            )}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {AVATAR_OPTIONS.map((av) => (
                 <button
@@ -321,21 +347,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
             <Button type="submit" variant="primary" size="md" className="w-full" disabled={loading}>
               <LogIn size={15} /> {loading ? (isEn ? 'Signing in...' : 'Đang đăng nhập...') : isEn ? 'Log In' : 'Đăng nhập'}
             </Button>
-            {useSupabase && (
-              <div className="et-well rounded-xl p-3 flex items-start gap-2.5 border border-emerald-500/30 bg-emerald-500/[0.05] text-[11px] text-[var(--text-secondary)]">
-                <ShieldCheck size={16} className="text-emerald-500 shrink-0 mt-0.5" />
-                <div>
-                  <div className="font-semibold text-emerald-500">
-                    {isEn ? 'Protected by Supabase Auth & PostgreSQL RLS' : 'Bảo mật chuẩn Supabase Auth & PostgreSQL RLS'}
-                  </div>
-                  <div className="mt-0.5">
-                    {isEn
-                      ? 'Administrators sign in using their assigned admin email and password.'
-                      : 'Quản trị viên đăng nhập bằng email Admin và mật khẩu bảo mật riêng.'}
-                  </div>
-                </div>
-              </div>
-            )}
           </form>
         )}
 

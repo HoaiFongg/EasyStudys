@@ -136,13 +136,13 @@ export interface UserProgressState {
   nickname?: string;
 }
 
-export type AccountRole = 'student' | 'admin';
+export type AccountRole = 'student' | 'teacher' | 'admin';
 
 export interface UserAccount {
   id: string;
   username: string; // Tên đăng nhập
   passwordHash: string; // Chuỗi mã hóa mật khẩu an toàn trên client
-  role?: AccountRole; // Vai trò tài khoản ('student' | 'admin')
+  role?: AccountRole; // Vai trò tài khoản ('student' | 'teacher' | 'admin')
   fullName: string; // Họ và tên học sinh
   grade: Grade; // Khối lớp học
   schoolName?: string; // Tên trường (tùy chọn)

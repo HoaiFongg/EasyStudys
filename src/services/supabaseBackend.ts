@@ -13,6 +13,7 @@ export interface SupabaseSignUpInput {
   password: string;
   fullName: string;
   username: string;
+  role?: 'student' | 'teacher';
   grade: Grade;
   schoolName?: string;
   className?: string;
@@ -105,6 +106,7 @@ export const SupabaseBackend = {
       p_school_name: input.schoolName?.trim() || null,
       p_class_name: input.className?.trim() || null,
       p_avatar_id: input.avatarId || 'tin_bot',
+      p_role: input.role === 'teacher' ? 'teacher' : 'student',
     });
 
     if (regErr) {
@@ -240,7 +242,8 @@ export const SupabaseBackend = {
       mastery: masteryMap,
     };
 
-    const role: AccountRole = profile.role === 'admin' ? 'admin' : 'student';
+    const role: AccountRole =
+      profile.role === 'admin' ? 'admin' : profile.role === 'teacher' ? 'teacher' : 'student';
 
     return {
       id: profile.id,
@@ -345,7 +348,7 @@ export const SupabaseBackend = {
         email: String(row.email || ''),
         username: row.username ? String(row.username) : null,
         fullName: String(row.full_name || ''),
-        role: row.role === 'admin' ? 'admin' : 'student',
+        role: row.role === 'admin' ? 'admin' : row.role === 'teacher' ? 'teacher' : 'student',
         grade: Number(row.grade) || 3,
         schoolName: row.school_name ? String(row.school_name) : null,
         className: row.class_name ? String(row.class_name) : null,

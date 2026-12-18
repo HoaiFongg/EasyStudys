@@ -136,13 +136,22 @@ export const Header: React.FC<HeaderProps> = ({
                       ADMIN
                     </span>
                   )}
+                  {!isAdmin && currentAccount.role === 'teacher' && (
+                    <span className="inline-flex items-center gap-0.5 text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+                      {language === 'en' ? 'TEACHER' : 'GIÁO VIÊN'}
+                    </span>
+                  )}
                 </div>
                 <span className="text-[10px] text-[var(--text-muted)]">
                   {isAdmin
                     ? language === 'en'
                       ? 'Full Access'
                       : 'Toàn quyền hệ thống'
-                    : `${t('grade_prefix')} ${currentAccount.grade}`}
+                    : currentAccount.role === 'teacher'
+                      ? language === 'en'
+                        ? 'Teacher'
+                        : 'Tài khoản giáo viên'
+                      : `${t('grade_prefix')} ${currentAccount.grade}`}
                 </span>
               </div>
             </button>

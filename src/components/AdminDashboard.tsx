@@ -471,6 +471,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
             >
               <option value="all">{isEn ? 'All Roles' : 'Tất cả vai trò'}</option>
               <option value="admin">Admin</option>
+              <option value="teacher">{isEn ? 'Teacher' : 'Giáo viên'}</option>
               <option value="student">Student</option>
             </select>
             <select
@@ -535,7 +536,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                               className={`inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
                                 u.role === 'admin'
                                   ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
-                                  : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25'
+                                  : u.role === 'teacher'
+                                    ? 'bg-sky-500/15 text-sky-500 border-sky-500/30'
+                                    : 'bg-emerald-500/10 text-emerald-500 border-emerald-500/25'
                               }`}
                             >
                               {u.role.toUpperCase()}
