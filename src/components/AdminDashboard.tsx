@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AccountRole, SubjectId, UserAccount } from '../../packages/domain/types';
 import { AdminUserSummary, SecurityAuditLogRow, SupabaseBackend } from '../services/supabaseBackend';
+import { formatPresenceStatus, isUserOnlineNow, useOnlineUserIds } from '../lib/presence';
 import { useI18n } from '../i18nContext';
 import { AlertBanner, Button } from './ui';
 import { PixelMascot } from './PixelMascot';
@@ -47,9 +48,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
   const [search, setSearch] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | AccountRole>('all');
   const [statusFilter, setStatusFilter] = useState<'all' | 'active' | 'suspended'>('all');
+  const [presenceFilter, setPresenceFilter] = useState<'all' | 'online' | 'offline'>('all');
+  const [schoolFilter, setSchoolFilter] = useState<string>('all');
+  const [classFilter, setClassFilter] = useState<string>('all');
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
   const [busyAction, setBusyAction] = useState(false);
+
+  const liveOnlineIds = useOnlineUserIds(true);
 
   const loadAll = async () => {
     setLoading(true);
@@ -81,6 +87,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
   const analytics = useMemo(() => {
     const totalUsers = users.length;
     const activeUsers = users.filter((u) => u.isActive).length;
+    const onlineUsers = users.filter((u) => isUserOnlineNow(u.id, u.isOnline, u.lastSeenAt, liveOnlineIds)).length;
     const adminCount = users.filter((u) => u.role === 'admin').length;
     const totalXp = users.reduce((acc, u) => acc + u.xp, 0);
     const totalCompleted = users.reduce((acc, u) => acc + u.completedLessons, 0);
@@ -106,6 +113,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
     return {
       totalUsers,
       activeUsers,
+      onlineUsers,
       adminCount,
       totalXp,
       totalCompleted,
@@ -115,7 +123,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
       subjectCounts,
       topLearners,
     };
+  }, [users, liveOnlineIds]);
+
+  const schoolOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const u of users) {
+      if (u.schoolName?.trim()) set.add(u.schoolName.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [users]);
+
+  const classOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const u of users) {
+      if (schoolFilter !== 'all' && (u.schoolName || '').trim().toLowerCase() !== schoolFilter.toLowerCase()) {
+        continue;
+      }
+      if (u.className?.trim()) set.add(u.className.trim());
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [users, schoolFilter]);
 
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -123,6 +150,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
       if (roleFilter !== 'all' && u.role !== roleFilter) return false;
       if (statusFilter === 'active' && !u.isActive) return false;
       if (statusFilter === 'suspended' && u.isActive) return false;
+      const online = isUserOnlineNow(u.id, u.isOnline, u.lastSeenAt, liveOnlineIds);
+      if (presenceFilter === 'online' && !online) return false;
+      if (presenceFilter === 'offline' && online) return false;
+      if (schoolFilter !== 'all' && (u.schoolName || '').trim().toLowerCase() !== schoolFilter.toLowerCase()) {
+        return false;
+      }
+      if (classFilter !== 'all' && (u.className || '').trim().toLowerCase() !== classFilter.toLowerCase()) {
+        return false;
+      }
       if (!q) return true;
       return (
         u.fullName.toLowerCase().includes(q) ||
@@ -132,7 +168,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
         (u.className || '').toLowerCase().includes(q)
       );
     });
-  }, [users, search, roleFilter, statusFilter]);
+  }, [users, search, roleFilter, statusFilter, presenceFilter, schoolFilter, classFilter, liveOnlineIds]);
 
   const handleToggleRole = async (u: AdminUserSummary) => {
     if (u.id === currentAccount.id) {
@@ -226,11 +262,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
               {isEn ? 'EasyStudys Admin Console' : 'Bảng điều khiển Quản trị EasyStudys'}
             </h1>
           </div>
-          <p className="text-xs text-[var(--text-secondary)]">
-            {isEn
-              ? 'User analytics, role & access control, and PostgreSQL RLS security audit logs.'
-              : 'Phân tích số liệu người dùng, quản lý tài khoản, phân quyền và nhật ký bảo mật PostgreSQL RLS.'}
-          </p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -278,7 +309,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
               {
                 label: isEn ? 'Total Accounts' : 'Tổng tài khoản',
                 value: analytics.totalUsers,
-                sub: `${analytics.activeUsers} ${isEn ? 'active' : 'đang hoạt động'} · ${analytics.adminCount} admin`,
+                sub: `${analytics.onlineUsers} online · ${analytics.activeUsers} ${isEn ? 'active' : 'hoạt động'} · ${analytics.adminCount} admin`,
                 Icon: Users,
                 tone: 'text-emerald-500',
               },
@@ -385,18 +416,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
       {/* TAB 2: USERS */}
       {tab === 'users' && (
         <div className="space-y-4">
-          <div className="et-well rounded-xl p-3 text-xs text-[var(--text-secondary)] flex items-start gap-2.5">
-            <Lock size={15} className="text-emerald-500 shrink-0 mt-0.5" />
-            <span>
-              {isEn
-                ? 'Passwords are one-way hashed with bcrypt in Supabase Auth so nobody (including Admin) can read plaintext passwords. Use "Send Password Reset" to help a user recover their account.'
-                : 'Bảo mật mật khẩu: Mật khẩu người dùng được băm một chiều (bcrypt) trong Supabase Auth nên không ai (kể cả Admin) có thể xem mật khẩu gốc. Admin có thể gửi email đặt lại mật khẩu, cấp/hạ quyền hoặc khóa tài khoản.'}
-            </span>
-          </div>
-
           {/* Search + Filters */}
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <div className="relative flex-1">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
+            <div className="relative flex-1 min-w-[200px]">
               <Search size={14} className="absolute left-3 top-2.5 text-[var(--text-muted)]" />
               <input
                 type="text"
@@ -406,6 +428,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                 className="et-input w-full pl-9 pr-3 py-2 text-xs"
               />
             </div>
+            <select
+              value={presenceFilter}
+              onChange={(e) => setPresenceFilter(e.target.value as 'all' | 'online' | 'offline')}
+              className="et-input px-3 py-2 text-xs"
+            >
+              <option value="all">{isEn ? 'Online / Offline' : 'Tất cả trực tuyến'}</option>
+              <option value="online">{isEn ? `Online (${analytics.onlineUsers})` : `Đang online (${analytics.onlineUsers})`}</option>
+              <option value="offline">{isEn ? 'Offline' : 'Ngoại tuyến'}</option>
+            </select>
+            {schoolOptions.length > 0 && (
+              <select
+                value={schoolFilter}
+                onChange={(e) => {
+                  setSchoolFilter(e.target.value);
+                  setClassFilter('all');
+                }}
+                className="et-input px-3 py-2 text-xs max-w-[180px]"
+              >
+                <option value="all">{isEn ? 'All Schools' : 'Tất cả trường'}</option>
+                {schoolOptions.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            )}
+            {classOptions.length > 0 && (
+              <select
+                value={classFilter}
+                onChange={(e) => setClassFilter(e.target.value)}
+                className="et-input px-3 py-2 text-xs max-w-[150px]"
+              >
+                <option value="all">{isEn ? 'All Classes' : 'Tất cả lớp'}</option>
+                {classOptions.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
+            )}
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as 'all' | AccountRole)}
@@ -443,6 +501,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                   <tbody>
                     {filteredUsers.map((u) => {
                       const activeRow = u.id === selectedUserId;
+                      const online = isUserOnlineNow(u.id, u.isOnline, u.lastSeenAt, liveOnlineIds);
+                      const presenceText = formatPresenceStatus(online, u.lastSeenAt, isEn);
                       return (
                         <tr
                           key={u.id}
@@ -453,7 +513,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                         >
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-2.5">
-                              <PixelMascot mascotId={u.avatarId} size={28} animated={false} />
+                              <div className="relative shrink-0">
+                                <PixelMascot mascotId={u.avatarId} size={28} animated={false} />
+                                <span
+                                  title={presenceText}
+                                  className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
+                                    online ? 'bg-emerald-500' : 'bg-zinc-400'
+                                  }`}
+                                />
+                              </div>
                               <div className="min-w-0">
                                 <div className="font-semibold text-[var(--text-primary)] truncate">{u.fullName}</div>
                                 <div className="font-mono text-[11px] text-[var(--text-muted)] truncate">
@@ -474,8 +542,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                             </span>
                           </td>
                           <td className="py-2.5 px-3 font-mono tabular-nums">
-                            <div>Lớp {u.grade}</div>
-                            {u.schoolName && <div className="text-[10px] text-[var(--text-muted)] truncate max-w-[140px]">{u.schoolName}</div>}
+                            <div>Lớp {u.grade}{u.className ? ` · ${u.className}` : ''}</div>
+                            {u.schoolName && <div className="text-[10px] text-[var(--text-muted)] truncate max-w-[160px]">{u.schoolName}</div>}
                           </td>
                           <td className="py-2.5 px-3 font-mono tabular-nums">
                             <div className="font-semibold text-amber-500">{u.xp} XP</div>
@@ -483,16 +551,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                               {u.completedLessons} bài · {u.streakDays} ngày
                             </div>
                           </td>
-                          <td className="py-2.5 px-3">
-                            <span
-                              className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded ${
-                                u.isActive
-                                  ? 'bg-emerald-500/15 text-emerald-500'
-                                  : 'bg-rose-500/15 text-rose-500'
-                              }`}
-                            >
-                              {u.isActive ? (isEn ? 'Active' : 'Hoạt động') : isEn ? 'Suspended' : 'Đã khóa'}
-                            </span>
+                          <td className="py-2.5 px-3 space-y-1">
+                            <div className="flex items-center gap-1.5">
+                              <span
+                                className={`w-2 h-2 rounded-full shrink-0 ${
+                                  online ? 'bg-emerald-500' : 'bg-zinc-400'
+                                }`}
+                              />
+                              <span className={`text-[11px] font-medium ${online ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--text-muted)]'}`}>
+                                {presenceText}
+                              </span>
+                            </div>
+                            {!u.isActive && (
+                              <span className="inline-block text-[10px] font-medium px-2 py-0.5 rounded bg-rose-500/15 text-rose-500">
+                                {isEn ? 'Suspended' : 'Đã khóa'}
+                              </span>
+                            )}
                           </td>
                         </tr>
                       );
@@ -532,6 +606,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                 </div>
 
                 <div className="et-well rounded-lg p-3 space-y-1 text-[11px]">
+                  <div className="flex justify-between">
+                    <span className="text-[var(--text-muted)]">{isEn ? 'Presence:' : 'Trạng thái:'}</span>
+                    <span className={`font-medium ${isUserOnlineNow(selectedUser.id, selectedUser.isOnline, selectedUser.lastSeenAt, liveOnlineIds) ? 'text-emerald-500' : 'text-[var(--text-secondary)]'}`}>
+                      {formatPresenceStatus(
+                        isUserOnlineNow(selectedUser.id, selectedUser.isOnline, selectedUser.lastSeenAt, liveOnlineIds),
+                        selectedUser.lastSeenAt,
+                        isEn
+                      )}
+                    </span>
+                  </div>
                   <div className="flex justify-between">
                     <span className="text-[var(--text-muted)]">Email:</span>
                     <span className="font-mono">{selectedUser.emailConfirmed ? (isEn ? 'Verified' : 'Đã xác thực') : isEn ? 'Pending' : 'Chưa xác thực'}</span>

@@ -12,6 +12,7 @@ import { LocalStorageAdapter } from '../packages/domain/storage';
 import { AccountManager } from '../packages/domain/account';
 import { SupabaseBackend } from './services/supabaseBackend';
 import { getSupabaseClient } from './lib/supabase';
+import { useBroadcastPresence } from './lib/presence';
 import { LeitnerManager } from '../packages/domain/mastery';
 import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak';
 import { Header } from './components/Header';
@@ -53,6 +54,7 @@ export const App: React.FC = () => {
     return AccountManager.getActiveAccount();
   });
   const isAdmin = AccountManager.isAdmin(currentAccount);
+  useBroadcastPresence(SupabaseBackend.isEnabled() ? currentAccount?.id : null);
   const [progress, setProgress] = useState<UserProgressState>(() => {
     if (SupabaseBackend.isEnabled()) {
       return withUpdatedStreak(LocalStorageAdapter.loadProgress());
@@ -344,7 +346,6 @@ export const App: React.FC = () => {
               </a>
             </div>
           </div>
-          <div className="text-[11px] text-emerald-100/80">{t('footer_standard')}</div>
         </div>
       </footer>
 

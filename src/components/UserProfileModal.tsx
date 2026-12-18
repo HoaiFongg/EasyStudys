@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { AccountRole, Grade, UserAccount } from '../../packages/domain/types';
 import { AccountManager, AVATAR_OPTIONS, getRankTitle } from '../../packages/domain/account';
-import { AdminUserSummary, SecurityAuditLogRow, SupabaseBackend } from '../services/supabaseBackend';
+import { AdminUserSummary, SchoolClassmate, SecurityAuditLogRow, SupabaseBackend } from '../services/supabaseBackend';
+import { formatPresenceStatus, isUserOnlineNow, useOnlineUserIds } from '../lib/presence';
 import { useI18n } from '../i18nContext';
 import { AlertBanner, Button, Field, ModalShell } from './ui';
 import { PixelMascot } from './PixelMascot';
 import { PixelXpIcon, PixelFlameIcon, PixelStarIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { User, Edit3, Key, LogOut, Users, Award, ShieldCheck, Activity } from 'lucide-react';
+import { User, Edit3, Key, LogOut, Users, Award, ShieldCheck, Activity, School } from 'lucide-react';
 
 interface UserProfileModalProps {
   account: UserAccount;
@@ -32,6 +33,11 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [editing, setEditing] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showAdminPanel, setShowAdminPanel] = useState(false);
+  const [showClassmates, setShowClassmates] = useState(false);
+  const [classmatesTab, setClassmatesTab] = useState<'class' | 'school'>('class');
+  const [classmates, setClassmates] = useState<SchoolClassmate[]>([]);
+  const [loadingClassmates, setLoadingClassmates] = useState(false);
+  const liveOnlineIds = useOnlineUserIds(useSupabase);
   const [fullName, setFullName] = useState(account.fullName);
   const [grade, setGrade] = useState<Grade>(account.grade);
   const [schoolName, setSchoolName] = useState(account.schoolName || '');
@@ -49,6 +55,25 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
   const completed = Object.values(account.progress.mastery).filter((m) => m.isCompleted).length;
   const threeStars = Object.values(account.progress.mastery).filter((m) => m.stars === 3).length;
+
+  useEffect(() => {
+    if (!showClassmates || !useSupabase) return;
+    let cancelled = false;
+    setLoadingClassmates(true);
+    SupabaseBackend.getSchoolClassmates()
+      .then((res) => {
+        if (cancelled) return;
+        setClassmates(res.data);
+        if (res.error) setAlert({ type: 'error', msg: res.error });
+        if (!account.className) setClassmatesTab('school');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingClassmates(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showClassmates, useSupabase, account.schoolName, account.className]);
 
   useEffect(() => {
     if (!showAdminPanel || !isAdmin || !useSupabase) return;
@@ -168,11 +193,137 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
       subtitle={`@${account.username}${isAdmin ? ' · ADMIN' : ''}`}
       icon={<User size={18} />}
       onClose={onClose}
-      maxWidthClass={showAdminPanel ? 'max-w-3xl' : 'max-w-xl'}
+      maxWidthClass={showAdminPanel || showClassmates ? 'max-w-3xl' : 'max-w-xl'}
     >
       <div className="p-5 overflow-y-auto flex-1 space-y-4">
         {alert && <AlertBanner type={alert.type} message={alert.msg} />}
-        {showAdminPanel && isAdmin && useSupabase ? (
+        {showClassmates && useSupabase ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 text-sm font-bold text-[var(--accent)]">
+                <School size={16} />
+                <span>{isEn ? 'School & Classmates' : 'Bạn cùng trường & cùng lớp'}</span>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setShowClassmates(false)}>
+                {isEn ? 'Back to Profile' : 'Quay lại Hồ sơ'}
+              </Button>
+            </div>
+
+            {!account.schoolName ? (
+              <div className="et-well rounded-xl p-5 text-center space-y-3">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {isEn
+                    ? 'Add your School and Class in your profile to see classmates and schoolmates.'
+                    : 'Hãy cập nhật tên Trường và Lớp trong hồ sơ để xem bạn học cùng trường, cùng lớp.'}
+                </p>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setShowClassmates(false);
+                    setEditing(true);
+                  }}
+                >
+                  <Edit3 size={13} /> {isEn ? 'Update School & Class' : 'Cập nhật Trường & Lớp'}
+                </Button>
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="text-xs text-[var(--text-secondary)]">
+                    <span className="font-semibold text-[var(--text-primary)]">{account.schoolName}</span>
+                    {account.className && <span> · {account.className}</span>}
+                  </div>
+                  <div className="flex items-center gap-1 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+                    {account.className && (
+                      <button
+                        type="button"
+                        onClick={() => setClassmatesTab('class')}
+                        className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                          classmatesTab === 'class'
+                            ? 'bg-[var(--accent)] text-white font-semibold'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                        }`}
+                      >
+                        {isEn ? 'Same Class' : 'Cùng lớp'} ({classmates.filter((m) => m.matchType === 'class').length})
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setClassmatesTab('school')}
+                      className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer transition-colors ${
+                        classmatesTab === 'school'
+                          ? 'bg-[var(--accent)] text-white font-semibold'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {isEn ? 'Same School' : 'Cùng trường'} ({classmates.length})
+                    </button>
+                  </div>
+                </div>
+
+                {loadingClassmates ? (
+                  <div className="et-well rounded-xl p-6 text-center text-xs text-[var(--text-muted)]">
+                    {isEn ? 'Loading...' : 'Đang tải danh sách...'}
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                    {classmates
+                      .filter((m) => (classmatesTab === 'class' ? m.matchType === 'class' : true))
+                      .map((m) => {
+                        const online = isUserOnlineNow(m.id, m.isOnline, m.lastSeenAt, liveOnlineIds);
+                        const presenceText = formatPresenceStatus(online, m.lastSeenAt, isEn);
+                        const isMe = m.id === account.id;
+                        return (
+                          <div key={m.id} className="et-well rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="relative shrink-0">
+                                <PixelMascot mascotId={m.avatarId} size={32} animated={false} />
+                                <span
+                                  title={presenceText}
+                                  className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
+                                    online ? 'bg-emerald-500' : 'bg-zinc-400'
+                                  }`}
+                                />
+                              </div>
+                              <div className="min-w-0">
+                                <div className="font-semibold flex items-center gap-1.5 flex-wrap">
+                                  <span className="truncate">{m.fullName}</span>
+                                  {isMe && (
+                                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                                      {isEn ? 'You' : 'Bạn'}
+                                    </span>
+                                  )}
+                                  <span className="font-mono text-[10px] text-[var(--text-muted)]">@{m.username || 'user'}</span>
+                                </div>
+                                <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-2 flex-wrap">
+                                  <span>{t('grade_prefix')} {m.grade}{m.className ? ` · ${m.className}` : ''}</span>
+                                  <span className={online ? 'text-emerald-600 dark:text-emerald-400 font-medium' : ''}>
+                                    · {presenceText}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right font-mono tabular-nums shrink-0">
+                              <div className="font-semibold text-amber-500">{m.xp} XP</div>
+                              <div className="text-[10px] text-[var(--text-muted)]">
+                                {m.completedLessons} {isEn ? 'lessons' : 'bài'} · {m.streakDays} {t('streak_days')}
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    {classmates.filter((m) => (classmatesTab === 'class' ? m.matchType === 'class' : true)).length === 0 && (
+                      <div className="et-well rounded-xl p-6 text-center text-xs text-[var(--text-muted)]">
+                        {isEn ? 'No classmates found yet.' : 'Chưa có bạn học nào khớp trường/lớp này.'}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        ) : showAdminPanel && isAdmin && useSupabase ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-sm font-bold text-amber-500">
@@ -326,6 +477,11 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               {!showPass && (
                 <Button variant="ghost" size="sm" onClick={() => setShowPass(true)}>
                   <Key size={13} /> {isEn ? 'Password' : 'Đổi mật khẩu'}
+                </Button>
+              )}
+              {useSupabase && (
+                <Button variant="ghost" size="sm" onClick={() => setShowClassmates(true)}>
+                  <School size={13} className="text-emerald-500" /> {isEn ? 'School & Class' : 'Cùng trường / lớp'}
                 </Button>
               )}
               {isAdmin && useSupabase && (

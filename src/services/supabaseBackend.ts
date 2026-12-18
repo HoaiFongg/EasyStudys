@@ -34,11 +34,29 @@ export interface AdminUserSummary {
   emailConfirmed: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+  isOnline: boolean;
+  lastSeenAt: string | null;
   selectedSubject: SubjectId;
   xp: number;
   streakDays: number;
   completedLessons: number;
   totalStars: number;
+}
+
+export interface SchoolClassmate {
+  id: string;
+  username: string | null;
+  fullName: string;
+  avatarId: string;
+  grade: number;
+  schoolName: string | null;
+  className: string | null;
+  xp: number;
+  streakDays: number;
+  completedLessons: number;
+  isOnline: boolean;
+  lastSeenAt: string | null;
+  matchType: 'class' | 'school';
 }
 
 export interface SecurityAuditLogRow {
@@ -337,6 +355,8 @@ export const SupabaseBackend = {
         emailConfirmed: Boolean(row.email_confirmed),
         createdAt: String(row.created_at || ''),
         lastLoginAt: row.last_login_at ? String(row.last_login_at) : null,
+        isOnline: Boolean(row.is_online),
+        lastSeenAt: row.last_seen_at ? String(row.last_seen_at) : null,
         selectedSubject: normalizeSubject(row.selected_subject as string),
         xp: Number(row.xp) || 0,
         streakDays: Number(row.streak_days) || 0,
@@ -409,6 +429,38 @@ export const SupabaseBackend = {
 
     if (error) return { success: false, error: error.message };
     return { success: true };
+  },
+
+  async pingPresence(isOnline: boolean): Promise<void> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return;
+    await supabase.rpc('ping_presence', { p_is_online: isOnline });
+  },
+
+  async getSchoolClassmates(): Promise<{ data: SchoolClassmate[]; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { data: [], error: 'Supabase chưa được cấu hình.' };
+
+    const { data, error } = await supabase.rpc('get_school_classmates');
+    if (error) return { data: [], error: error.message };
+
+    return {
+      data: (data || []).map((row: Record<string, unknown>) => ({
+        id: String(row.id),
+        username: row.username ? String(row.username) : null,
+        fullName: String(row.full_name || ''),
+        avatarId: String(row.avatar_id || 'tin_bot'),
+        grade: Number(row.grade) || 3,
+        schoolName: row.school_name ? String(row.school_name) : null,
+        className: row.class_name ? String(row.class_name) : null,
+        xp: Number(row.xp) || 0,
+        streakDays: Number(row.streak_days) || 0,
+        completedLessons: Number(row.completed_lessons) || 0,
+        isOnline: Boolean(row.is_online),
+        lastSeenAt: row.last_seen_at ? String(row.last_seen_at) : null,
+        matchType: row.match_type === 'class' ? 'class' : 'school',
+      })),
+    };
   },
 
   async adminSendPasswordReset(email: string): Promise<{ success: boolean; error?: string }> {

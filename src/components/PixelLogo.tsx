@@ -30,7 +30,7 @@ export const PixelLogo: React.FC<PixelLogoProps> = ({
         onClick?.();
       }}
       className={`flex items-center gap-2.5 select-none cursor-pointer group ${className}`}
-      title={`${t('app_title')} — ${t('app_subtitle')}`}
+      title={t('app_title')}
     >
       <div
         className={`relative shrink-0 rounded-xl p-1 bg-gradient-to-br from-emerald-500/15 to-sky-500/15 border border-emerald-500/30 shadow-sm transition-transform group-hover:scale-105 ${
@@ -66,9 +66,7 @@ export const PixelLogo: React.FC<PixelLogoProps> = ({
           <span className="text-sky-500 font-mono text-sm anim-terminal-cursor ml-0.5">_</span>
         </div>
         {showSubtitle && (
-          <span className="text-[10px] sm:text-[11px] text-[var(--text-muted)] mt-1 font-medium">
-            {t('app_subtitle')}
-          </span>
+          <span className="sr-only">{t('app_title')}</span>
         )}
       </div>
     </div>

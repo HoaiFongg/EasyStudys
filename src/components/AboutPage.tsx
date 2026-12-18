@@ -1,153 +1,132 @@
 import React from 'react';
 import { useI18n } from '../i18nContext';
 import { Button } from './ui';
-import { PixelLogo } from './PixelLogo';
-import { PixelMascot } from './PixelMascot';
-import { PixelElementaryIcon, PixelMiddleSchoolIcon, PixelHighSchoolIcon, PixelMapIcon } from './PixelIcons';
-import { BookOpen, Laptop, RotateCcw, Smile, Globe2, ShieldCheck, Users, ArrowRight, School, CheckCircle2, Award } from 'lucide-react';
+import { PixelMapIcon } from './PixelIcons';
+import { ArrowRight, Calculator, Globe, Laptop } from 'lucide-react';
 
 export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBackToCurriculum }) => {
-  const { t, language } = useI18n();
+  const { language } = useI18n();
   const isEn = language === 'en';
 
-  const pillars = [
-    { icon: BookOpen, title: t('about_pillar_1_title'), desc: t('about_pillar_1_desc'), stat: `281 ${t('lessons_suffix')}` },
-    { icon: Laptop, title: t('about_pillar_2_title'), desc: t('about_pillar_2_desc'), stat: isEn ? '10 Exercise Types' : '10 Dạng bài tập' },
-    { icon: RotateCcw, title: t('about_pillar_3_title'), desc: t('about_pillar_3_desc'), stat: isEn ? '4 Leitner Boxes' : '4 Hộp Leitner' },
-    { icon: Smile, title: t('about_pillar_4_title'), desc: t('about_pillar_4_desc'), stat: isEn ? '6 Companions' : '6 Linh vật' },
-    { icon: Globe2, title: t('about_pillar_5_title'), desc: t('about_pillar_5_desc'), stat: 'VI · EN & Themes' },
-    { icon: ShieldCheck, title: t('about_pillar_6_title'), desc: t('about_pillar_6_desc'), stat: '100% Offline' },
+  const subjects = [
+    {
+      icon: Calculator,
+      name: isEn ? 'Mathematics' : 'Toán học',
+      meta: isEn ? 'Grades 1–12 · 144 lessons' : 'Lớp 1–12 · 144 bài',
+      groups: isEn
+        ? [
+            { label: 'Grades 1–5', text: 'Numbers, arithmetic, fractions, decimals, and basic geometry.' },
+            { label: 'Grades 6–9', text: 'Integers, algebra, equations, Thales, Pythagoras, and circles.' },
+            { label: 'Grades 10–12', text: 'Vectors, functions, calculus, 3D geometry (Oxyz), probability, and 3D Geometry Lab.' },
+          ]
+        : [
+            { label: 'Lớp 1–5', text: 'Số tự nhiên, phép tính, phân số, số thập phân và hình học cơ bản.' },
+            { label: 'Lớp 6–9', text: 'Số nguyên, đại số, phương trình, hệ phương trình, Thalès, Pythagore và đường tròn.' },
+            { label: 'Lớp 10–12', text: 'Vectơ, hàm số, giải tích, tọa độ Oxyz, xác suất và phòng thí nghiệm Hình học 3D.' },
+          ],
+    },
+    {
+      icon: Laptop,
+      name: isEn ? 'Informatics' : 'Tin học',
+      meta: isEn ? 'Grades 3–12 · 137 lessons' : 'Lớp 3–12 · 137 bài',
+      groups: isEn
+        ? [
+            { label: 'Grades 3–5', text: 'Computer basics, typing, online safety, word processing, and block logic.' },
+            { label: 'Grades 6–9', text: 'Binary data, Internet & networks, spreadsheets, and core algorithms.' },
+            { label: 'Grades 10–12', text: 'Python programming, logic gates, relational databases (SQL), and AI basics.' },
+          ]
+        : [
+            { label: 'Lớp 3–5', text: 'Làm quen máy tính, gõ phím, an toàn mạng, soạn thảo văn bản và tư duy thuật toán.' },
+            { label: 'Lớp 6–9', text: 'Dữ liệu nhị phân, mạng Internet, bảng tính điện tử và các thuật toán cơ bản.' },
+            { label: 'Lớp 10–12', text: 'Lập trình Python, cổng logic số, cơ sở dữ liệu SQL và ứng dụng trí tuệ nhân tạo.' },
+          ],
+    },
+    {
+      icon: Globe,
+      name: isEn ? 'International Informatics (IC3)' : 'Tin học Quốc tế IC3',
+      meta: isEn ? 'IC3 Spark & GS6 · 44 lessons' : 'IC3 Spark & GS6 · 44 bài',
+      groups: isEn
+        ? [
+            { label: 'IC3 Spark (Lv 1–3)', text: 'Computing fundamentals, key applications, and living online for elementary students.' },
+            { label: 'IC3 GS6 (Lv 1–3)', text: 'Digital citizenship, information management, collaboration, and troubleshooting.' },
+          ]
+        : [
+            { label: 'IC3 Spark (Lv 1–3)', text: 'Kiến thức máy tính, ứng dụng văn phòng và kỹ năng trực tuyến cho Tiểu học.' },
+            { label: 'IC3 GS6 (Lv 1–3)', text: 'Công dân số, quản lý thông tin, cộng tác trực tuyến và xử lý sự cố cho THCS/THPT.' },
+          ],
+    },
   ];
 
-  const worlds = [
-    { badge: isEn ? 'Grades 1–5' : 'Lớp 1 – 5', name: t('about_world_elem_title'), sub: t('about_world_elem_sub'), desc: t('about_world_elem_desc'), icon: <PixelElementaryIcon size={26} /> },
-    { badge: isEn ? 'Grades 6–9' : 'Lớp 6 – 9', name: t('about_world_mid_title'), sub: t('about_world_mid_sub'), desc: t('about_world_mid_desc'), icon: <PixelMiddleSchoolIcon size={26} /> },
-    { badge: isEn ? 'Grades 10–12' : 'Lớp 10 – 12', name: t('about_world_high_title'), sub: t('about_world_high_sub'), desc: t('about_world_high_desc'), icon: <PixelHighSchoolIcon size={26} /> },
-  ];
-
-  const stakeholders = [
-    { title: t('about_target_student_title'), desc: t('about_target_student_desc'), mascot: 'tin_bot', role: isEn ? 'Active Learner' : 'Người học chủ động' },
-    { title: t('about_target_teacher_title'), desc: t('about_target_teacher_desc'), mascot: 'owl_scholar', role: isEn ? 'Educator Guide' : 'Thầy Cô trợ giảng' },
-    { title: t('about_target_parent_title'), desc: t('about_target_parent_desc'), mascot: 'fox_clever', role: isEn ? 'Family Partner' : 'Phụ huynh đồng hành' },
-  ];
+  const lessonSteps = isEn
+    ? ['1. Warm-Up', '2. Theory & Examples', '3. Interactive Exercise', '4. Practice Quiz', '5. Leitner Review']
+    : ['1. Khởi động', '2. Lí thuyết & Ví dụ', '3. Bài tập tương tác', '4. Luyện tập', '5. Ôn tập Leitner'];
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-8 pb-10 anim-fade-up">
-      <section className="et-surface rounded-2xl p-6 sm:p-10 relative overflow-hidden">
-        <div className="absolute -top-28 -right-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left gap-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 text-xs font-medium rounded-full et-well text-[var(--text-secondary)]">
-              <Award size={14} className="text-amber-500" />
-              <span>{t('about_hero_tag')}</span>
-            </div>
-            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{t('about_hero_title')}</h1>
-            <p className="text-sm sm:text-base max-w-2xl leading-relaxed text-[var(--text-secondary)]">{t('about_hero_subtitle')}</p>
-            <div className="flex flex-wrap justify-center lg:justify-start gap-2">
-              {(isEn
-                ? ['Math (Grades 1–12 · 144 lessons)', 'Informatics (Grades 3–12 · 137 lessons)', '3 Textbook Series: KNTT · Kite · CTST', 'Coming Next: Physics · Chem · English']
-                : ['Toán (Lớp 1–12 · 144 bài)', 'Tin học (Lớp 3–12 · 137 bài)', '3 bộ SGK: KNTT · Cánh Diều · CTST', 'Sắp mở rộng: Lý · Hóa · Anh']
-              ).map((tag) => (
-                <span key={tag} className="px-2.5 py-1 text-xs rounded-lg et-well font-mono text-[var(--text-secondary)]">{tag}</span>
-              ))}
-            </div>
-            <div className="pt-2 flex flex-wrap gap-3">
-              <Button variant="primary" size="md" onClick={onBackToCurriculum}>
-                <PixelMapIcon size={14} /> <span>{t('about_btn_explore')}</span> <ArrowRight size={14} />
-              </Button>
-            </div>
-          </div>
-
-          <div className="et-well p-6 rounded-2xl flex flex-col items-center gap-4 shrink-0">
-            <PixelLogo size="lg" />
-            <div className="flex items-center gap-3 pt-1">
-              {['tin_bot', 'cat_explorer', 'owl_scholar', 'fox_clever'].map((id) => (
-                <PixelMascot key={id} mascotId={id} size={36} animated={true} />
-              ))}
-            </div>
-            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
-              EasyStudys Enterprise EdTech
-            </span>
-          </div>
+    <div className="w-full max-w-[1200px] mx-auto flex flex-col gap-6 pb-10 anim-fade-up">
+      <section className="et-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-2 max-w-2xl">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            {isEn ? 'About EasyStudys' : 'Giới thiệu EasyStudys'}
+          </h1>
+          <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+            {isEn
+              ? 'EasyStudys is an online learning platform covering Mathematics (Grades 1–12), Informatics (Grades 3–12), and International Informatics (IC3 Spark & GS6) with 325 interactive lessons.'
+              : 'EasyStudys là nền tảng học trực tuyến gồm 325 bài học tương tác cho 3 môn: Toán học (Lớp 1–12), Tin học (Lớp 3–12) và Tin học Quốc tế IC3 (Spark & GS6).'}
+          </p>
         </div>
+        <Button variant="primary" size="md" onClick={onBackToCurriculum} className="shrink-0">
+          <PixelMapIcon size={14} />
+          <span>{isEn ? 'Go to Lessons' : 'Vào học ngay'}</span>
+          <ArrowRight size={14} />
+        </Button>
       </section>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
-            <Award size={18} className="text-amber-500" /> <span>{t('about_pillar_title')}</span>
-          </h2>
-          <p className="text-xs text-[var(--text-muted)] mt-1">{t('about_pillar_desc')}</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {pillars.map((p) => {
-            const Icon = p.icon;
-            return (
-              <div key={p.title} className="et-surface rounded-xl p-5 et-card-hover flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between">
-                  <div className="p-2 rounded-lg et-well text-emerald-500"><Icon size={18} /></div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md et-well text-[var(--text-muted)]">{p.stat}</span>
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {subjects.map((s) => {
+          const Icon = s.icon;
+          return (
+            <div key={s.name} className="et-surface rounded-2xl p-5 space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-xl et-well flex items-center justify-center shrink-0 text-[var(--accent)]">
+                  <Icon size={20} />
                 </div>
                 <div>
-                  <h3 className="font-semibold text-sm">{p.title}</h3>
-                  <p className="text-xs mt-1 leading-relaxed text-[var(--text-secondary)]">{p.desc}</p>
+                  <h2 className="text-base font-bold text-[var(--text-primary)]">{s.name}</h2>
+                  <div className="text-xs font-mono text-[var(--text-muted)]">{s.meta}</div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </section>
 
-      <section className="space-y-4">
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
-            <School size={18} className="text-emerald-500" /> <span>{t('about_worlds_title')}</span>
-          </h2>
-          <p className="text-xs text-[var(--text-muted)] mt-1">{t('about_worlds_desc')}</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {worlds.map((w) => (
-            <div key={w.name} className="et-surface rounded-xl overflow-hidden flex flex-col justify-between">
-              <div className="p-4 border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)]">
-                <div className="flex items-center justify-between">
-                  {w.icon}
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-[var(--border-subtle)]">{w.badge}</span>
-                </div>
-                <h3 className="font-semibold text-sm mt-2.5">{w.name}</h3>
-                <div className="text-xs text-[var(--text-muted)]">{w.sub}</div>
+              <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3">
+                {s.groups.map((g) => (
+                  <div key={g.label} className="text-xs space-y-0.5">
+                    <div className="font-semibold text-[var(--text-primary)]">{g.label}</div>
+                    <p className="text-[var(--text-secondary)] leading-relaxed">{g.text}</p>
+                  </div>
+                ))}
               </div>
-              <p className="p-4 text-xs leading-relaxed text-[var(--text-secondary)]">{w.desc}</p>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </section>
 
-      <section className="space-y-4">
-        <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
-          <Users size={18} className="text-sky-500" /> <span>{t('about_target_title')}</span>
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {stakeholders.map((s) => (
-            <div key={s.title} className="et-surface rounded-xl p-5 flex flex-col items-center text-center gap-3">
-              <div className="p-2.5 rounded-xl et-well"><PixelMascot mascotId={s.mascot} size={40} animated={false} /></div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-md et-well text-[var(--text-muted)]">{s.role}</span>
-              <h3 className="font-semibold text-sm">{s.title}</h3>
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{s.desc}</p>
-            </div>
-          ))}
+      <section className="et-well rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            {isEn ? 'Lesson Structure' : 'Cấu trúc mỗi bài học'}
+          </div>
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            {lessonSteps.map((step) => (
+              <span
+                key={step}
+                className="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs font-medium text-[var(--text-primary)]"
+              >
+                {step}
+              </span>
+            ))}
+          </div>
         </div>
-      </section>
-
-      <section className="et-surface rounded-2xl p-6 text-center flex flex-col items-center gap-3">
-        <div className="flex items-center gap-2 text-sm font-semibold">
-          <CheckCircle2 size={16} className="text-emerald-500" />
-          <span>{t('about_footer_quote')}</span>
-        </div>
-        <Button variant="primary" size="md" onClick={onBackToCurriculum}>
-          <PixelMapIcon size={14} /> <span>{t('about_btn_explore')}</span> <ArrowRight size={14} />
-        </Button>
-        <p className="text-xs text-[var(--text-muted)] pt-1">
-          © {new Date().getFullYear()} EasyStudys · Tạo bởi <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> ·{' '}
+        <p className="text-xs text-[var(--text-muted)] shrink-0">
+          © {new Date().getFullYear()} EasyStudys · <span className="font-semibold text-[var(--text-secondary)]">hoaifong</span> ·{' '}
           <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-[var(--text-primary)]">
             hoaifongg@gmail.com
           </a>

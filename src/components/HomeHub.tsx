@@ -56,7 +56,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onSelectSubjectAndEnter,
   onOpenAuth,
   onOpenProfile,
-  onOpenAbout,
   onOpenAdmin,
   onOpenGeometry3D,
 }) => {
@@ -117,18 +116,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
         </div>
 
         <div className="space-y-4">
-          <div className="space-y-1">
-            <div className="text-2xl font-bold font-mono tracking-tight">
-              {subjId === 'math' ? 'a² + b² = c²' : subjId === 'intl-informatics' ? 'IC3 Certiport' : 'def solve(x):'}
-            </div>
-            <div className="text-base font-bold text-white">
-              {isEn ? meta.nameEn : meta.name} · {formatGradeOrLevelLabel(grade, subjId, language)}
-            </div>
-            <div className="text-xs text-emerald-100/75">
-              {subjId === 'intl-informatics'
-                ? 'Certiport IC3 Spark & IC3 GS6'
-                : 'Kết nối tri thức · Cánh Diều · Chân trời sáng tạo'}
-            </div>
+          <div className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            {isEn ? meta.nameEn : meta.name}
           </div>
 
           <div className="space-y-2 pt-1">
@@ -191,11 +180,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             EasyStudys
           </h1>
 
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
-            {isEn
-              ? 'Math Grades 1–12 and Informatics Grades 3–12 aligned with 3 national textbook series. Start right away or sign in to sync progress.'
-              : 'Toán lớp 1–12 và Tin học lớp 3–12 theo 3 bộ sách giáo khoa. Học ngay hoặc đăng nhập để lưu tiến độ.'}
-          </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
@@ -296,9 +280,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             {/* Active front card */}
             <div
               key={selectedSubject}
-              className={`relative z-[20] rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-md ${
-                leavingSubject ? 'anim-deck-rise' : ''
-              }`}
+              className={`relative z-[20] rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-md ${leavingSubject ? 'anim-deck-rise' : ''
+                }`}
             >
               {renderFeaturedCardBody(selectedSubject)}
             </div>
@@ -308,9 +291,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               <div
                 key={`leaving-${leavingSubject}`}
                 aria-hidden="true"
-                className={`absolute inset-0 rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-lg pointer-events-none ${
-                  swapDir === 'up' ? 'anim-shuffle-prev' : 'anim-shuffle-next'
-                }`}
+                className={`absolute inset-0 rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-lg pointer-events-none ${swapDir === 'up' ? 'anim-shuffle-prev' : 'anim-shuffle-next'
+                  }`}
               >
                 {renderFeaturedCardBody(leavingSubject, true)}
               </div>
@@ -344,9 +326,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             return (
               <div
                 key={subj.id}
-                className={`et-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${
-                  isSelected ? 'border-[#114B36] dark:border-emerald-500 ring-1 ring-[#114B36]/20' : ''
-                }`}
+                className={`et-surface rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors ${isSelected ? 'border-[#114B36] dark:border-emerald-500 ring-1 ring-[#114B36]/20' : ''
+                  }`}
               >
                 <div className="space-y-4">
                   <div className="flex items-start gap-3">
@@ -440,36 +421,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
               </div>
             );
           })}
-        </div>
-      </section>
-
-      {/* EXPANSION BAR */}
-      <section className="et-well rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="text-sm font-bold text-[var(--text-primary)]">{t('home_upcoming_title')}</div>
-          <div className="text-xs text-[var(--text-muted)] mt-0.5">{t('home_upcoming_desc')}</div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {(isEn ? ['Physics', 'Chemistry', 'Literature', 'English'] : ['Vật lí', 'Hóa học', 'Ngữ văn', 'Tiếng Anh']).map(
-            (name) => (
-              <span
-                key={name}
-                className="px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-secondary)]"
-              >
-                {name}
-              </span>
-            )
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              onOpenAbout();
-            }}
-            className="px-3.5 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
-          >
-            {t('nav_about')}
-          </button>
         </div>
       </section>
     </div>

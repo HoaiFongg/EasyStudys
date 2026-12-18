@@ -568,7 +568,7 @@ export const LessonModal: React.FC<{
       {/* Deep Forest Green Footer */}
       <footer className="bg-[#114B36] text-white/90 py-3.5 px-4 sm:px-8 text-xs">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>EasyStudys © {new Date().getFullYear()} — Nền tảng học đa môn Toán & Tin học phổ thông Việt Nam.</span>
+          <span>EasyStudys © {new Date().getFullYear()} — Nền tảng học trực tuyến.</span>
           <span>
             Tạo bởi <strong className="text-white">hoaifong</strong> ·{' '}
             <a href="mailto:hoaifongg@gmail.com" className="underline">

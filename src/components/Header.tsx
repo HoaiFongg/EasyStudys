@@ -120,7 +120,13 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-2 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-2.5 py-1 text-xs rounded-lg cursor-pointer transition-colors"
               title={currentAccount.fullName}
             >
-              <PixelMascot mascotId={currentAccount.avatarId} size={22} animated={false} />
+              <div className="relative shrink-0">
+                <PixelMascot mascotId={currentAccount.avatarId} size={22} animated={false} />
+                <span
+                  title={language === 'en' ? 'Active now' : 'Đang hoạt động'}
+                  className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full border border-[var(--bg-surface)] bg-emerald-500"
+                />
+              </div>
               <div className="flex flex-col text-left leading-tight">
                 <div className="flex items-center gap-1">
                   <span className="font-semibold text-xs max-w-[110px] truncate">{currentAccount.fullName}</span>
