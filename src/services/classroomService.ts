@@ -40,6 +40,12 @@ export interface ClassroomMemberRow {
   lastSeenAt: string | null;
   requestedAt: string;
   reviewedAt: string | null;
+  xp: number;
+  streakDays: number;
+  completedLessons: number;
+  totalStars: number;
+  submittedCount: number;
+  avgScore: number | null;
 }
 
 export interface CustomQuestion {
@@ -291,6 +297,12 @@ export const ClassroomService = {
         lastSeenAt: row.last_seen_at ? String(row.last_seen_at) : null,
         requestedAt: String(row.requested_at || ''),
         reviewedAt: row.reviewed_at ? String(row.reviewed_at) : null,
+        xp: Number(row.xp) || 0,
+        streakDays: Number(row.streak_days) || 0,
+        completedLessons: Number(row.completed_lessons) || 0,
+        totalStars: Number(row.total_stars) || 0,
+        submittedCount: Number(row.submitted_count) || 0,
+        avgScore: row.avg_score !== null && row.avg_score !== undefined ? Number(row.avg_score) : null,
       })),
     };
   },

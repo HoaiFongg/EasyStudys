@@ -17,17 +17,21 @@ import { AlertBanner, Button, Field, ModalShell } from './ui';
 import { PixelMascot } from './PixelMascot';
 import {
   ArrowLeft,
+  Award,
+  BarChart3,
   BookOpen,
   Check,
   CheckCircle2,
   Clock,
   Copy,
   FileText,
+  Flame,
   GraduationCap,
   Link2,
   Plus,
   RefreshCw,
   Send,
+  Star,
   Trash2,
   UserCheck,
   UserPlus,
@@ -74,7 +78,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
 
   // Selected classroom detail
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
-  const [classTab, setClassTab] = useState<'assignments' | 'members'>('assignments');
+  const [classTab, setClassTab] = useState<'assignments' | 'progress' | 'members'>('assignments');
   const [members, setMembers] = useState<ClassroomMemberRow[]>([]);
   const [assignments, setAssignments] = useState<ClassroomAssignment[]>([]);
   const [mySubmissions, setMySubmissions] = useState<Record<string, ClassroomSubmission>>({});
@@ -83,13 +87,14 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
 
   // Create assignment modal (Teacher)
   const [showCreateAssign, setShowCreateAssign] = useState(false);
-  const [assignType, setAssignType] = useState<'curriculum' | 'custom'>('custom');
+  const [assignType, setAssignType] = useState<'curriculum' | 'custom' | 'exam-bank'>('custom');
   const [assignTitle, setAssignTitle] = useState('');
   const [assignInstructions, setAssignInstructions] = useState('');
   const [assignDueAt, setAssignDueAt] = useState('');
   const [assignMaxPoints, setAssignMaxPoints] = useState(10);
   const [curriculumSubject, setCurriculumSubject] = useState<SubjectId>('informatics');
   const [curriculumNodes, setCurriculumNodes] = useState<CurriculumNode[]>([]);
+  const [bankGradeFilter, setBankGradeFilter] = useState<number | 'all'>('all');
   const [selectedNodeId, setSelectedNodeId] = useState('');
   const [customQuestions, setCustomQuestions] = useState<CustomQuestion[]>([]);
   const [savingAssign, setSavingAssign] = useState(false);
@@ -322,7 +327,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     if (!finalTitle) return;
 
     const cleanQuestions =
-      assignType === 'custom'
+      assignType === 'custom' || assignType === 'exam-bank'
         ? customQuestions.filter((q) => q.prompt.trim() && q.options.some((o) => o.trim()))
         : [];
 
@@ -332,7 +337,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
       createdBy: currentAccount.id,
       title: finalTitle,
       instructions: assignInstructions,
-      assignmentType: assignType,
+      assignmentType: assignType === 'curriculum' ? 'curriculum' : 'custom',
       curriculumNodeId: assignType === 'curriculum' ? selectedNodeId : undefined,
       questions: cleanQuestions,
       dueAt: assignDueAt ? new Date(assignDueAt).toISOString() : null,
@@ -626,6 +631,20 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                   <FileText size={14} />
                   <span>{isEn ? `Assignments (${assignments.length})` : `Bài tập (${assignments.length})`}</span>
                 </button>
+                {isTeacher && (
+                  <button
+                    type="button"
+                    onClick={() => setClassTab('progress')}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-colors ${
+                      classTab === 'progress'
+                        ? 'bg-[var(--accent)] text-white font-semibold'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <BarChart3 size={14} />
+                    <span>{isEn ? 'Student Progress' : 'Tiến độ học tập'}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setClassTab('members')}
@@ -755,6 +774,130 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
               </div>
             )}
 
+            {/* PROGRESS TAB (TEACHER) */}
+            {classTab === 'progress' && isTeacher && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {[
+                    {
+                      label: isEn ? 'Approved Students' : 'Học sinh trong lớp',
+                      value: approvedMembers.length,
+                      Icon: Users,
+                      cls: 'text-emerald-500',
+                    },
+                    {
+                      label: isEn ? 'Avg XP' : 'XP trung bình',
+                      value:
+                        approvedMembers.length > 0
+                          ? Math.round(approvedMembers.reduce((acc, m) => acc + m.xp, 0) / approvedMembers.length)
+                          : 0,
+                      Icon: Award,
+                      cls: 'text-amber-500',
+                    },
+                    {
+                      label: isEn ? 'Avg Lessons Done' : 'Bài học xong (TB)',
+                      value:
+                        approvedMembers.length > 0
+                          ? Math.round(
+                              (approvedMembers.reduce((acc, m) => acc + m.completedLessons, 0) / approvedMembers.length) * 10
+                            ) / 10
+                          : 0,
+                      Icon: BookOpen,
+                      cls: 'text-sky-500',
+                    },
+                    {
+                      label: isEn ? 'Class Submissions' : 'Tổng lượt nộp bài',
+                      value: approvedMembers.reduce((acc, m) => acc + m.submittedCount, 0),
+                      Icon: CheckCircle2,
+                      cls: 'text-indigo-500',
+                    },
+                  ].map((kpi) => (
+                    <div key={kpi.label} className="et-surface rounded-xl p-4 space-y-1.5">
+                      <div className="flex items-center justify-between text-xs text-[var(--text-secondary)]">
+                        <span>{kpi.label}</span>
+                        <kpi.Icon size={15} className={kpi.cls} />
+                      </div>
+                      <div className="text-2xl font-bold font-mono tabular-nums">{kpi.value}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="et-surface rounded-2xl overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                          <th className="py-2.5 px-3 font-semibold">{isEn ? 'Student' : 'Học sinh'}</th>
+                          <th className="py-2.5 px-3 font-semibold">{isEn ? 'XP & Streak' : 'XP & Chuỗi ngày'}</th>
+                          <th className="py-2.5 px-3 font-semibold">{isEn ? 'Lessons & Stars' : 'Bài học & Sao'}</th>
+                          <th className="py-2.5 px-3 font-semibold">{isEn ? 'Class Work' : 'Bài tập lớp'}</th>
+                          <th className="py-2.5 px-3 font-semibold">{isEn ? 'Avg Score' : 'Điểm TB'}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {approvedMembers.map((m) => {
+                          const online = isUserOnlineNow(m.userId, m.isOnline, m.lastSeenAt, liveOnlineIds);
+                          return (
+                            <tr key={m.id} className="border-b border-[var(--border-subtle)] last:border-b-0">
+                              <td className="py-2.5 px-3">
+                                <div className="flex items-center gap-2.5">
+                                  <div className="relative shrink-0">
+                                    <PixelMascot mascotId={m.avatarId} size={28} animated={false} />
+                                    <span
+                                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
+                                        online ? 'bg-emerald-500' : 'bg-zinc-400'
+                                      }`}
+                                    />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <div className="font-semibold truncate">{m.fullName}</div>
+                                    <div className="text-[11px] font-mono text-[var(--text-muted)]">
+                                      @{m.username || 'user'} · {isEn ? 'G' : 'L'}{m.grade}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3 font-mono tabular-nums">
+                                <div className="font-semibold text-amber-500">{m.xp} XP</div>
+                                <div className="text-[11px] text-[var(--text-muted)] inline-flex items-center gap-1">
+                                  <Flame size={11} className="text-orange-500" /> {m.streakDays} {isEn ? 'days' : 'ngày'}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3 font-mono tabular-nums">
+                                <div className="font-semibold text-[var(--text-primary)]">{m.completedLessons} {isEn ? 'lessons' : 'bài'}</div>
+                                <div className="text-[11px] text-[var(--text-muted)] inline-flex items-center gap-1">
+                                  <Star size={11} className="text-amber-500" /> {m.totalStars} {isEn ? 'stars' : 'sao'}
+                                </div>
+                              </td>
+                              <td className="py-2.5 px-3 font-mono tabular-nums">
+                                <span>
+                                  {m.submittedCount}/{assignments.length} {isEn ? 'submitted' : 'đã nộp'}
+                                </span>
+                              </td>
+                              <td className="py-2.5 px-3 font-mono tabular-nums font-semibold">
+                                {m.avgScore !== null ? (
+                                  <span className="text-emerald-600 dark:text-emerald-400">{m.avgScore}</span>
+                                ) : (
+                                  <span className="text-[var(--text-muted)]">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                        {approvedMembers.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="py-8 text-center text-[var(--text-muted)]">
+                              {isEn ? 'No approved students in this classroom yet.' : 'Chưa có học sinh nào trong lớp.'}
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* MEMBERS TAB */}
             {classTab === 'members' && (
               <div className="space-y-5">
@@ -845,63 +988,171 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
             maxWidthClass="max-w-2xl"
           >
             <form onSubmit={handleCreateAssignment} className="p-5 overflow-y-auto flex-1 space-y-4">
-              <div className="flex gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setAssignType('custom')}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  className={`py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
                     assignType === 'custom' ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'et-well'
                   }`}
                 >
-                  {isEn ? 'Create Custom Assignment' : 'Tạo bài tập mới (Trắc nghiệm / Tự luận)'}
+                  {isEn ? 'Create from Scratch' : 'Tạo mới hoàn toàn'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAssignType('exam-bank')}
+                  className={`py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                    assignType === 'exam-bank' ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'et-well'
+                  }`}
+                >
+                  {isEn ? 'Build Exam from Question Bank' : 'Tạo đề từ câu hỏi có sẵn'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setAssignType('curriculum')}
-                  className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
+                  className={`py-2 px-3 rounded-xl text-xs font-semibold border cursor-pointer ${
                     assignType === 'curriculum' ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]' : 'et-well'
                   }`}
                 >
-                  {isEn ? 'Assign Curriculum Lesson' : 'Giao bài có sẵn trong chương trình'}
+                  {isEn ? 'Assign Curriculum Lesson' : 'Giao bài học hệ thống'}
                 </button>
               </div>
 
-              {assignType === 'curriculum' && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Field label={isEn ? 'Subject' : 'Môn học'}>
-                    <select
-                      value={curriculumSubject}
-                      onChange={(e) => setCurriculumSubject(e.target.value as SubjectId)}
-                      className="et-input w-full p-2 text-xs"
-                    >
-                      {SUBJECT_CATALOG.map((s) => (
-                        <option key={s.id} value={s.id}>{isEn ? s.nameEn : s.name}</option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label={isEn ? 'Lesson' : 'Chọn bài học'}>
-                    <select
-                      value={selectedNodeId}
-                      onChange={(e) => setSelectedNodeId(e.target.value)}
-                      className="et-input w-full p-2 text-xs"
-                    >
-                      {curriculumNodes.map((n) => (
-                        <option key={n.id} value={n.id}>
-                          {isEn ? 'G' : 'L'}{n.grade} · {n.title}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                </div>
-              )}
+              {(assignType === 'curriculum' || assignType === 'exam-bank') && (() => {
+                const filteredNodes =
+                  bankGradeFilter === 'all'
+                    ? curriculumNodes
+                    : curriculumNodes.filter((n) => n.grade === bankGradeFilter);
+                const pickedNode = curriculumNodes.find((n) => n.id === selectedNodeId) || filteredNodes[0];
+                const nodeQuiz = pickedNode?.lesson_data?.quiz || [];
+                return (
+                  <div className="et-well rounded-xl p-3.5 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <Field label={isEn ? 'Subject' : 'Môn học'}>
+                        <select
+                          value={curriculumSubject}
+                          onChange={(e) => {
+                            setCurriculumSubject(e.target.value as SubjectId);
+                            setBankGradeFilter('all');
+                          }}
+                          className="et-input w-full p-2 text-xs"
+                        >
+                          {SUBJECT_CATALOG.map((s) => (
+                            <option key={s.id} value={s.id}>{isEn ? s.nameEn : s.name}</option>
+                          ))}
+                        </select>
+                      </Field>
+                      <Field label={isEn ? 'Grade' : 'Lọc khối lớp'}>
+                        <select
+                          value={bankGradeFilter}
+                          onChange={(e) => setBankGradeFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                          className="et-input w-full p-2 text-xs"
+                        >
+                          <option value="all">{isEn ? 'All Grades' : 'Tất cả khối'}</option>
+                          {Array.from(new Set(curriculumNodes.map((n) => n.grade)))
+                            .sort((a, b) => a - b)
+                            .map((g) => (
+                              <option key={g} value={g}>{isEn ? `Grade ${g}` : `Lớp ${g}`}</option>
+                            ))}
+                        </select>
+                      </Field>
+                      <Field label={isEn ? 'Lesson' : 'Chọn bài học'}>
+                        <select
+                          value={pickedNode?.id || ''}
+                          onChange={(e) => setSelectedNodeId(e.target.value)}
+                          className="et-input w-full p-2 text-xs"
+                        >
+                          {filteredNodes.map((n) => (
+                            <option key={n.id} value={n.id}>
+                              {isEn ? 'G' : 'L'}{n.grade} · {n.title}
+                            </option>
+                          ))}
+                        </select>
+                      </Field>
+                    </div>
 
-              <Field label={isEn ? 'Assignment Title' : 'Tiêu đề bài tập'} required={assignType === 'custom'}>
+                    {assignType === 'exam-bank' && pickedNode && (
+                      <div className="space-y-2 border-t border-[var(--border-subtle)] pt-2.5">
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-xs font-semibold">
+                            {isEn ? `Questions in "${pickedNode.title}" (${nodeQuiz.length})` : `Câu hỏi có sẵn trong "${pickedNode.title}" (${nodeQuiz.length})`}
+                          </span>
+                          {nodeQuiz.length > 0 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const toAdd: CustomQuestion[] = nodeQuiz.map((q, idx) => ({
+                                  id: `bank_${pickedNode.id}_${idx}_${Date.now()}`,
+                                  prompt: q.question,
+                                  options: q.options,
+                                  correctIndex: q.answer,
+                                }));
+                                setCustomQuestions((prev) => {
+                                  const existingPrompts = new Set(prev.map((x) => x.prompt));
+                                  return [...prev, ...toAdd.filter((x) => !existingPrompts.has(x.prompt))];
+                                });
+                              }}
+                            >
+                              <Plus size={13} /> {isEn ? 'Add All Questions' : 'Thêm tất cả câu này'}
+                            </Button>
+                          )}
+                        </div>
+                        {nodeQuiz.length === 0 ? (
+                          <div className="text-xs text-[var(--text-muted)]">
+                            {isEn ? 'This lesson has no quiz questions.' : 'Bài học này chưa có câu hỏi trắc nghiệm.'}
+                          </div>
+                        ) : (
+                          <div className="space-y-1.5 max-h-44 overflow-y-auto pr-1">
+                            {nodeQuiz.map((q, idx) => {
+                              const alreadyAdded = customQuestions.some((cq) => cq.prompt === q.question);
+                              return (
+                                <div
+                                  key={idx}
+                                  className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs"
+                                >
+                                  <span className="line-clamp-2 flex-1">{q.question}</span>
+                                  <Button
+                                    type="button"
+                                    variant={alreadyAdded ? 'ghost' : 'primary'}
+                                    size="sm"
+                                    onClick={() => {
+                                      if (alreadyAdded) {
+                                        setCustomQuestions((prev) => prev.filter((cq) => cq.prompt !== q.question));
+                                      } else {
+                                        setCustomQuestions((prev) => [
+                                          ...prev,
+                                          {
+                                            id: `bank_${pickedNode.id}_${idx}_${Date.now()}`,
+                                            prompt: q.question,
+                                            options: q.options,
+                                            correctIndex: q.answer,
+                                          },
+                                        ]);
+                                      }
+                                    }}
+                                  >
+                                    {alreadyAdded ? (isEn ? 'Added' : 'Đã chọn') : isEn ? 'Add' : '+ Thêm'}
+                                  </Button>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              <Field label={isEn ? 'Assignment Title' : 'Tiêu đề bài tập / Đề kiểm tra'} required={assignType !== 'curriculum'}>
                 <input
                   type="text"
-                  required={assignType === 'custom'}
+                  required={assignType !== 'curriculum'}
                   value={assignTitle}
                   onChange={(e) => setAssignTitle(e.target.value)}
-                  placeholder={assignType === 'curriculum' ? (isEn ? 'Optional (defaults to lesson title)' : 'Để trống sẽ lấy tên bài học') : 'Ví dụ: Bài tập thực hành tuần 5'}
+                  placeholder={assignType === 'curriculum' ? (isEn ? 'Optional (defaults to lesson title)' : 'Để trống sẽ lấy tên bài học') : 'Ví dụ: Kiểm tra 15 phút / Bài tập tuần 5'}
                   className="et-input w-full p-2 text-xs"
                 />
               </Field>
@@ -937,11 +1188,13 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 </Field>
               </div>
 
-              {assignType === 'custom' && (
+              {(assignType === 'custom' || assignType === 'exam-bank') && (
                 <div className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold">
-                      {isEn ? 'Multiple-Choice Questions (optional)' : 'Câu hỏi trắc nghiệm (tùy chọn, tự chấm điểm)'}
+                      {isEn
+                        ? `Exam / Quiz Questions (${customQuestions.length})`
+                        : `Danh sách câu hỏi (${customQuestions.length} câu · tự động chấm điểm)`}
                     </span>
                     <Button type="button" variant="ghost" size="sm" onClick={addCustomQuestion}>
                       <Plus size={13} /> {isEn ? 'Add Question' : 'Thêm câu hỏi'}
