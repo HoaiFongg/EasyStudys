@@ -59,9 +59,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
         fullName,
         username,
         role: accountRole,
-        grade,
+        grade: accountRole === 'teacher' ? 7 : grade,
         schoolName,
-        className,
+        className: accountRole === 'teacher' ? '' : className,
         avatarId,
       });
       setLoading(false);
@@ -277,26 +277,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
                 />
               </Field>
             </div>
-            <div className="space-y-1.5">
-              {GRADE_GROUPS.map((grp, gIdx) => (
-                <div key={gIdx} className="et-well rounded-xl p-2 flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-semibold w-24 shrink-0 px-1">{levelTitle(gIdx)}:</span>
-                  {grp.grades.map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setGrade(g)}
-                      className={`px-2.5 py-1 text-xs rounded-lg border cursor-pointer ${
-                        grade === g ? 'bg-[var(--accent)] text-white border-[var(--accent-border)]' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
-                      }`}
-                    >
-                      {t('grade_prefix')} {g}
-                    </button>
-                  ))}
-                </div>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {accountRole !== 'teacher' && (
+              <div className="space-y-1.5">
+                {GRADE_GROUPS.map((grp, gIdx) => (
+                  <div key={gIdx} className="et-well rounded-xl p-2 flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-semibold w-24 shrink-0 px-1">{levelTitle(gIdx)}:</span>
+                    {grp.grades.map((g) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setGrade(g)}
+                        className={`px-2.5 py-1 text-xs rounded-lg border cursor-pointer ${
+                          grade === g ? 'bg-[var(--accent)] text-white border-[var(--accent-border)]' : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
+                        }`}
+                      >
+                        {t('grade_prefix')} {g}
+                      </button>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            )}
+            <div className={`grid grid-cols-1 ${accountRole !== 'teacher' ? 'sm:grid-cols-2' : ''} gap-3`}>
               <input
                 type="text"
                 value={schoolName}
@@ -304,13 +306,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ initialTab = 'register', o
                 placeholder={isEn ? 'School (optional)' : 'Trường học (tùy chọn)'}
                 className="et-input w-full p-2 text-xs"
               />
-              <input
-                type="text"
-                value={className}
-                onChange={(e) => setClassName(e.target.value)}
-                placeholder={isEn ? 'Class (optional)' : 'Tên lớp (tùy chọn)'}
-                className="et-input w-full p-2 text-xs"
-              />
+              {accountRole !== 'teacher' && (
+                <input
+                  type="text"
+                  value={className}
+                  onChange={(e) => setClassName(e.target.value)}
+                  placeholder={isEn ? 'Class (optional)' : 'Tên lớp (tùy chọn)'}
+                  className="et-input w-full p-2 text-xs"
+                />
+              )}
             </div>
             <Button type="submit" variant="primary" size="md" className="w-full" disabled={loading}>
               <UserPlus size={15} /> {loading ? (isEn ? 'Creating...' : 'Đang tạo...') : isEn ? 'Create Account' : 'Tạo tài khoản'}

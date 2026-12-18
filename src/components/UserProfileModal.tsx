@@ -418,7 +418,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   )}
                 </div>
                 <div className="text-xs text-[var(--accent)] font-medium">
-                  {t('grade_prefix')} {account.grade} {account.className ? `· ${account.className}` : ''}
+                  {account.role === 'teacher'
+                    ? `${isEn ? 'Teacher' : 'Giáo viên'}${account.schoolName ? ` · ${account.schoolName}` : ''}`
+                    : `${t('grade_prefix')} ${account.grade}${account.className ? ` · ${account.className}` : ''}`}
                 </div>
                 <span className="inline-block mt-1.5 px-2.5 py-0.5 rounded-full text-[11px] bg-amber-500/10 text-amber-500 border border-amber-500/30">
                   {getRankTitle(account.progress.xp, account.grade, account.progress.selectedSubject, language)}
@@ -520,21 +522,25 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <Field label={isEn ? 'Full Name' : 'Họ tên'} required>
                 <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" />
               </Field>
-              <Field label={isEn ? 'Grade' : 'Khối lớp'}>
-                <select value={grade} onChange={(e) => setGrade(Number(e.target.value) as Grade)} className="et-input w-full p-2 text-xs">
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
-                    <option key={g} value={g} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
-                      {t('grade_prefix')} {g}
-                    </option>
-                  ))}
-                </select>
-              </Field>
+              {account.role !== 'teacher' && (
+                <Field label={isEn ? 'Grade' : 'Khối lớp'}>
+                  <select value={grade} onChange={(e) => setGrade(Number(e.target.value) as Grade)} className="et-input w-full p-2 text-xs">
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
+                      <option key={g} value={g} className="bg-[var(--bg-surface)] text-[var(--text-primary)]">
+                        {t('grade_prefix')} {g}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
               <Field label={isEn ? 'School' : 'Trường'}>
                 <input type="text" value={schoolName} onChange={(e) => setSchoolName(e.target.value)} className="et-input w-full p-2 text-xs" />
               </Field>
-              <Field label={isEn ? 'Class' : 'Lớp'}>
-                <input type="text" value={className} onChange={(e) => setClassName(e.target.value)} className="et-input w-full p-2 text-xs" />
-              </Field>
+              {account.role !== 'teacher' && (
+                <Field label={isEn ? 'Class' : 'Lớp'}>
+                  <input type="text" value={className} onChange={(e) => setClassName(e.target.value)} className="et-input w-full p-2 text-xs" />
+                </Field>
+              )}
               {useSupabase && (
                 <Field label={isEn ? 'Linked Email (optional)' : 'Email liên kết (tùy chọn)'}>
                   <input
