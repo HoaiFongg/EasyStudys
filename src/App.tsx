@@ -19,6 +19,7 @@ import { Header } from './components/Header';
 import { HomeHub } from './components/HomeHub';
 import { WorldMap } from './components/WorldMap';
 import { Geometry3DLab } from './components/Geometry3DLab';
+import { ClassroomView } from './components/ClassroomView';
 import { AboutPage } from './components/AboutPage';
 import { AdminDashboard } from './components/AdminDashboard';
 import { LessonModal } from './components/LessonModal';
@@ -48,7 +49,14 @@ const DEFAULT_INFORMATICS: SubjectCurriculum = {
 
 export const App: React.FC = () => {
   const { t, language } = useI18n();
-  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'about' | 'admin'>('home');
+  const [pendingInviteCode, setPendingInviteCode] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const code = new URLSearchParams(window.location.search).get('class');
+    return code ? code.trim().toLowerCase() : null;
+  });
+  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'classroom' | 'about' | 'admin'>(() =>
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('class') ? 'classroom' : 'home'
+  );
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => {
     if (SupabaseBackend.isEnabled()) return null;
     return AccountManager.getActiveAccount();
@@ -309,6 +317,21 @@ export const App: React.FC = () => {
               setCurrentView('curriculum');
             }}
           />
+        ) : currentView === 'classroom' ? (
+          <ClassroomView
+            currentAccount={currentAccount}
+            pendingInviteCode={pendingInviteCode}
+            onClearPendingInvite={() => {
+              setPendingInviteCode(null);
+              if (typeof window !== 'undefined') {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('class');
+                window.history.replaceState({}, '', url.toString());
+              }
+            }}
+            onOpenAuth={() => openAuthModal('login')}
+            onStartCurriculumNode={(node) => setActiveNode(node)}
+          />
         ) : currentView === 'about' ? (
           <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
         ) : currentView === 'admin' && isAdmin && currentAccount ? (
@@ -370,7 +393,7 @@ export const App: React.FC = () => {
             setProgress(withUpdatedStreak(acc.progress));
             setShowAuth(false);
             setActiveNode(null);
-            setCurrentView('home');
+            setCurrentView(pendingInviteCode ? 'classroom' : 'home');
           }}
         />
       )}

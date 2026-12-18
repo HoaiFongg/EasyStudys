@@ -14,8 +14,8 @@ interface HeaderProps {
   selectedSubject: SubjectId;
   onSelectSubject: (subjectId: SubjectId) => void;
   currentAccount: UserAccount | null;
-  currentView: 'home' | 'curriculum' | 'geometry3d' | 'about' | 'admin';
-  onNavigate: (view: 'home' | 'curriculum' | 'geometry3d' | 'about' | 'admin') => void;
+  currentView: 'home' | 'curriculum' | 'geometry3d' | 'classroom' | 'about' | 'admin';
+  onNavigate: (view: 'home' | 'curriculum' | 'geometry3d' | 'classroom' | 'about' | 'admin') => void;
   onOpenReview: () => void;
   onOpenAuth: () => void;
   onOpenProfile: () => void;
@@ -41,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   const navItems = [
     { id: 'home' as const, label: t('nav_home') },
     { id: 'curriculum' as const, label: t('nav_curriculum') },
+    { id: 'classroom' as const, label: language === 'en' ? 'Classroom' : 'Lớp học' },
     { id: 'geometry3d' as const, label: t('nav_geometry3d') },
     { id: 'about' as const, label: language === 'en' ? 'About' : 'Giới thiệu' },
     ...(isAdmin ? [{ id: 'admin' as const, label: 'Admin' }] : []),
