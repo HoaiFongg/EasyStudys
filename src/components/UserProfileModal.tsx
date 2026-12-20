@@ -1,11 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { AccountRole, Grade, UserAccount } from '../../packages/domain/types';
-import { AccountManager, AVATAR_OPTIONS, getRankTitle } from '../../packages/domain/account';
+import { AccountManager, getRankTitle } from '../../packages/domain/account';
 import { AdminUserSummary, SchoolClassmate, SecurityAuditLogRow, SupabaseBackend } from '../services/supabaseBackend';
 import { formatPresenceStatus, isUserOnlineNow, useOnlineUserIds } from '../lib/presence';
 import { useI18n } from '../i18nContext';
-import { AlertBanner, Button, Field, ModalShell } from './ui';
-import { PixelMascot } from './PixelMascot';
+import { AlertBanner, Button, Field, ModalShell, UserAvatar } from './ui';
 import { PixelXpIcon, PixelFlameIcon, PixelStarIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
 import { User, Edit3, Key, LogOut, Users, Award, ShieldCheck, Activity, School } from 'lucide-react';
@@ -43,7 +42,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   const [schoolName, setSchoolName] = useState(account.schoolName || '');
   const [className, setClassName] = useState(account.className || '');
   const [contactEmail, setContactEmail] = useState(account.contactEmail || '');
-  const [avatarId, setAvatarId] = useState(account.avatarId);
+  const [avatarId] = useState(account.avatarId);
   const [newPassword, setNewPassword] = useState('');
   const [confirmPass, setConfirmPass] = useState('');
   const [saving, setSaving] = useState(false);
@@ -278,7 +277,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                           <div key={m.id} className="et-well rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
                             <div className="flex items-center gap-3 min-w-0">
                               <div className="relative shrink-0">
-                                <PixelMascot mascotId={m.avatarId} size={32} animated={false} />
+                                <UserAvatar name={m.fullName} size={32} />
                                 <span
                                   title={presenceText}
                                   className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
@@ -405,8 +404,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         ) : !editing ? (
           <>
             <div className="et-well rounded-xl p-4 flex items-center gap-4">
-              <div className="w-16 h-16 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0">
-                <PixelMascot mascotId={account.avatarId} size={48} animated={true} />
+              <div className="shrink-0">
+                <UserAvatar name={account.fullName} size={56} />
               </div>
               <div>
                 <div className="font-bold text-base flex items-center gap-2">
@@ -503,21 +502,6 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           </>
         ) : (
           <form onSubmit={saveProfile} className="space-y-3">
-            <div className="grid grid-cols-3 gap-2">
-              {AVATAR_OPTIONS.map((av) => (
-                <button
-                  key={av.id}
-                  type="button"
-                  onClick={() => setAvatarId(av.id)}
-                  className={`p-2 rounded-lg border flex items-center gap-2 cursor-pointer ${
-                    avatarId === av.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'et-well'
-                  }`}
-                >
-                  <PixelMascot mascotId={av.id} size={24} animated={false} />
-                  <span className="text-[11px] truncate">{av.name}</span>
-                </button>
-              ))}
-            </div>
             <div className="grid grid-cols-2 gap-3">
               <Field label={isEn ? 'Full Name' : 'Họ tên'} required>
                 <input type="text" required value={fullName} onChange={(e) => setFullName(e.target.value)} className="et-input w-full p-2 text-xs" />
@@ -557,7 +541,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               <Button type="button" variant="ghost" size="sm" onClick={() => setEditing(false)}>
                 {isEn ? 'Cancel' : 'Hủy'}
               </Button>
-              <Button type="submit" variant="primary" size="sm" disabled={saving}>
+              <Button type="submit" variant="primary" size="sm" loading={saving}>
                 {saving ? (isEn ? 'Saving...' : 'Đang lưu...') : isEn ? 'Save Changes' : 'Lưu thay đổi'}
               </Button>
             </div>

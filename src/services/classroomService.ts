@@ -228,6 +228,27 @@ export const ClassroomService = {
     return { inviteCode: nextCode };
   },
 
+  async updateClassroom(
+    classroomId: string,
+    updates: { name: string; subject: SubjectId; grade: number; description?: string }
+  ): Promise<{ success: boolean; error?: string }> {
+    const supabase = getSupabaseClient();
+    if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };
+
+    const { error } = await supabase
+      .from('classrooms')
+      .update({
+        name: updates.name.trim(),
+        subject: updates.subject,
+        grade: updates.grade,
+        description: updates.description?.trim() || null,
+      })
+      .eq('id', classroomId);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  },
+
   async disbandClassroom(classroomId: string): Promise<{ success: boolean; error?: string }> {
     const supabase = getSupabaseClient();
     if (!supabase) return { success: false, error: 'Supabase chưa được cấu hình.' };

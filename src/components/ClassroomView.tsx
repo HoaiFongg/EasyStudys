@@ -13,8 +13,7 @@ import {
 } from '../services/classroomService';
 import { formatPresenceStatus, isUserOnlineNow, useOnlineUserIds } from '../lib/presence';
 import { useI18n } from '../i18nContext';
-import { AlertBanner, Button, Field, ModalShell } from './ui';
-import { PixelMascot } from './PixelMascot';
+import { AlertBanner, Button, Field, ModalShell, PageLoader, UserAvatar } from './ui';
 import {
   ArrowLeft,
   Award,
@@ -24,6 +23,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Edit3,
   FileText,
   Flame,
   GraduationCap,
@@ -75,6 +75,21 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
   const [newGrade, setNewGrade] = useState<number>(7);
   const [newDesc, setNewDesc] = useState('');
   const [creatingClass, setCreatingClass] = useState(false);
+
+  // Edit classroom modal
+  const [showEditClass, setShowEditClass] = useState(false);
+  const [editName, setEditName] = useState('');
+  const [editSubject, setEditSubject] = useState<SubjectId>('informatics');
+  const [editGrade, setEditGrade] = useState<number>(7);
+  const [editDesc, setEditDesc] = useState('');
+  const [savingEditClass, setSavingEditClass] = useState(false);
+
+  // Action busy states
+  const [busyToggleLink, setBusyToggleLink] = useState(false);
+  const [busyRegenLink, setBusyRegenLink] = useState(false);
+  const [busyDisband, setBusyDisband] = useState(false);
+  const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
+  const [busyGradeId, setBusyGradeId] = useState<string | null>(null);
 
   // Selected classroom detail
   const [selectedClassId, setSelectedClassId] = useState<string | null>(null);
@@ -260,7 +275,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
 
   const handleToggleLink = async (cls: ClassroomSummary) => {
     const next = !cls.inviteEnabled;
+    setBusyToggleLink(true);
     const res = await ClassroomService.toggleInviteLink(cls.id, next);
+    setBusyToggleLink(false);
     if (res.success) {
       setClassrooms((prev) => prev.map((c) => (c.id === cls.id ? { ...c, inviteEnabled: next } : c)));
       setAlert({
@@ -271,6 +288,49 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
       });
     } else {
       setAlert({ type: 'error', msg: res.error || 'Lỗi cập nhật đường link.' });
+    }
+  };
+
+  const openEditClassroom = (cls: ClassroomSummary) => {
+    setEditName(cls.name);
+    setEditSubject(cls.subject);
+    setEditGrade(cls.grade);
+    setEditDesc(cls.description || '');
+    setShowEditClass(true);
+  };
+
+  const handleSaveEditClassroom = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedClass || !editName.trim()) return;
+    setSavingEditClass(true);
+    const res = await ClassroomService.updateClassroom(selectedClass.id, {
+      name: editName,
+      subject: editSubject,
+      grade: editGrade,
+      description: editDesc,
+    });
+    setSavingEditClass(false);
+    if (!res.success) {
+      setAlert({ type: 'error', msg: res.error || 'Không thể cập nhật thông tin lớp học.' });
+      return;
+    }
+    setShowEditClass(false);
+    await loadClassrooms();
+    setAlert({ type: 'success', msg: isEn ? 'Classroom updated.' : 'Đã cập nhật thông tin lớp học.' });
+  };
+
+  const handleRegenerateInvite = async (cls: ClassroomSummary) => {
+    if (!window.confirm(isEn ? 'Generate a new invite link? The old link will stop working.' : 'Tạo đường link mời mới? Đường link cũ sẽ không còn hiệu lực.')) {
+      return;
+    }
+    setBusyRegenLink(true);
+    const res = await ClassroomService.regenerateInviteCode(cls.id);
+    setBusyRegenLink(false);
+    if (res.inviteCode) {
+      setClassrooms((prev) => prev.map((c) => (c.id === cls.id ? { ...c, inviteCode: res.inviteCode! } : c)));
+      setAlert({ type: 'success', msg: isEn ? 'New invite link generated.' : 'Đã tạo đường link tham gia mới.' });
+    } else if (res.error) {
+      setAlert({ type: 'error', msg: res.error });
     }
   };
 
@@ -286,7 +346,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
   };
 
   const handleReviewMember = async (memberId: string, status: 'approved' | 'rejected') => {
+    setBusyMemberId(memberId);
     const res = await ClassroomService.reviewMember(memberId, status);
+    setBusyMemberId(null);
     if (res.success && selectedClass) {
       await loadClassDetail(selectedClass);
     } else if (res.error) {
@@ -294,10 +356,16 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     }
   };
 
-  const handleRemoveMember = async (memberId: string) => {
+  const handleRemoveMember = async (memberId: string, memberName?: string) => {
+    if (!window.confirm(isEn ? `Remove ${memberName || 'this student'} from classroom?` : `Xóa ${memberName || 'học sinh này'} khỏi lớp học?`)) {
+      return;
+    }
+    setBusyMemberId(memberId);
     const res = await ClassroomService.removeMember(memberId);
+    setBusyMemberId(null);
     if (res.success && selectedClass) {
       await loadClassDetail(selectedClass);
+      setAlert({ type: 'success', msg: isEn ? 'Student removed.' : 'Đã xóa học sinh khỏi lớp.' });
     } else if (res.error) {
       setAlert({ type: 'error', msg: res.error });
     }
@@ -459,7 +527,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     const numScore = Number(draft.score);
     if (Number.isNaN(numScore)) return;
 
+    setBusyGradeId(subId);
     const res = await ClassroomService.gradeSubmission(subId, numScore, draft.feedback);
+    setBusyGradeId(null);
     if (res.success && gradingAssign) {
       await handleOpenGrading(gradingAssign);
       setAlert({ type: 'success', msg: isEn ? 'Graded.' : 'Đã lưu điểm.' });
@@ -476,7 +546,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     );
     if (!confirmed) return;
 
+    setBusyDisband(true);
     const res = await ClassroomService.disbandClassroom(cls.id);
+    setBusyDisband(false);
     if (!res.success) {
       setAlert({ type: 'error', msg: res.error || 'Không thể giải tán lớp học.' });
       return;
@@ -506,6 +578,67 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
             <span>{isEn ? 'Sign In / Sign Up' : 'Đăng nhập / Tạo tài khoản'}</span>
           </Button>
         </div>
+        {/* EDIT CLASSROOM MODAL */}
+        {showEditClass && (
+          <ModalShell
+            title={isEn ? 'Edit Classroom Info' : 'Chỉnh sửa thông tin lớp học'}
+            icon={<Edit3 size={18} />}
+            onClose={() => setShowEditClass(false)}
+            maxWidthClass="max-w-md"
+          >
+            <form onSubmit={handleSaveEditClassroom} className="p-5 space-y-3">
+              <Field label={isEn ? 'Classroom Name' : 'Tên lớp học'} required>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="et-input w-full p-2 text-xs"
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={isEn ? 'Subject' : 'Môn học'}>
+                  <select
+                    value={editSubject}
+                    onChange={(e) => setEditSubject(e.target.value as SubjectId)}
+                    className="et-input w-full p-2 text-xs"
+                  >
+                    {SUBJECT_CATALOG.map((s) => (
+                      <option key={s.id} value={s.id}>{isEn ? s.nameEn : s.name}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={isEn ? 'Grade' : 'Khối lớp'}>
+                  <select
+                    value={editGrade}
+                    onChange={(e) => setEditGrade(Number(e.target.value))}
+                    className="et-input w-full p-2 text-xs"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
+                      <option key={g} value={g}>{isEn ? `Grade ${g}` : `Lớp ${g}`}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field label={isEn ? 'Description (optional)' : 'Mô tả (tùy chọn)'}>
+                <textarea
+                  rows={2}
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  className="et-input w-full p-2 text-xs"
+                />
+              </Field>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setShowEditClass(false)}>
+                  {isEn ? 'Cancel' : 'Hủy'}
+                </Button>
+                <Button type="submit" variant="primary" size="sm" loading={savingEditClass}>
+                  {savingEditClass ? (isEn ? 'Saving...' : 'Đang lưu...') : isEn ? 'Save Changes' : 'Lưu thay đổi'}
+                </Button>
+              </div>
+            </form>
+          </ModalShell>
+        )}
       </div>
     );
   }
@@ -532,10 +665,16 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
               </Button>
             )}
             {isTeacher && isTeacherAccount && (
-              <Button variant="danger" size="sm" onClick={() => handleDisbandClassroom(selectedClass)}>
-                <Trash2 size={14} />
-                <span>{isEn ? 'Disband Class' : 'Giải tán lớp học'}</span>
-              </Button>
+              <>
+                <Button variant="ghost" size="sm" onClick={() => openEditClassroom(selectedClass)}>
+                  <Edit3 size={14} />
+                  <span>{isEn ? 'Edit Class' : 'Chỉnh sửa lớp'}</span>
+                </Button>
+                <Button variant="danger" size="sm" loading={busyDisband} onClick={() => handleDisbandClassroom(selectedClass)}>
+                  <Trash2 size={14} />
+                  <span>{isEn ? 'Disband Class' : 'Giải tán lớp học'}</span>
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -570,16 +709,19 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 </div>
                 <button
                   type="button"
+                  disabled={busyToggleLink}
                   onClick={() => handleToggleLink(selectedClass)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer transition-colors disabled:opacity-50 ${
                     selectedClass.inviteEnabled
                       ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                       : 'bg-zinc-500/15 text-[var(--text-muted)]'
                   }`}
                 >
-                  {selectedClass.inviteEnabled
-                    ? isEn ? 'Link ON' : 'Đang bật'
-                    : isEn ? 'Link OFF' : 'Đang tắt'}
+                  {busyToggleLink
+                    ? '...'
+                    : selectedClass.inviteEnabled
+                      ? isEn ? 'Link ON' : 'Đang bật'
+                      : isEn ? 'Link OFF' : 'Đang tắt'}
                 </button>
               </div>
               <div className="flex items-center gap-2">
@@ -589,6 +731,15 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 <Button variant="primary" size="sm" onClick={() => handleCopyInvite(selectedClass.inviteCode)}>
                   {copiedLink ? <Check size={13} /> : <Copy size={13} />}
                   <span>{copiedLink ? (isEn ? 'Copied' : 'Đã chép') : isEn ? 'Copy' : 'Sao chép'}</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  loading={busyRegenLink}
+                  onClick={() => handleRegenerateInvite(selectedClass)}
+                  title={isEn ? 'Generate new link' : 'Đổi đường link mới'}
+                >
+                  <RefreshCw size={13} />
                 </Button>
               </div>
             </div>
@@ -842,7 +993,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                               <td className="py-2.5 px-3">
                                 <div className="flex items-center gap-2.5">
                                   <div className="relative shrink-0">
-                                    <PixelMascot mascotId={m.avatarId} size={28} animated={false} />
+                                    <UserAvatar name={m.fullName} size={28} />
                                     <span
                                       className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
                                         online ? 'bg-emerald-500' : 'bg-zinc-400'
@@ -910,7 +1061,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                       {pendingMembers.map((m) => (
                         <div key={m.id} className="et-well rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
                           <div className="flex items-center gap-3 min-w-0">
-                            <PixelMascot mascotId={m.avatarId} size={30} animated={false} />
+                            <UserAvatar name={m.fullName} size={30} />
                             <div className="min-w-0">
                               <div className="font-semibold truncate">{m.fullName}</div>
                               <div className="text-[11px] font-mono text-[var(--text-muted)]">
@@ -919,10 +1070,10 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                             </div>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <Button variant="primary" size="sm" onClick={() => handleReviewMember(m.id, 'approved')}>
+                            <Button variant="primary" size="sm" loading={busyMemberId === m.id} onClick={() => handleReviewMember(m.id, 'approved')}>
                               <Check size={13} /> {isEn ? 'Approve' : 'Phê duyệt'}
                             </Button>
-                            <Button variant="danger" size="sm" onClick={() => handleReviewMember(m.id, 'rejected')}>
+                            <Button variant="danger" size="sm" loading={busyMemberId === m.id} onClick={() => handleReviewMember(m.id, 'rejected')}>
                               <X size={13} /> {isEn ? 'Decline' : 'Từ chối'}
                             </Button>
                           </div>
@@ -949,7 +1100,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                           <div key={m.id} className="et-well rounded-xl p-3 flex items-center justify-between gap-3 text-xs">
                             <div className="flex items-center gap-3 min-w-0">
                               <div className="relative shrink-0">
-                                <PixelMascot mascotId={m.avatarId} size={30} animated={false} />
+                                <UserAvatar name={m.fullName} size={30} />
                                 <span
                                   className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
                                     online ? 'bg-emerald-500' : 'bg-zinc-400'
@@ -964,7 +1115,13 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                               </div>
                             </div>
                             {isTeacher && (
-                              <Button variant="ghost" size="sm" onClick={() => handleRemoveMember(m.id)}>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                loading={busyMemberId === m.id}
+                                onClick={() => handleRemoveMember(m.id, m.fullName)}
+                                title={isEn ? 'Remove from class' : 'Xóa khỏi lớp'}
+                              >
                                 <Trash2 size={13} className="text-rose-500" />
                               </Button>
                             )}
@@ -1266,7 +1423,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 <Button type="button" variant="ghost" size="sm" onClick={() => setShowCreateAssign(false)}>
                   {isEn ? 'Cancel' : 'Hủy'}
                 </Button>
-                <Button type="submit" variant="primary" size="sm" disabled={savingAssign}>
+                <Button type="submit" variant="primary" size="sm" loading={savingAssign}>
                   {savingAssign ? (isEn ? 'Saving...' : 'Đang lưu...') : isEn ? 'Post Assignment' : 'Giao bài tập'}
                 </Button>
               </div>
@@ -1329,7 +1486,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 <Button type="button" variant="ghost" size="sm" onClick={() => setActiveAssign(null)}>
                   {isEn ? 'Cancel' : 'Đóng'}
                 </Button>
-                <Button type="submit" variant="primary" size="sm" disabled={submittingWork}>
+                <Button type="submit" variant="primary" size="sm" loading={submittingWork}>
                   {submittingWork ? (isEn ? 'Submitting...' : 'Đang nộp...') : isEn ? 'Submit' : 'Nộp bài'}
                 </Button>
               </div>
@@ -1357,7 +1514,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                     <div key={s.id} className="et-well rounded-xl p-4 space-y-2.5 text-xs">
                       <div className="flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-2">
-                          <PixelMascot mascotId={s.avatarId || 'tin_bot'} size={26} animated={false} />
+                          <UserAvatar name={s.fullName} size={26} />
                           <div>
                             <span className="font-bold">{s.fullName}</span>{' '}
                             <span className="font-mono text-[11px] text-[var(--text-muted)]">@{s.username || 'user'}</span>
@@ -1400,7 +1557,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                           placeholder="Nhận xét cho học sinh..."
                           className="et-input flex-1 p-1.5 text-xs"
                         />
-                        <Button variant="primary" size="sm" onClick={() => handleSaveGrade(s.id)}>
+                        <Button variant="primary" size="sm" loading={busyGradeId === s.id} onClick={() => handleSaveGrade(s.id)}>
                           {isEn ? 'Save Grade' : 'Lưu điểm'}
                         </Button>
                       </div>
@@ -1409,6 +1566,67 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 })
               )}
             </div>
+          </ModalShell>
+        )}
+        {/* EDIT CLASSROOM MODAL */}
+        {showEditClass && (
+          <ModalShell
+            title={isEn ? 'Edit Classroom Info' : 'Chỉnh sửa thông tin lớp học'}
+            icon={<Edit3 size={18} />}
+            onClose={() => setShowEditClass(false)}
+            maxWidthClass="max-w-md"
+          >
+            <form onSubmit={handleSaveEditClassroom} className="p-5 space-y-3">
+              <Field label={isEn ? 'Classroom Name' : 'Tên lớp học'} required>
+                <input
+                  type="text"
+                  required
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  className="et-input w-full p-2 text-xs"
+                />
+              </Field>
+              <div className="grid grid-cols-2 gap-3">
+                <Field label={isEn ? 'Subject' : 'Môn học'}>
+                  <select
+                    value={editSubject}
+                    onChange={(e) => setEditSubject(e.target.value as SubjectId)}
+                    className="et-input w-full p-2 text-xs"
+                  >
+                    {SUBJECT_CATALOG.map((s) => (
+                      <option key={s.id} value={s.id}>{isEn ? s.nameEn : s.name}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={isEn ? 'Grade' : 'Khối lớp'}>
+                  <select
+                    value={editGrade}
+                    onChange={(e) => setEditGrade(Number(e.target.value))}
+                    className="et-input w-full p-2 text-xs"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((g) => (
+                      <option key={g} value={g}>{isEn ? `Grade ${g}` : `Lớp ${g}`}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field label={isEn ? 'Description (optional)' : 'Mô tả (tùy chọn)'}>
+                <textarea
+                  rows={2}
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  className="et-input w-full p-2 text-xs"
+                />
+              </Field>
+              <div className="flex justify-end gap-2 pt-2">
+                <Button type="button" variant="ghost" size="sm" onClick={() => setShowEditClass(false)}>
+                  {isEn ? 'Cancel' : 'Hủy'}
+                </Button>
+                <Button type="submit" variant="primary" size="sm" loading={savingEditClass}>
+                  {savingEditClass ? (isEn ? 'Saving...' : 'Đang lưu...') : isEn ? 'Save Changes' : 'Lưu thay đổi'}
+                </Button>
+              </div>
+            </form>
           </ModalShell>
         )}
       </div>
@@ -1457,7 +1675,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
             placeholder={isEn ? 'Paste classroom link (?class=...) or invite code' : 'Dán đường link lớp học (?class=...) hoặc mã lớp...'}
             className="et-input flex-1 px-3 py-2 text-xs font-mono"
           />
-          <Button type="submit" variant="primary" size="sm" disabled={lookingUp}>
+          <Button type="submit" variant="primary" size="sm" loading={lookingUp}>
             {lookingUp ? (isEn ? 'Checking...' : 'Đang kiểm tra...') : isEn ? 'Find Classroom' : 'Tìm lớp học'}
           </Button>
         </form>
@@ -1495,7 +1713,8 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                 <Button
                   variant="primary"
                   size="sm"
-                  disabled={!lookupResult.inviteEnabled || joining}
+                  disabled={!lookupResult.inviteEnabled}
+                  loading={joining}
                   onClick={handleRequestJoin}
                 >
                   <UserPlus size={14} />
@@ -1509,9 +1728,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
 
       {/* Classroom Lists */}
       {loading ? (
-        <div className="et-surface rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
-          {isEn ? 'Loading classrooms...' : 'Đang tải danh sách lớp học...'}
-        </div>
+        <PageLoader label={isEn ? 'Loading classrooms...' : 'Đang tải danh sách lớp học...'} />
       ) : (
         <div className="space-y-6">
           {teachingClasses.length > 0 && (
@@ -1649,7 +1866,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowCreateClass(false)}>
                 {isEn ? 'Cancel' : 'Hủy'}
               </Button>
-              <Button type="submit" variant="primary" size="sm" disabled={creatingClass}>
+              <Button type="submit" variant="primary" size="sm" loading={creatingClass}>
                 {creatingClass ? (isEn ? 'Creating...' : 'Đang tạo...') : isEn ? 'Create' : 'Tạo lớp'}
               </Button>
             </div>

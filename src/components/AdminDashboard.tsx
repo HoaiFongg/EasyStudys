@@ -3,8 +3,7 @@ import { AccountRole, SubjectId, UserAccount } from '../../packages/domain/types
 import { AdminUserSummary, SecurityAuditLogRow, SupabaseBackend } from '../services/supabaseBackend';
 import { formatPresenceStatus, isUserOnlineNow, useOnlineUserIds } from '../lib/presence';
 import { useI18n } from '../i18nContext';
-import { AlertBanner, Button } from './ui';
-import { PixelMascot } from './PixelMascot';
+import { AlertBanner, Button, UserAvatar } from './ui';
 import {
   Activity,
   Award,
@@ -515,7 +514,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-2.5">
                               <div className="relative shrink-0">
-                                <PixelMascot mascotId={u.avatarId} size={28} animated={false} />
+                                <UserAvatar name={u.fullName} size={28} />
                                 <span
                                   title={presenceText}
                                   className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--bg-surface)] ${
@@ -591,7 +590,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
               <div className="et-surface rounded-xl p-4 space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
-                    <PixelMascot mascotId={selectedUser.avatarId} size={40} animated={false} />
+                    <UserAvatar name={selectedUser.fullName} size={40} />
                     <div className="min-w-0">
                       <div className="font-bold text-sm truncate">{selectedUser.fullName}</div>
                       <div className="font-mono text-[11px] text-[var(--accent)] truncate">@{selectedUser.username || '—'}</div>

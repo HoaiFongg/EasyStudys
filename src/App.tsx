@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 import initialInformaticsData from './data/informatics.curriculum.json';
 import { CurriculumNode, CurriculumWorld, Grade, SubjectId, UserAccount, UserProgressState } from '../packages/domain/types';
 import {
@@ -15,18 +15,43 @@ import { getSupabaseClient } from './lib/supabase';
 import { useBroadcastPresence } from './lib/presence';
 import { LeitnerManager } from '../packages/domain/mastery';
 import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak';
-import { Header } from './components/Header';
+import { AppRouteView, Header } from './components/Header';
 import { HomeHub } from './components/HomeHub';
 import { WorldMap } from './components/WorldMap';
-import { Geometry3DLab } from './components/Geometry3DLab';
-import { ClassroomView } from './components/ClassroomView';
-import { AboutPage } from './components/AboutPage';
-import { AdminDashboard } from './components/AdminDashboard';
+import { PageLoader } from './components/ui';
 import { LessonModal } from './components/LessonModal';
 import { LeitnerReviewModal } from './components/LeitnerReviewModal';
 import { AuthModal } from './components/AuthModal';
 import { UserProfileModal } from './components/UserProfileModal';
 import { SettingsModal, SettingsTabId } from './components/SettingsModal';
+
+const Geometry3DLab = lazy(() => import('./components/Geometry3DLab').then((m) => ({ default: m.Geometry3DLab })));
+const ClassroomView = lazy(() => import('./components/ClassroomView'));
+const AboutPage = lazy(() => import('./components/AboutPage'));
+const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+
+const VIEW_TO_PATH: Record<AppRouteView, string> = {
+  home: '/',
+  curriculum: '/mon-hoc',
+  geometry3d: '/mon-hoc/toan/hinh-hoc-3d',
+  classroom: '/lop-hoc',
+  about: '/gioi-thieu',
+  auth: '/dang-nhap',
+  admin: '/admin',
+};
+
+function pathToView(pathname: string, search: string): { view: AppRouteView; authTab?: 'login' | 'register' } {
+  if (new URLSearchParams(search).get('class')) return { view: 'classroom' };
+  const p = pathname.replace(/\/+$/, '') || '/';
+  if (p === '/mon-hoc/toan/hinh-hoc-3d') return { view: 'geometry3d' };
+  if (p.startsWith('/mon-hoc')) return { view: 'curriculum' };
+  if (p.startsWith('/lop-hoc')) return { view: 'classroom' };
+  if (p.startsWith('/gioi-thieu')) return { view: 'about' };
+  if (p.startsWith('/dang-ky')) return { view: 'auth', authTab: 'register' };
+  if (p.startsWith('/dang-nhap')) return { view: 'auth', authTab: 'login' };
+  if (p.startsWith('/admin')) return { view: 'admin' };
+  return { view: 'home' };
+}
 import { PreferencesManager } from '../packages/domain/preferences';
 import { TextbookFilterId } from '../packages/domain/curriculumFilter';
 import { useI18n } from './i18nContext';
@@ -54,9 +79,38 @@ export const App: React.FC = () => {
     const code = new URLSearchParams(window.location.search).get('class');
     return code ? code.trim().toLowerCase() : null;
   });
-  const [currentView, setCurrentView] = useState<'home' | 'curriculum' | 'geometry3d' | 'classroom' | 'about' | 'admin'>(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('class') ? 'classroom' : 'home'
+  const [currentView, setCurrentView] = useState<AppRouteView>(() =>
+    typeof window !== 'undefined' ? pathToView(window.location.pathname, window.location.search).view : 'home'
   );
+  const [authInitialTab, setAuthInitialTab] = useState<'register' | 'login' | 'accounts'>(() =>
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/dang-ky') ? 'register' : 'login'
+  );
+
+  const navigateTo = (view: AppRouteView, options?: { authTab?: 'login' | 'register' | 'accounts' }) => {
+    if (options?.authTab) setAuthInitialTab(options.authTab);
+    setCurrentView(view);
+    if (typeof window !== 'undefined') {
+      const targetPath =
+        view === 'auth' && options?.authTab === 'register' ? '/dang-ky' : VIEW_TO_PATH[view];
+      const nextUrl = new URL(window.location.href);
+      nextUrl.pathname = targetPath;
+      if (view !== 'classroom') nextUrl.searchParams.delete('class');
+      if (window.location.pathname !== nextUrl.pathname || window.location.search !== nextUrl.search) {
+        window.history.pushState({}, '', nextUrl.toString());
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = pathToView(window.location.pathname, window.location.search);
+      if (parsed.authTab) setAuthInitialTab(parsed.authTab);
+      setCurrentView(parsed.view);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => {
     if (SupabaseBackend.isEnabled()) return null;
     return AccountManager.getActiveAccount();
@@ -86,8 +140,6 @@ export const App: React.FC = () => {
 
   const [activeNode, setActiveNode] = useState<CurriculumNode | null>(null);
   const [showReview, setShowReview] = useState(false);
-  const [showAuth, setShowAuth] = useState(false);
-  const [authInitialTab, setAuthInitialTab] = useState<'register' | 'login' | 'accounts'>('register');
   const [showProfile, setShowProfile] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTabId>('language');
@@ -95,9 +147,8 @@ export const App: React.FC = () => {
     () => PreferencesManager.getPreferences().selectedTextbook
   );
 
-  const openAuthModal = (tab: 'register' | 'login' | 'accounts' = 'register') => {
-    setAuthInitialTab(tab);
-    setShowAuth(true);
+  const openAuthPage = (tab: 'register' | 'login' | 'accounts' = 'login') => {
+    navigateTo('auth', { authTab: tab });
   };
 
   const openSettingsModal = (tab: SettingsTabId = 'language') => {
@@ -249,7 +300,7 @@ export const App: React.FC = () => {
 
   const handleSelectSubjectAndEnter = (nextSubject: SubjectId, targetGrade?: Grade) => {
     handleSubjectChange(nextSubject, targetGrade);
-    setCurrentView('curriculum');
+    navigateTo('curriculum');
   };
 
   const handleFinishLesson = (score: number) => {
@@ -272,90 +323,97 @@ export const App: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col relative">
       <Header
-        progress={progress}
         dueCount={dueCount}
-        selectedSubject={selectedSubject}
-        onSelectSubject={handleSubjectChange}
         currentAccount={currentAccount}
         currentView={currentView}
-        onNavigate={setCurrentView}
+        onNavigate={(v) => navigateTo(v)}
         onOpenReview={() => setShowReview(true)}
-        onOpenAuth={() => openAuthModal(savedAccountsCount > 0 ? 'login' : 'register')}
+        onOpenAuth={(tab) => openAuthPage(tab || (savedAccountsCount > 0 ? 'login' : 'register'))}
         onOpenProfile={() => setShowProfile(true)}
         onOpenSettings={() => openSettingsModal('language')}
       />
 
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
-        {currentView === 'home' ? (
-          <HomeHub
-            selectedSubject={selectedSubject}
-            progress={progress}
-            currentAccount={currentAccount}
-            savedAccountsCount={savedAccountsCount}
-            loadedNodesBySubject={{
-              informatics: infoNodes,
-              math: mathNodes,
-              'intl-informatics': intlNodes,
-            }}
-            dueCountBySubject={dueCountBySubject}
-            onSelectSubject={handleSubjectChange}
-            onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
-            onOpenAuth={(tab) => openAuthModal(tab)}
-            onOpenProfile={() => setShowProfile(true)}
-            onOpenReview={() => setShowReview(true)}
-            onOpenAbout={() => setCurrentView('about')}
-            onOpenAdmin={() => setCurrentView('admin')}
-            onOpenGeometry3D={() => {
-              handleSubjectChange('math');
-              setCurrentView('geometry3d');
-            }}
-          />
-        ) : currentView === 'geometry3d' ? (
-          <Geometry3DLab
-            onBackToMath={() => {
-              handleSubjectChange('math');
-              setCurrentView('curriculum');
-            }}
-          />
-        ) : currentView === 'classroom' ? (
-          <ClassroomView
-            currentAccount={currentAccount}
-            pendingInviteCode={pendingInviteCode}
-            onClearPendingInvite={() => {
-              setPendingInviteCode(null);
-              if (typeof window !== 'undefined') {
-                const url = new URL(window.location.href);
-                url.searchParams.delete('class');
-                window.history.replaceState({}, '', url.toString());
-              }
-            }}
-            onOpenAuth={() => openAuthModal('login')}
-            onStartCurriculumNode={(node) => setActiveNode(node)}
-          />
-        ) : currentView === 'about' ? (
-          <AboutPage onBackToCurriculum={() => setCurrentView('curriculum')} />
-        ) : currentView === 'admin' && isAdmin && currentAccount ? (
-          <AdminDashboard currentAccount={currentAccount} onBackHome={() => setCurrentView('home')} />
-        ) : (
-          <WorldMap
-            selectedSubject={selectedSubject}
-            selectedBook={selectedBook}
-            isAdmin={isAdmin}
-            onSelectSubject={handleSubjectChange}
-            currentWorld={currentWorld}
-            selectedGrade={effectiveGrade}
-            nodes={nodes}
-            loadingSubject={loadingSubject}
-            mastery={progress.mastery}
-            onSelectNode={setActiveNode}
-            onGradeChange={handleGradeChange}
-            onOpenTextbookSettings={() => openSettingsModal('textbook')}
-            onOpenGeometry3D={() => {
-              handleSubjectChange('math');
-              setCurrentView('geometry3d');
-            }}
-          />
-        )}
+        <Suspense fallback={<PageLoader label={language === 'en' ? 'Loading page...' : 'Đang tải trang...'} />}>
+          {currentView === 'home' ? (
+            <HomeHub
+              selectedSubject={selectedSubject}
+              progress={progress}
+              currentAccount={currentAccount}
+              savedAccountsCount={savedAccountsCount}
+              loadedNodesBySubject={{
+                informatics: infoNodes,
+                math: mathNodes,
+                'intl-informatics': intlNodes,
+              }}
+              dueCountBySubject={dueCountBySubject}
+              onSelectSubject={handleSubjectChange}
+              onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
+              onOpenAuth={(tab) => openAuthPage(tab)}
+              onOpenProfile={() => setShowProfile(true)}
+              onOpenReview={() => setShowReview(true)}
+              onOpenAbout={() => navigateTo('about')}
+              onOpenAdmin={() => navigateTo('admin')}
+            />
+          ) : currentView === 'auth' ? (
+            <AuthModal
+              asPage
+              initialTab={authInitialTab}
+              onClose={() => navigateTo('home')}
+              onAuthSuccess={(acc) => {
+                setCurrentAccount(acc);
+                setProgress(withUpdatedStreak(acc.progress));
+                setActiveNode(null);
+                navigateTo(pendingInviteCode ? 'classroom' : 'home');
+              }}
+            />
+          ) : currentView === 'geometry3d' ? (
+            <Geometry3DLab
+              onBackToMath={() => {
+                handleSubjectChange('math');
+                navigateTo('curriculum');
+              }}
+            />
+          ) : currentView === 'classroom' ? (
+            <ClassroomView
+              currentAccount={currentAccount}
+              pendingInviteCode={pendingInviteCode}
+              onClearPendingInvite={() => {
+                setPendingInviteCode(null);
+                if (typeof window !== 'undefined') {
+                  const url = new URL(window.location.href);
+                  url.searchParams.delete('class');
+                  window.history.replaceState({}, '', url.toString());
+                }
+              }}
+              onOpenAuth={() => openAuthPage('login')}
+              onStartCurriculumNode={(node) => setActiveNode(node)}
+            />
+          ) : currentView === 'about' ? (
+            <AboutPage onBackToCurriculum={() => navigateTo('curriculum')} />
+          ) : currentView === 'admin' && isAdmin && currentAccount ? (
+            <AdminDashboard currentAccount={currentAccount} onBackHome={() => navigateTo('home')} />
+          ) : (
+            <WorldMap
+              selectedSubject={selectedSubject}
+              selectedBook={selectedBook}
+              isAdmin={isAdmin}
+              onSelectSubject={handleSubjectChange}
+              currentWorld={currentWorld}
+              selectedGrade={effectiveGrade}
+              nodes={nodes}
+              loadingSubject={loadingSubject}
+              mastery={progress.mastery}
+              onSelectNode={setActiveNode}
+              onGradeChange={handleGradeChange}
+              onOpenTextbookSettings={() => openSettingsModal('textbook')}
+              onOpenGeometry3D={() => {
+                handleSubjectChange('math');
+                navigateTo('geometry3d');
+              }}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="relative z-10 bg-[#114B36] text-white/90 py-5 px-4 sm:px-6 lg:px-8 text-xs">
@@ -384,19 +442,6 @@ export const App: React.FC = () => {
           onStartReviewNode={(node) => { setShowReview(false); setActiveNode(node); }}
         />
       )}
-      {showAuth && (
-        <AuthModal
-          initialTab={authInitialTab}
-          onClose={() => setShowAuth(false)}
-          onAuthSuccess={(acc) => {
-            setCurrentAccount(acc);
-            setProgress(withUpdatedStreak(acc.progress));
-            setShowAuth(false);
-            setActiveNode(null);
-            setCurrentView(pendingInviteCode ? 'classroom' : 'home');
-          }}
-        />
-      )}
       {showProfile && currentAccount && (
         <UserProfileModal
           account={currentAccount}
@@ -411,11 +456,11 @@ export const App: React.FC = () => {
             setProgress(LocalStorageAdapter.loadProgress());
             setShowProfile(false);
             setActiveNode(null);
-            setCurrentView('home');
+            navigateTo('home');
           }}
           onSwitchAccount={() => {
             setShowProfile(false);
-            openAuthModal('accounts');
+            openAuthPage('accounts');
           }}
           onUpdateSuccess={(updated) => {
             setCurrentAccount(updated);

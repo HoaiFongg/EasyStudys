@@ -18,12 +18,13 @@ import { useI18n } from '../i18nContext';
 import { sound } from '../../packages/game-core/audio';
 import {
   ArrowRight,
-  Box,
   Calculator,
   ChevronDown,
   ChevronUp,
   Globe,
+  Info,
   Laptop,
+  LogIn,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
@@ -42,7 +43,6 @@ interface HomeHubProps {
   onOpenReview: () => void;
   onOpenAbout: () => void;
   onOpenAdmin?: () => void;
-  onOpenGeometry3D?: () => void;
 }
 
 const LEVELS: SchoolLevel[] = ['elementary', 'middle', 'high'];
@@ -56,8 +56,8 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   onSelectSubjectAndEnter,
   onOpenAuth,
   onOpenProfile,
+  onOpenAbout,
   onOpenAdmin,
-  onOpenGeometry3D,
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
@@ -173,13 +173,18 @@ export const HomeHub: React.FC<HomeHubProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4">
         <div className="lg:col-span-7 space-y-5">
           <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            {isEn ? 'K-12 LEARNING PLATFORM · GDPT 2018' : 'NỀN TẢNG HỌC TẬP · CHUẨN GDPT 2018'}
+            {isEn ? 'ONLINE LEARNING PLATFORM' : 'NỀN TẢNG HỌC TẬP TRỰC TUYẾN'}
           </div>
 
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] text-[#114B36] dark:text-emerald-400">
             EasyStudys
           </h1>
 
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
+            {isEn
+              ? 'Study Mathematics, Informatics, and International Informatics (IC3) online with interactive lessons and virtual classrooms.'
+              : 'Học trực tuyến Toán học, Tin học và Tin học Quốc tế IC3 qua bài giảng tương tác và lớp học trực tuyến.'}
+          </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <button
@@ -192,6 +197,18 @@ export const HomeHub: React.FC<HomeHubProps> = ({
             >
               <span>{isEn ? 'Start learning now' : 'Bắt đầu học ngay'}</span>
               <ArrowRight size={15} />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                onOpenAbout();
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              <Info size={15} />
+              <span>{isEn ? 'About' : 'Giới thiệu'}</span>
             </button>
 
             {currentAccount ? (
@@ -230,24 +247,10 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-sm font-semibold text-[var(--text-primary)] transition-colors cursor-pointer"
               >
-                <span>{isEn ? 'Sign in to save progress' : 'Đăng nhập để lưu tiến độ'}</span>
+                <LogIn size={15} />
+                <span>{isEn ? 'Sign In' : 'Đăng nhập'}</span>
               </button>
             )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-8 pt-4">
-            <div>
-              <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)]">281</div>
-              <div className="text-xs text-[var(--text-muted)]">{isEn ? 'lessons' : 'bài học'}</div>
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)]">12</div>
-              <div className="text-xs text-[var(--text-muted)]">{isEn ? 'grade levels' : 'khối lớp'}</div>
-            </div>
-            <div>
-              <div className="text-2xl font-extrabold font-mono tabular-nums text-[var(--text-primary)]">3</div>
-              <div className="text-xs text-[var(--text-muted)]">{isEn ? 'textbook series' : 'bộ sách giáo khoa'}</div>
-            </div>
           </div>
         </div>
 
@@ -403,20 +406,6 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                     </span>
                     <ArrowRight size={14} />
                   </button>
-
-                  {isMath && onOpenGeometry3D && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        sound.playClick();
-                        onOpenGeometry3D();
-                      }}
-                      className="w-full py-2 px-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                    >
-                      <Box size={14} />
-                      <span>{t('nav_geometry3d')}</span>
-                    </button>
-                  )}
                 </div>
               </div>
             );

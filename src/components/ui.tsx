@@ -1,12 +1,13 @@
 import React, { useEffect } from 'react';
 import clsx from 'clsx';
-import { X, AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+import { X, AlertCircle, CheckCircle2, Info, AlertTriangle, Loader2 } from 'lucide-react';
 import { sound } from '../../packages/game-core/audio';
 import { MathText } from './MathText';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'accent' | 'danger' | 'ghost' | 'blue';
   size?: 'sm' | 'md' | 'lg';
+  loading?: boolean;
 }
 
 const BTN_VARIANTS = {
@@ -19,8 +20,18 @@ const BTN_VARIANTS = {
 
 const BTN_SIZES = { sm: 'px-3 py-1.5 text-xs', md: 'px-4 py-2 text-xs sm:text-sm', lg: 'px-5 py-2.5 text-sm sm:text-base' };
 
-export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md', className, children, onClick, ...props }) => (
+export const Button: React.FC<ButtonProps> = ({
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  disabled,
+  className,
+  children,
+  onClick,
+  ...props
+}) => (
   <button
+    disabled={disabled || loading}
     onClick={(e) => { sound.playClick(); onClick?.(e); }}
     className={clsx(
       'inline-flex items-center justify-center gap-2 rounded-lg font-semibold tracking-tight transition-all duration-150 active:scale-[0.98] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/60',
@@ -28,8 +39,60 @@ export const Button: React.FC<ButtonProps> = ({ variant = 'primary', size = 'md'
     )}
     {...props}
   >
+    {loading && <Loader2 size={14} className="animate-spin shrink-0" />}
     {children}
   </button>
+);
+
+const AVATAR_PALETTES = [
+  'bg-emerald-600 text-white',
+  'bg-sky-600 text-white',
+  'bg-indigo-600 text-white',
+  'bg-amber-600 text-white',
+  'bg-teal-600 text-white',
+  'bg-slate-700 text-white',
+];
+
+function getInitials(name?: string | null): string {
+  const clean = (name || '').trim();
+  if (!clean) return 'ES';
+  const parts = clean.split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function getAvatarTone(seed?: string | null): string {
+  const s = seed || 'es';
+  let sum = 0;
+  for (let i = 0; i < s.length; i += 1) sum += s.charCodeAt(i);
+  return AVATAR_PALETTES[sum % AVATAR_PALETTES.length];
+}
+
+export const UserAvatar: React.FC<{ name?: string | null; size?: number; className?: string }> = ({
+  name,
+  size = 28,
+  className,
+}) => {
+  const fontSize = Math.max(10, Math.round(size * 0.38));
+  return (
+    <div
+      style={{ width: size, height: size, fontSize }}
+      className={clsx(
+        'rounded-full font-semibold flex items-center justify-center shrink-0 select-none tracking-tight',
+        getAvatarTone(name),
+        className
+      )}
+    >
+      {getInitials(name)}
+    </div>
+  );
+};
+
+export const PageLoader: React.FC<{ label?: string }> = ({ label = 'Đang tải...' }) => (
+  <div className="w-full min-h-[280px] flex flex-col items-center justify-center gap-3 py-12">
+    <Loader2 size={28} className="animate-spin text-[var(--accent)]" />
+    <span className="text-xs font-medium text-[var(--text-muted)]">{label}</span>
+  </div>
 );
 
 export const PixelButton = Button;
