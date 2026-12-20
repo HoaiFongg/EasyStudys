@@ -10,7 +10,6 @@ import { sound } from '../../packages/game-core/audio';
 import {
   ArrowLeft,
   ArrowRight,
-  Bookmark,
   BookOpen,
   Check,
   CheckSquare,
@@ -66,6 +65,7 @@ export const LessonModal: React.FC<{
   const [scratchText, setScratchText] = useState('');
 
   const lesson = node.lesson_data;
+  const quizPassed = lesson.quiz.length === 0 || (quizSubmitted && quizScore === 1);
   const stepIdx = STEPS.findIndex((s) => s.id === step);
   const progressPct = Math.round(((stepIdx + 1) / STEPS.length) * 100);
   const finalScore = computeLessonScore(gameScore, quizScore, quizSubmitted, lesson.quiz.length > 0);
@@ -79,7 +79,7 @@ export const LessonModal: React.FC<{
     const score = lesson.quiz.length > 0 ? correct / lesson.quiz.length : 1;
     setQuizScore(score);
     setQuizSubmitted(true);
-    if (score >= 0.8) sound.playCorrect();
+    if (score === 1) sound.playCorrect();
     else sound.playMistake();
   };
 
@@ -147,22 +147,25 @@ export const LessonModal: React.FC<{
         </div>
       </header>
 
-      {/* 5-Step Horizontal Stepper (matches trang vào bài học chặng.jpg) */}
+      {/* 5-Step Horizontal Stepper */}
       <div className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] py-5 px-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-1">
           {STEPS.map((s, i) => {
             const Icon = s.Icon;
             const active = step === s.id;
             const passed = stepIdx > i;
+            const locked = s.id === 'recap' && !quizPassed;
             return (
               <React.Fragment key={s.id}>
                 <button
                   type="button"
+                  disabled={locked}
                   onClick={() => {
+                    if (locked) return;
                     sound.playClick();
                     setStep(s.id);
                   }}
-                  className="flex flex-col items-center gap-1.5 cursor-pointer group shrink-0"
+                  className={`flex flex-col items-center gap-1.5 group shrink-0 ${locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
                 >
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
@@ -177,7 +180,7 @@ export const LessonModal: React.FC<{
                   </div>
                   <div className="text-center leading-tight">
                     <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                      {isEn ? `STAGE ${s.index}` : `CHẶNG ${s.index}`}
+                      {isEn ? `STEP ${s.index}` : `PHẦN ${s.index}`}
                     </div>
                     <div
                       className={`text-xs font-semibold ${
@@ -209,7 +212,7 @@ export const LessonModal: React.FC<{
             <div className="et-surface rounded-2xl p-6 sm:p-8 space-y-6">
               <div className="space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  {t('grade_prefix').toUpperCase()} {node.grade} · {isEn ? 'STAGE 1 OF 5' : 'CHẶNG 1 CỦA 5'}
+                  {t('grade_prefix').toUpperCase()} {node.grade} · {isEn ? 'STEP 1 OF 5' : 'PHẦN 1 / 5'}
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                   <MathText text={node.title} />
@@ -238,27 +241,8 @@ export const LessonModal: React.FC<{
                 <div className="text-xs text-[var(--text-muted)] pt-1">{t('lesson_hook_wait_hint')}</div>
               </div>
 
-              {node.textbook_mapping && (
-                <div className="et-well rounded-xl p-4 space-y-2">
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
-                    <Bookmark size={14} className="text-[#114B36] dark:text-emerald-400" /> {t('lesson_textbook_compare')}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-                    {([
-                      ['KNTT', node.textbook_mapping.kntt],
-                      [isEn ? 'Kite' : 'Cánh Diều', node.textbook_mapping.canhdieu],
-                      ['CTST', node.textbook_mapping.ctst],
-                    ] as const).map(([lbl, val]) => (
-                      <div key={lbl} className="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-lg p-2.5">
-                        <strong className="font-mono text-[#114B36] dark:text-emerald-400">[{lbl}]</strong> {val}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
               <div className="border-t border-[var(--border-subtle)] pt-4 flex items-center justify-between">
-                <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Stage 1/5' : 'Chặng 1/5'}</span>
+                <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Step 1/5' : 'Phần 1/5'}</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -279,7 +263,7 @@ export const LessonModal: React.FC<{
             <div className="space-y-4">
               <div className="et-surface rounded-2xl p-6 space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  {isEn ? 'STAGE 2 OF 5 · THEORY' : 'CHẶNG 2 CỦA 5 · LÍ THUYẾT'}
+                  {isEn ? 'STEP 2 OF 5 · THEORY' : 'PHẦN 2 / 5 · LÍ THUYẾT'}
                 </div>
                 <h2 className="text-xl font-extrabold text-[var(--text-primary)]">{t('lesson_theory_overview')}</h2>
                 <div className="text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -455,62 +439,89 @@ export const LessonModal: React.FC<{
                   )}
                 </div>
 
-                {lesson.quiz.map((q, qIdx) => (
-                  <div key={qIdx} className="et-well rounded-xl p-4 space-y-3">
-                    <div className="text-xs sm:text-sm font-semibold leading-relaxed whitespace-pre-line">
-                      <span className="font-mono text-[#114B36] dark:text-emerald-400 mr-1.5">
-                        {t('lesson_question_prefix')} {qIdx + 1}.
-                      </span>
-                      <MathText text={q.question} />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {q.options.map((opt, oIdx) => {
-                        const sel = quizAnswers[qIdx] === oIdx;
-                        const cor = oIdx === q.answer;
-                        const cls = quizSubmitted
-                          ? cor
-                            ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-semibold'
+                {lesson.quiz.map((q, qIdx) => {
+                  const isQuestionCorrect = quizSubmitted && quizAnswers[qIdx] === q.answer;
+                  const canEditQuestion = !quizSubmitted || !isQuestionCorrect;
+                  return (
+                    <div key={qIdx} className="et-well rounded-xl p-4 space-y-3">
+                      <div className="text-xs sm:text-sm font-semibold leading-relaxed whitespace-pre-line">
+                        <span className="font-mono text-[#114B36] dark:text-emerald-400 mr-1.5">
+                          {t('lesson_question_prefix')} {qIdx + 1}.
+                        </span>
+                        <MathText text={q.question} />
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {q.options.map((opt, oIdx) => {
+                          const sel = quizAnswers[qIdx] === oIdx;
+                          const cls = quizSubmitted
+                            ? isQuestionCorrect && sel
+                              ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-semibold'
+                              : !isQuestionCorrect && sel
+                                ? 'bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-400 font-semibold'
+                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
                             : sel
-                              ? 'bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-400'
-                              : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] opacity-55'
-                          : sel
-                            ? 'bg-[#114B36]/10 border-[#114B36] dark:border-emerald-400 font-semibold'
-                            : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]';
-                        return (
-                          <button
-                            key={oIdx}
-                            type="button"
-                            disabled={quizSubmitted}
-                            onClick={() => {
-                              sound.playClick();
-                              setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx }));
-                            }}
-                            className={`p-3 rounded-xl border text-left text-xs flex items-start gap-2.5 cursor-pointer transition-colors ${cls}`}
-                          >
-                            <span
-                              className={`w-5 h-5 rounded-md font-mono font-bold text-[11px] flex items-center justify-center shrink-0 ${
-                                sel
-                                  ? 'bg-[#114B36] text-white'
-                                  : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-                              }`}
+                              ? 'bg-[#114B36]/10 border-[#114B36] dark:border-emerald-400 font-semibold'
+                              : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]';
+                          return (
+                            <button
+                              key={oIdx}
+                              type="button"
+                              disabled={!canEditQuestion}
+                              onClick={() => {
+                                if (!canEditQuestion) return;
+                                sound.playClick();
+                                setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx }));
+                                if (quizSubmitted) setQuizSubmitted(false);
+                              }}
+                              className={`p-3 rounded-xl border text-left text-xs flex items-start gap-2.5 transition-colors ${canEditQuestion ? 'cursor-pointer' : 'cursor-default'} ${cls}`}
                             >
-                              {optionLetters[oIdx] || oIdx + 1}
-                            </span>
-                            <span className="leading-relaxed">
-                              <MathText text={opt} />
-                            </span>
-                          </button>
-                        );
-                      })}
+                              <span
+                                className={`w-5 h-5 rounded-md font-mono font-bold text-[11px] flex items-center justify-center shrink-0 ${
+                                  sel
+                                    ? 'bg-[#114B36] text-white'
+                                    : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                                }`}
+                              >
+                                {optionLetters[oIdx] || oIdx + 1}
+                              </span>
+                              <span className="leading-relaxed">
+                                <MathText text={opt} />
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {quizSubmitted && (
+                        <AlertBanner
+                          type={isQuestionCorrect ? 'success' : 'error'}
+                          message={
+                            isQuestionCorrect
+                              ? q.explanation
+                              : isEn
+                                ? 'Incorrect answer. Please choose another option and check again.'
+                                : 'Đáp án chưa đúng. Em hãy chọn lại đáp án khác rồi kiểm tra lại nhé.'
+                          }
+                        />
+                      )}
                     </div>
-                    {quizSubmitted && <AlertBanner type={quizAnswers[qIdx] === q.answer ? 'success' : 'info'} message={q.explanation} />}
-                  </div>
-                ))}
+                  );
+                })}
 
-                {!quizSubmitted && (
+                {quizSubmitted && !quizPassed && (
+                  <AlertBanner
+                    type="warning"
+                    message={
+                      isEn
+                        ? 'Please fix all incorrect answers before continuing to the next step.'
+                        : 'Em cần sửa lại các đáp án sai và kiểm tra đạt 100% thì mới được qua phần tiếp theo.'
+                    }
+                  />
+                )}
+
+                {(!quizSubmitted || !quizPassed) && (
                   <div className="flex justify-end">
                     <Button variant="primary" size="sm" onClick={checkQuiz} disabled={Object.keys(quizAnswers).length < lesson.quiz.length}>
-                      {t('lesson_quiz_check')}
+                      {quizSubmitted ? (isEn ? 'Check Again' : 'Kiểm tra lại') : t('lesson_quiz_check')}
                     </Button>
                   </div>
                 )}
@@ -520,7 +531,7 @@ export const LessonModal: React.FC<{
                 <Button variant="ghost" size="sm" onClick={() => setStep('game')}>
                   <ArrowLeft size={14} /> {STEPS[2].label}
                 </Button>
-                <Button variant="primary" size="sm" onClick={() => setStep('recap')}>
+                <Button variant="primary" size="sm" disabled={!quizPassed} onClick={() => setStep('recap')}>
                   {STEPS[4].label} <ArrowRight size={14} />
                 </Button>
               </div>
