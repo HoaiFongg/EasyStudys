@@ -30,7 +30,7 @@ export const MathText: React.FC<MathTextProps> = ({ text, className = '' }) => {
         if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
           const expr = part.slice(1, -1).trim();
           const html = katex.renderToString(expr, { displayMode: false, throwOnError: false, strict: false });
-          return <span key={idx} className="inline-block align-middle mx-0.5" dangerouslySetInnerHTML={{ __html: html }} />;
+          return <span key={idx} className="inline-block align-baseline mx-0.5" dangerouslySetInnerHTML={{ __html: html }} />;
         }
         return <React.Fragment key={idx}>{part}</React.Fragment>;
       })}

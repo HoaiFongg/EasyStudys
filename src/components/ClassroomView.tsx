@@ -14,6 +14,7 @@ import {
 import { formatPresenceStatus, isUserOnlineNow, useOnlineUserIds } from '../lib/presence';
 import { useI18n } from '../i18nContext';
 import { AlertBanner, Button, Field, ModalShell, PageLoader, UserAvatar } from './ui';
+import { MathText } from './MathText';
 import {
   ArrowLeft,
   Award,
@@ -853,9 +854,9 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                               </span>
                             )}
                           </div>
-                          <h3 className="text-base font-bold">{a.title}</h3>
+                          <h3 className="text-base font-bold"><MathText text={a.title} /></h3>
                           {a.instructions && (
-                            <p className="text-xs text-[var(--text-secondary)] whitespace-pre-line">{a.instructions}</p>
+                            <p className="text-xs text-[var(--text-secondary)] whitespace-pre-line"><MathText text={a.instructions} /></p>
                           )}
                           {sub && (
                             <div className="text-xs pt-1 flex items-center gap-2 flex-wrap">
@@ -1269,7 +1270,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                                   key={idx}
                                   className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between gap-2 text-xs"
                                 >
-                                  <span className="line-clamp-2 flex-1">{q.question}</span>
+                                  <span className="line-clamp-2 flex-1"><MathText text={q.question} /></span>
                                   <Button
                                     type="button"
                                     variant={alreadyAdded ? 'ghost' : 'primary'}
@@ -1434,7 +1435,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
         {/* STUDENT DO CUSTOM ASSIGNMENT MODAL */}
         {activeAssign && (
           <ModalShell
-            title={activeAssign.title}
+            title={<MathText text={activeAssign.title} />}
             icon={<Send size={18} />}
             onClose={() => setActiveAssign(null)}
             maxWidthClass="max-w-2xl"
@@ -1442,14 +1443,14 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
             <form onSubmit={handleSubmitCustomAssignment} className="p-5 overflow-y-auto flex-1 space-y-4">
               {activeAssign.instructions && (
                 <div className="et-well rounded-xl p-3 text-xs text-[var(--text-secondary)] whitespace-pre-line">
-                  {activeAssign.instructions}
+                  <MathText text={activeAssign.instructions} />
                 </div>
               )}
 
               {activeAssign.questions.map((q, idx) => (
                 <div key={q.id} className="et-well rounded-xl p-3.5 space-y-2">
                   <div className="text-xs font-bold">
-                    {idx + 1}. {q.prompt}
+                    {idx + 1}. <MathText text={q.prompt} />
                   </div>
                   <div className="space-y-1.5">
                     {q.options.map((opt, oIdx) => (
@@ -1465,7 +1466,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
                           checked={selectedOpts[q.id] === oIdx}
                           onChange={() => setSelectedOpts((prev) => ({ ...prev, [q.id]: oIdx }))}
                         />
-                        <span>{opt}</span>
+                        <span><MathText text={opt} /></span>
                       </label>
                     ))}
                   </div>

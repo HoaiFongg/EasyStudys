@@ -312,7 +312,9 @@ export const LessonModal: React.FC<{
                       <div key={eIdx} className="et-surface rounded-2xl p-5 space-y-3">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <div className="text-[11px] font-semibold text-[#114B36] dark:text-emerald-400 uppercase tracking-wide">{ex.title}</div>
+                            <div className="text-[11px] font-semibold text-[#114B36] dark:text-emerald-400 uppercase tracking-wide">
+                              <MathText text={ex.title} />
+                            </div>
                             <div className="text-sm font-semibold mt-1"><MathText text={ex.problem} /></div>
                           </div>
                           <Button variant="ghost" size="sm" onClick={() => setOpenSolutions((p) => ({ ...p, [eIdx]: !p[eIdx] }))}>
@@ -386,9 +388,9 @@ export const LessonModal: React.FC<{
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-sm font-bold flex items-center gap-2">
-                        <Laptop size={16} className="text-[#114B36] dark:text-emerald-400" /> {lesson.practice.mission.title}
+                        <Laptop size={16} className="text-[#114B36] dark:text-emerald-400" /> <MathText text={lesson.practice.mission.title} />
                       </h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">{lesson.practice.mission.goal}</p>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5"><MathText text={lesson.practice.mission.goal} /></p>
                     </div>
                     <span className="px-2.5 py-1 rounded-lg et-well text-xs font-mono font-bold text-[#114B36] dark:text-emerald-400">
                       {labPct}%
