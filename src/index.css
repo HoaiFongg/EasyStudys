@@ -299,3 +299,29 @@ body {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Subtle student-notebook graph-paper background (Home page only) */
+.home-notebook-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.08) 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 45%, rgba(0, 0, 0, 0.08) 88%, transparent 100%);
+}
+
+:root.light .home-notebook-bg,
+:root[data-theme="light"] .home-notebook-bg {
+  background-image:
+    linear-gradient(to right, rgba(17, 75, 54, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 75, 54, 0.08) 1px, transparent 1px),
+    linear-gradient(to right, rgba(17, 75, 54, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 75, 54, 0.035) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}

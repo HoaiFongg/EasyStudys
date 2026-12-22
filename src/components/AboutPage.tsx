@@ -62,7 +62,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
     : ['1. Khởi động', '2. Lí thuyết & Ví dụ', '3. Bài tập tương tác', '4. Luyện tập', '5. Ôn tập Leitner'];
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto flex flex-col gap-6 pb-10 anim-fade-up">
+    <div className="w-full flex flex-col gap-6 pb-10 anim-fade-up">
       <section className="et-surface rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-2 max-w-2xl">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">

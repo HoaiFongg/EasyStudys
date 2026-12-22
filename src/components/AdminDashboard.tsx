@@ -251,7 +251,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ currentAccount, 
   };
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-5 pb-10 anim-fade-up">
+    <div className="w-full flex flex-col gap-5 pb-10 anim-fade-up">
       {/* Header Bar */}
       <section className="et-surface rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">

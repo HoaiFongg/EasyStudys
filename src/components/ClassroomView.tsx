@@ -281,12 +281,6 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     setBusyToggleLink(false);
     if (res.success) {
       setClassrooms((prev) => prev.map((c) => (c.id === cls.id ? { ...c, inviteEnabled: next } : c)));
-      setAlert({
-        type: 'success',
-        msg: next
-          ? isEn ? 'Invite link enabled.' : 'Đã bật đường link tham gia lớp.'
-          : isEn ? 'Invite link disabled.' : 'Đã tắt đường link tham gia lớp.',
-      });
     } else {
       setAlert({ type: 'error', msg: res.error || 'Lỗi cập nhật đường link.' });
     }
@@ -652,7 +646,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
     const approvedMembers = members.filter((m) => m.status === 'approved');
 
     return (
-      <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-5 pb-10 anim-fade-up">
+      <div className="w-full flex flex-col gap-5 pb-10 anim-fade-up">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <Button variant="ghost" size="sm" onClick={() => setSelectedClassId(null)}>
             <ArrowLeft size={14} />
@@ -1639,7 +1633,7 @@ export const ClassroomView: React.FC<ClassroomViewProps> = ({
   const joinedClasses = classrooms.filter((c) => c.myRole !== 'teacher');
 
   return (
-    <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-6 pb-10 anim-fade-up">
+    <div className="w-full flex flex-col gap-6 pb-10 anim-fade-up">
       <section className="et-surface rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">

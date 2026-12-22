@@ -937,7 +937,7 @@ export const Geometry3DLab: React.FC<Geometry3DLabProps> = ({ onBackToMath }) =>
   );
 
   return (
-    <div className="w-full max-w-[1600px] mx-auto flex flex-col gap-4 anim-fade-up pb-6">
+    <div className="w-full flex flex-col gap-4 anim-fade-up pb-6">
       {/* Top Studio Header Bar */}
       <div className="et-surface rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
