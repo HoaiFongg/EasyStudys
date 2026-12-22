@@ -407,6 +407,8 @@ export const App: React.FC = () => {
               onSelectNode={setActiveNode}
               onGradeChange={handleGradeChange}
               onOpenTextbookSettings={() => openSettingsModal('textbook')}
+              onOpenReview={() => setShowReview(true)}
+              dueCount={dueCount}
               onOpenGeometry3D={() => {
                 handleSubjectChange('math');
                 navigateTo('geometry3d');
@@ -417,7 +419,7 @@ export const App: React.FC = () => {
       </main>
 
       <footer className="relative z-10 bg-[#114B36] text-white/90 py-5 px-4 sm:px-6 lg:px-8 text-xs">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="space-y-1">
             <div>{t('footer_copyright')}</div>
             <div className="text-emerald-100/80">

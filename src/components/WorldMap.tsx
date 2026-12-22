@@ -15,7 +15,7 @@ import { useI18n } from '../i18nContext';
 import { MathText } from './MathText';
 import { PixelStarIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { ArrowRight, Box, CheckCircle2, Lock, Search } from 'lucide-react';
+import { ArrowRight, Box, CheckCircle2, Lock, RotateCcw, Search } from 'lucide-react';
 
 interface WorldMapProps {
   selectedSubject: SubjectId;
@@ -31,6 +31,8 @@ interface WorldMapProps {
   onGradeChange?: (grade: Grade) => void;
   onOpenTextbookSettings?: () => void;
   onOpenGeometry3D?: () => void;
+  onOpenReview?: () => void;
+  dueCount?: number;
 }
 
 const BOOK_OPTIONS: Array<{ id: TextbookFilterId; vi: string; en: string }> = [
@@ -53,6 +55,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   onGradeChange,
   onOpenTextbookSettings,
   onOpenGeometry3D,
+  onOpenReview,
+  dueCount = 0,
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
@@ -150,89 +154,30 @@ export const WorldMap: React.FC<WorldMapProps> = ({
     return { locked: false, label: '' };
   };
 
+  const isMath = selectedSubject === 'math';
+
   return (
-    <div className="w-full max-w-[1440px] mx-auto flex flex-col gap-7 pb-12 anim-fade-up">
-      {/* TOP HERO SPLIT (matches trang môn học.jpg) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
-        <div className="lg:col-span-7 space-y-3.5">
-          <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
-            <span>{isEn ? subjectMeta.nameEn : subjectMeta.name}</span>
-            <span>&gt;</span>
-            <span>{subjectTitlePrefix}</span>
-            <span>&gt;</span>
-            <span className="font-semibold text-[var(--text-primary)]">{gradeTitleSuffix}</span>
-          </div>
+    <div className="w-full flex flex-col gap-6 pb-12 anim-fade-up">
+      {isMath ? (
+        <>
+          {/* MATH HEADER + PROGRESS */}
+          <section className="et-surface rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                  {gradeTitleSuffix}
+                </h1>
+                <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-mono font-semibold text-[var(--text-secondary)]">
+                  {completedInGrade}/{gradeNodes.length} {isEn ? 'lessons' : 'bài'} · {threeStarsInGrade} ★
+                </span>
+              </div>
 
-          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            {levelBadgeText}
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            {subjectTitlePrefix}{' '}
-            <span className="text-[#114B36] dark:text-emerald-400">
-              {isIntl ? gradeTitleSuffix.replace(/^IC3 (?:Spark|GS6)\s*·\s*/i, '') : gradeTitleSuffix}
-            </span>
-          </h1>
-
-          <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
-            {currentWorld?.description || (isEn ? subjectMeta.descriptionEn : subjectMeta.description)}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="px-3 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)]">
-              {gradeNodes.length} {isEn ? 'lessons' : 'bài học'}
-            </span>
-            <span className="px-3 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)]">
-              {isIntl ? (isEn ? 'Certiport Standard' : 'Chuẩn Certiport') : 'GDPT 2018 · 3 SGK'}
-            </span>
-            <span className="px-3 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)]">
-              {activeLevel === 'elementary'
-                ? t('level_elementary')
-                : activeLevel === 'middle'
-                  ? t('level_middle')
-                  : t('level_high')}
-            </span>
-            {selectedSubject === 'math' && onOpenGeometry3D && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onOpenGeometry3D();
-                }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-xs font-semibold text-[var(--text-primary)] cursor-pointer"
-              >
-                <Box size={13} />
-                <span>{t('nav_geometry3d')}</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Right Forest-Green Progress Card */}
-        <div className="lg:col-span-5">
-          <div className="rounded-2xl bg-[#114B36] text-white p-6 space-y-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-emerald-200/80">
-              {isEn ? 'YOUR PROGRESS' : 'TIẾN ĐỘ CỦA BẠN'}
-            </div>
-
-            <div className="flex items-baseline gap-2.5">
-              <span className="text-4xl font-extrabold font-mono tabular-nums">
-                {completedInGrade}/{gradeNodes.length}
-              </span>
-              <span className="text-xs text-emerald-100/80">
-                {isEn ? 'lessons completed' : 'bài hoàn thành'}
-              </span>
-            </div>
-
-            <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-emerald-300 transition-all"
-                style={{ width: `${pctInGrade}%` }}
-              />
-            </div>
-
-            <div className="text-xs text-emerald-100/80">
-              {threeStarsInGrade} {isEn ? 'lessons with 3 stars' : 'bài đạt 3 sao'}
+              <div className="w-full max-w-md h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#114B36] dark:bg-emerald-400 transition-all"
+                  style={{ width: `${pctInGrade}%` }}
+                />
+              </div>
             </div>
 
             {nextTargetNode && (
@@ -242,17 +187,172 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   sound.playClick();
                   onSelectNode(nextTargetNode);
                 }}
-                className="w-full py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="px-5 py-3 rounded-xl bg-[#114B36] hover:bg-[#0D3B2A] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
               >
                 <span>
-                  {isEn ? `Start Lesson ${nextLessonNum} now` : `Học Bài ${nextLessonNum} ngay`}
+                  {isEn ? `Start Lesson ${nextLessonNum}` : `Học Bài ${nextLessonNum} ngay`}
                 </span>
                 <ArrowRight size={15} />
               </button>
             )}
+          </section>
+
+          {/* MATH FEATURES / TOOLS */}
+          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {onOpenGeometry3D && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenGeometry3D();
+                }}
+                className="et-surface et-card-hover rounded-2xl p-5 text-left flex items-center justify-between gap-4 cursor-pointer border-[#114B36]/25 hover:border-[#114B36]"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-[#114B36] text-white flex items-center justify-center shrink-0">
+                    <Box size={22} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-base font-bold text-[var(--text-primary)]">
+                      {t('nav_geometry3d')}
+                    </div>
+                    <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                      {isEn
+                        ? 'Interactive 3D solids, 2D net folding & formulas'
+                        : 'Mô hình khối 3D, trải phẳng 2D & công thức tính'}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight size={18} className="text-[var(--text-muted)] shrink-0" />
+              </button>
+            )}
+
+            {onOpenReview && (
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  onOpenReview();
+                }}
+                className="et-surface et-card-hover rounded-2xl p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+              >
+                <div className="flex items-center gap-4 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-[var(--bg-subtle)] text-[#114B36] dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <RotateCcw size={22} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base font-bold text-[var(--text-primary)]">
+                        {isEn ? 'Formula & Lesson Review' : 'Ôn tập công thức & kiến thức'}
+                      </span>
+                      {dueCount > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono font-bold">
+                          {dueCount}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-[var(--text-secondary)] mt-0.5">
+                      {isEn
+                        ? 'Spaced repetition review across completed lessons'
+                        : 'Ôn tập ngắt quãng các bài đã học theo 4 hộp Leitner'}
+                    </div>
+                  </div>
+                </div>
+                <ArrowRight size={18} className="text-[var(--text-muted)] shrink-0" />
+              </button>
+            )}
+          </section>
+        </>
+      ) : (
+        /* TOP HERO SPLIT (other subjects) */
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
+          <div className="lg:col-span-7 space-y-3.5">
+            <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
+              <span>{isEn ? subjectMeta.nameEn : subjectMeta.name}</span>
+              <span>&gt;</span>
+              <span>{subjectTitlePrefix}</span>
+              <span>&gt;</span>
+              <span className="font-semibold text-[var(--text-primary)]">{gradeTitleSuffix}</span>
+            </div>
+
+            <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              {levelBadgeText}
+            </div>
+
+            <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-[var(--text-primary)]">
+              {subjectTitlePrefix}{' '}
+              <span className="text-[#114B36] dark:text-emerald-400">
+                {isIntl ? gradeTitleSuffix.replace(/^IC3 (?:Spark|GS6)\s*·\s*/i, '') : gradeTitleSuffix}
+              </span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-[var(--text-secondary)] max-w-xl leading-relaxed">
+              {currentWorld?.description || (isEn ? subjectMeta.descriptionEn : subjectMeta.description)}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="px-3 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                {gradeNodes.length} {isEn ? 'lessons' : 'bài học'}
+              </span>
+              <span className="px-3 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                {isIntl ? (isEn ? 'Certiport Standard' : 'Chuẩn Certiport') : 'GDPT 2018 · 3 SGK'}
+              </span>
+              <span className="px-3 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-secondary)]">
+                {activeLevel === 'elementary'
+                  ? t('level_elementary')
+                  : activeLevel === 'middle'
+                    ? t('level_middle')
+                    : t('level_high')}
+              </span>
+            </div>
           </div>
-        </div>
-      </section>
+
+          {/* Right Forest-Green Progress Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl bg-[#114B36] text-white p-6 space-y-4">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-emerald-200/80">
+                {isEn ? 'YOUR PROGRESS' : 'TIẾN ĐỘ CỦA BẠN'}
+              </div>
+
+              <div className="flex items-baseline gap-2.5">
+                <span className="text-4xl font-extrabold font-mono tabular-nums">
+                  {completedInGrade}/{gradeNodes.length}
+                </span>
+                <span className="text-xs text-emerald-100/80">
+                  {isEn ? 'lessons completed' : 'bài hoàn thành'}
+                </span>
+              </div>
+
+              <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-emerald-300 transition-all"
+                  style={{ width: `${pctInGrade}%` }}
+                />
+              </div>
+
+              <div className="text-xs text-emerald-100/80">
+                {threeStarsInGrade} {isEn ? 'lessons with 3 stars' : 'bài đạt 3 sao'}
+              </div>
+
+              {nextTargetNode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onSelectNode(nextTargetNode);
+                  }}
+                  className="w-full py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <span>
+                    {isEn ? `Start Lesson ${nextLessonNum} now` : `Học Bài ${nextLessonNum} ngay`}
+                  </span>
+                  <ArrowRight size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* LEVEL TABS + GRADE PILLS */}
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
