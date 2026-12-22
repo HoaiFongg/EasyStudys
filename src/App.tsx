@@ -322,6 +322,7 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col relative">
+      {currentView === 'home' && <div aria-hidden="true" className="home-notebook-bg" />}
       <Header
         dueCount={dueCount}
         currentAccount={currentAccount}
