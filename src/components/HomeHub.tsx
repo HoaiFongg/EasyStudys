@@ -19,6 +19,8 @@ import { sound } from '../../packages/game-core/audio';
 import {
   ArrowRight,
   Calculator,
+  ChevronDown,
+  ChevronUp,
   Globe,
   Info,
   Laptop,
@@ -50,6 +52,7 @@ export const HomeHub: React.FC<HomeHubProps> = ({
   progress,
   currentAccount,
   loadedNodesBySubject,
+  onSelectSubject,
   onSelectSubjectAndEnter,
   onOpenAuth,
   onOpenProfile,
@@ -58,6 +61,97 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
+  const [swapDir, setSwapDir] = React.useState<'up' | 'down'>('down');
+  const [leavingSubject, setLeavingSubject] = React.useState<SubjectId | null>(null);
+  const shuffleTimerRef = React.useRef<number | null>(null);
+  const activeSubjectIndex = Math.max(0, SUBJECT_CATALOG.findIndex((s) => s.id === selectedSubject));
+
+  const cycleSubject = (delta: -1 | 1) => {
+    setSwapDir(delta < 0 ? 'up' : 'down');
+    setLeavingSubject(selectedSubject);
+    if (shuffleTimerRef.current) window.clearTimeout(shuffleTimerRef.current);
+    shuffleTimerRef.current = window.setTimeout(() => setLeavingSubject(null), 820);
+    const nextIdx = (activeSubjectIndex + delta + SUBJECT_CATALOG.length) % SUBJECT_CATALOG.length;
+    sound.playClick();
+    onSelectSubject(SUBJECT_CATALOG[nextIdx].id);
+  };
+
+  const renderFeaturedCardBody = (subjId: SubjectId, isGhost = false) => {
+    const meta = SUBJECT_CATALOG.find((s) => s.id === subjId) || SUBJECT_CATALOG[0];
+    const grade = clampGradeForSubject(progress.selectedGrade, subjId);
+    const stats = currentAccount
+      ? getSubjectMasteryStats(progress.mastery, subjId, loadedNodesBySubject[subjId])
+      : null;
+    return (
+      <>
+        <div className="flex items-start justify-between gap-3">
+          <div className="space-y-1 min-w-0">
+            <div className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+              {isEn ? meta.nameEn : meta.name}
+            </div>
+            <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed">
+              {isEn ? meta.descriptionEn : meta.description}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              disabled={isGhost}
+              onClick={() => cycleSubject(-1)}
+              aria-label={isEn ? 'Previous subject' : 'Môn trước'}
+              title={isEn ? 'Previous subject (Up arrow)' : 'Môn trước (Mũi tên lên)'}
+              className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
+            >
+              <ChevronUp size={15} />
+            </button>
+            <button
+              type="button"
+              disabled={isGhost}
+              onClick={() => cycleSubject(1)}
+              aria-label={isEn ? 'Next subject' : 'Môn tiếp theo'}
+              title={isEn ? 'Next subject (Down arrow)' : 'Môn tiếp theo (Mũi tên xuống)'}
+              className="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 active:scale-90 text-white flex items-center justify-center transition-all duration-150 cursor-pointer"
+            >
+              <ChevronDown size={15} />
+            </button>
+          </div>
+        </div>
+
+        {currentAccount && stats && (
+          <div className="space-y-2 pt-1">
+            <div className="flex items-center justify-between text-xs text-emerald-100/90">
+              <span>{t('home_progress_label')}</span>
+              <span className="font-mono tabular-nums font-semibold">
+                {stats.completed}/{stats.total} {isEn ? 'lessons' : 'bài'} ({stats.masteryPct}%)
+              </span>
+            </div>
+            <div className="h-1.5 rounded-full bg-white/20 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-emerald-300 transition-all duration-300"
+                style={{ width: `${stats.masteryPct}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          disabled={isGhost}
+          onClick={() => {
+            sound.playClick();
+            onSelectSubjectAndEnter(subjId, grade);
+          }}
+          className="w-full py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        >
+          <span>
+            {isEn ? 'Enter subject' : 'Vào học môn này'} · {formatGradeOrLevelLabel(grade, subjId, language)}
+          </span>
+          <ArrowRight size={15} />
+        </button>
+      </>
+    );
+  };
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
 
   const levelQuickLabel = (subjId: SubjectId, lvl: SchoolLevel): string => {
@@ -74,9 +168,9 @@ export const HomeHub: React.FC<HomeHubProps> = ({
 
   return (
     <div className="w-full flex flex-col gap-10 pb-12 overflow-x-clip anim-fade-up">
-      {/* HERO */}
-      <section className="pt-6 pb-2">
-        <div className="space-y-5 max-w-3xl">
+      {/* HERO SPLIT */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4">
+        <div className="lg:col-span-7 space-y-5">
           <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             {isEn ? 'ONLINE LEARNING PLATFORM' : 'NỀN TẢNG HỌC TẬP TRỰC TUYẾN'}
           </div>
@@ -155,6 +249,55 @@ export const HomeHub: React.FC<HomeHubProps> = ({
                 <LogIn size={15} />
                 <span>{isEn ? 'Sign In' : 'Đăng nhập'}</span>
               </button>
+            )}
+          </div>
+        </div>
+
+        {/* Right Featured Active Subject Card Deck (Arc / Parabolic Shuffle) */}
+        <div className="lg:col-span-5 pb-4">
+          <div
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                cycleSubject(-1);
+              } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                cycleSubject(1);
+              }
+            }}
+            aria-label={isEn ? 'Active subject selector (use Up and Down arrows to switch)' : 'Môn học đang chọn (dùng phím mũi tên lên xuống để đổi môn)'}
+            className="relative focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 rounded-2xl"
+          >
+            {/* Stacked background deck cards */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-2xl bg-[#092B1F] translate-y-4 scale-[0.94] z-[1] pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 rounded-2xl bg-[#0D3B2A] translate-y-2 scale-[0.97] z-[10] pointer-events-none"
+            />
+
+            {/* Active front card */}
+            <div
+              key={selectedSubject}
+              className={`relative z-[20] rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-md ${leavingSubject ? 'anim-deck-rise' : ''
+                }`}
+            >
+              {renderFeaturedCardBody(selectedSubject)}
+            </div>
+
+            {/* Outgoing card performing parabolic arc + z-index drop at 50% */}
+            {leavingSubject && leavingSubject !== selectedSubject && (
+              <div
+                key={`leaving-${leavingSubject}`}
+                aria-hidden="true"
+                className={`absolute inset-0 rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 space-y-5 shadow-lg pointer-events-none ${swapDir === 'up' ? 'anim-shuffle-prev' : 'anim-shuffle-next'
+                  }`}
+              >
+                {renderFeaturedCardBody(leavingSubject, true)}
+              </div>
             )}
           </div>
         </div>
