@@ -15,7 +15,7 @@ import { useI18n } from '../i18nContext';
 import { MathText } from './MathText';
 import { PixelStarIcon } from './PixelIcons';
 import { sound } from '../../packages/game-core/audio';
-import { ArrowRight, Box, CheckCircle2, Lock, RotateCcw, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Lock, Search } from 'lucide-react';
 
 interface WorldMapProps {
   selectedSubject: SubjectId;
@@ -162,9 +162,9 @@ export const WorldMap: React.FC<WorldMapProps> = ({
       {isMath ? (
         <>
           {/* MATH HEADER */}
-          <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 border-b border-[var(--border-subtle)] pb-5">
+          <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pt-3 border-b border-[var(--border-subtle)] pb-6">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3 pb-0.5">
                 {levelTabs.map((lt) => {
                   const active = lt.id === activeLevel;
                   return (
@@ -176,10 +176,10 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                         const targetGrades = getGradesForLevel(lt.id, subjectMeta.availableGrades);
                         if (targetGrades.length > 0) onGradeChange?.(targetGrades[0]);
                       }}
-                      className={`text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      className={`text-xs transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-semibold'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                          ? 'text-[#114B36] dark:text-emerald-400 font-semibold underline underline-offset-4 decoration-2'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)] font-medium'
                       }`}
                     >
                       {lt.label}
@@ -187,17 +187,17 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   );
                 })}
               </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#114B36] dark:text-emerald-400">
+              <h1 className="text-4xl sm:text-[42px] font-extrabold tracking-tight leading-tight text-[#114B36] dark:text-emerald-400">
                 {mathTitle}
               </h1>
-              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+              <p className="text-sm text-[var(--text-secondary)]">
                 {isEn
                   ? `${gradeNodes.length} sequential lessons. Complete each lesson to unlock the next.`
                   : `${gradeNodes.length} bài học theo thứ tự. Học xong bài trước sẽ mở bài sau.`}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap lg:pb-1">
               {gradesInLevel.map((g) => {
                 const active = g === selectedGrade;
                 return (
@@ -208,10 +208,10 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                       sound.playClick();
                       onGradeChange?.(g);
                     }}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-lg text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#114B36] text-white'
-                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--border-strong)]'
                     }`}
                   >
                     {t('grade_prefix')} {g}
@@ -219,8 +219,10 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                 );
               })}
 
-              <div className="flex items-center gap-2 pl-1">
-                <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Book' : 'Bộ sách'}</span>
+              <div className="flex items-center gap-2 pl-2">
+                <span className="text-xs sm:text-[13px] text-[var(--text-secondary)]">
+                  {isEn ? 'Book' : 'Bộ sách'}
+                </span>
                 <select
                   value={localBook}
                   onChange={(e) => {
@@ -228,7 +230,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                     if (e.target.value !== selectedBook) onOpenTextbookSettings?.();
                   }}
                   aria-label="Textbook filter"
-                  className="et-input px-2.5 py-1.5 text-xs"
+                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] px-3 py-2 text-xs sm:text-[13px] font-medium focus:outline-none focus:border-[#114B36]"
                 >
                   {BOOK_OPTIONS.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -242,25 +244,25 @@ export const WorldMap: React.FC<WorldMapProps> = ({
 
           {/* MATH 2-COLUMN BODY */}
           {loadingSubject ? (
-            <div className="et-surface rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 text-center text-sm text-[var(--text-muted)]">
               {isEn ? 'Loading curriculum...' : 'Đang tải lộ trình bài học...'}
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* LEFT: FEATURED LESSON + TOPIC LISTS */}
-              <div className="lg:col-span-8 space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-12 items-start pt-1">
+              {/* LEFT: FEATURED LESSON + CLEAN BORDERLESS TOPIC LISTS */}
+              <div className="space-y-8 min-w-0">
                 {!searchQuery.trim() && nextTargetNode && (
-                  <div className="rounded-2xl bg-[#114B36] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="rounded-2xl bg-[#114B36] text-white p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                     <div className="space-y-1.5 min-w-0">
-                      <div className="text-xs text-emerald-100/80">
+                      <div className="text-xs text-emerald-100/85 font-medium">
                         {firstUncompletedIdx === 0
                           ? isEn ? 'Start here · Lesson 1' : 'Bắt đầu từ đây · Bài 1'
                           : isEn ? `Continue · Lesson ${nextLessonNum}` : `Tiếp theo · Bài ${nextLessonNum}`}
                       </div>
-                      <h2 className="text-lg sm:text-xl font-bold leading-snug">
+                      <h2 className="text-xl sm:text-[22px] font-bold leading-snug tracking-tight">
                         <MathText text={nextTargetNode.title} />
                       </h2>
-                      <div className="text-xs text-emerald-100/80">
+                      <div className="text-xs sm:text-[13px] text-emerald-100/80">
                         {nextTargetNode.estimated_minutes} {isEn ? 'min' : 'phút'}
                         {(nextTargetNode.lesson_data.quiz?.length || 0) > 0 &&
                           `, ${nextTargetNode.lesson_data.quiz.length} ${isEn ? 'questions' : 'câu hỏi'}`}
@@ -273,7 +275,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                         sound.playClick();
                         onSelectNode(nextTargetNode);
                       }}
-                      className="px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0"
+                      className="px-6 py-3 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-sm font-bold transition-colors cursor-pointer shrink-0"
                     >
                       {isEn ? 'Start' : 'Vào học'}
                     </button>
@@ -281,110 +283,113 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                 )}
 
                 {groupedNodes.length > 0 ? (
-                  groupedNodes.map((group) => {
-                    const visibleItems = group.items.filter(
-                      (node) =>
-                        !(
-                          !searchQuery.trim() &&
-                          firstUncompletedIdx >= 0 &&
-                          nextTargetNode &&
-                          node.id === nextTargetNode.id
-                        )
-                    );
-                    if (visibleItems.length === 0) return null;
+                  <div className="space-y-8">
+                    {groupedNodes.map((group) => {
+                      const visibleItems = group.items.filter(
+                        (node) =>
+                          !(
+                            !searchQuery.trim() &&
+                            firstUncompletedIdx >= 0 &&
+                            nextTargetNode &&
+                            node.id === nextTargetNode.id
+                          )
+                      );
+                      if (visibleItems.length === 0) return null;
 
-                    return (
-                      <section key={group.domain} className="space-y-2.5">
-                        <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] px-1">
-                          {group.domain}
-                        </h3>
-                        <div className="et-surface rounded-2xl divide-y divide-[var(--border-subtle)] overflow-hidden">
-                          {visibleItems.map((node) => {
-                            const rec = mastery[node.id];
-                            const completed = rec?.isCompleted || false;
-                            const { locked } = getLockLabel(node);
-                            const realIdx = gradeNodes.findIndex((n) => n.id === node.id);
-                            const lessonNum = realIdx >= 0 ? realIdx + 1 : 1;
+                      return (
+                        <section key={group.domain}>
+                          <h3 className="text-base sm:text-lg font-bold text-[#114B36] dark:text-emerald-400 mb-2">
+                            {group.domain}
+                          </h3>
+                          <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
+                            {visibleItems.map((node) => {
+                              const rec = mastery[node.id];
+                              const completed = rec?.isCompleted || false;
+                              const { locked } = getLockLabel(node);
+                              const realIdx = gradeNodes.findIndex((n) => n.id === node.id);
+                              const lessonNum = realIdx >= 0 ? realIdx + 1 : 1;
 
-                            return (
-                              <button
-                                key={node.id}
-                                type="button"
-                                disabled={locked}
-                                onClick={() => {
-                                  if (locked) return;
-                                  sound.playClick();
-                                  onSelectNode(node);
-                                }}
-                                className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors ${
-                                  locked
-                                    ? 'opacity-65 cursor-not-allowed'
-                                    : 'hover:bg-[var(--bg-subtle)]/60 cursor-pointer'
-                                }`}
-                              >
-                                <div className="flex items-center gap-3.5 min-w-0">
-                                  <span
-                                    className={`w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 border ${
-                                      completed
-                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
-                                        : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
-                                    }`}
-                                  >
-                                    {lessonNum}
-                                  </span>
-                                  <span className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
-                                    <MathText text={node.title} />
-                                  </span>
-                                </div>
+                              return (
+                                <button
+                                  key={node.id}
+                                  type="button"
+                                  disabled={locked}
+                                  onClick={() => {
+                                    if (locked) return;
+                                    sound.playClick();
+                                    onSelectNode(node);
+                                  }}
+                                  className={`w-full px-1 sm:px-2 py-4 flex items-center justify-between gap-4 text-left transition-colors ${
+                                    locked
+                                      ? 'cursor-not-allowed'
+                                      : 'hover:bg-[var(--bg-subtle)]/50 cursor-pointer rounded-lg'
+                                  }`}
+                                >
+                                  <div className="flex items-center gap-4 min-w-0">
+                                    <span
+                                      className={`w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                                        completed
+                                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                          : 'bg-[var(--bg-subtle)] text-[var(--text-primary)]'
+                                      }`}
+                                    >
+                                      {lessonNum}
+                                    </span>
+                                    <span
+                                      className={`text-sm sm:text-[15px] font-medium leading-snug ${
+                                        locked ? 'text-[var(--text-secondary)]' : 'text-[var(--text-primary)]'
+                                      }`}
+                                    >
+                                      <MathText text={node.title} />
+                                    </span>
+                                  </div>
 
-                                <div className="shrink-0 flex items-center gap-2">
-                                  {locked ? (
-                                    <Lock size={14} className="text-[var(--text-muted)]" />
-                                  ) : completed ? (
-                                    <CheckCircle2 size={15} className="text-emerald-500" />
-                                  ) : (
-                                    <ArrowRight size={14} className="text-[var(--text-muted)]" />
-                                  )}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </section>
-                    );
-                  })
+                                  <div className="shrink-0 flex items-center gap-2 pr-1">
+                                    {locked ? (
+                                      <Lock size={16} className="text-[var(--text-muted)]" />
+                                    ) : completed ? (
+                                      <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" />
+                                    ) : (
+                                      <ArrowRight size={15} className="text-[var(--text-muted)]" />
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
                 ) : (
-                  <div className="et-surface rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
+                  <div className="py-10 text-center text-sm text-[var(--text-muted)]">
                     {isEn ? 'No matching lessons.' : 'Không tìm thấy bài học phù hợp.'}
                   </div>
                 )}
               </div>
 
               {/* RIGHT SIDEBAR: SEARCH + PROGRESS + MATH TOOLS */}
-              <aside className="lg:col-span-4 space-y-5">
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
+              <aside className="space-y-6 lg:sticky lg:top-24">
+                <div className="space-y-2">
+                  <label className="block text-xs sm:text-[13px] font-medium text-[var(--text-primary)]">
                     {isEn ? 'Find lesson' : 'Tìm bài học'}
                   </label>
-                  <div className="relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder={isEn ? 'e.g. parabola' : 'Ví dụ: parabol'}
-                      className="et-input w-full pl-9 pr-3 py-2 text-xs bg-[var(--bg-surface)]"
-                    />
-                  </div>
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={isEn ? 'e.g. parabola' : 'Ví dụ: parabol'}
+                    className="w-full px-3.5 py-2.5 text-sm rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#114B36] focus:ring-2 focus:ring-[#114B36]/15 transition-colors"
+                  />
                 </div>
 
-                <div className="space-y-2 pb-4 border-b border-[var(--border-subtle)]">
-                  <div className="text-sm font-bold text-[var(--text-primary)]">
+                <div className="space-y-2.5 pb-6 border-b border-[var(--border-subtle)]">
+                  <div className="text-[15px] sm:text-base font-bold text-[var(--text-primary)]">
                     {isEn
                       ? `Progress: ${completedInGrade}/${gradeNodes.length} lessons`
                       : `Tiến độ: ${completedInGrade}/${gradeNodes.length} bài`}
                   </div>
-                  <div className="h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden">
+                  <div className="h-2 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#114B36] dark:bg-emerald-400 transition-all"
                       style={{ width: `${pctInGrade}%` }}
@@ -392,7 +397,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                   </div>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-5">
                   {onOpenGeometry3D && (
                     <button
                       type="button"
@@ -400,13 +405,12 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                         sound.playClick();
                         onOpenGeometry3D();
                       }}
-                      className="w-full p-3.5 rounded-xl border border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-left transition-colors cursor-pointer space-y-1"
+                      className="group w-full text-left transition-colors cursor-pointer space-y-1"
                     >
-                      <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
-                        <Box size={15} className="text-[#114B36] dark:text-emerald-400" />
-                        <span>{t('nav_geometry3d')}</span>
+                      <div className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)] group-hover:text-[#114B36] dark:group-hover:text-emerald-400 transition-colors">
+                        {t('nav_geometry3d')}
                       </div>
-                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
                         {isEn
                           ? 'Rotate 3D solids, unfold 2D nets, and view formulas'
                           : 'Xoay khối, xem hình trải phẳng và công thức'}
@@ -421,20 +425,17 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                         sound.playClick();
                         onOpenReview();
                       }}
-                      className="w-full p-3.5 rounded-xl border border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-left transition-colors cursor-pointer space-y-1"
+                      className="group w-full text-left transition-colors cursor-pointer space-y-1"
                     >
-                      <div className="text-sm font-bold text-[var(--text-primary)] flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-2">
-                          <RotateCcw size={15} className="text-[#114B36] dark:text-emerald-400" />
-                          <span>{isEn ? 'Review' : 'Ôn tập'}</span>
-                        </span>
+                      <div className="text-sm sm:text-[15px] font-bold text-[var(--text-primary)] group-hover:text-[#114B36] dark:group-hover:text-emerald-400 transition-colors flex items-center justify-between gap-2">
+                        <span>{isEn ? 'Review' : 'Ôn tập'}</span>
                         {dueCount > 0 && (
                           <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
                             {dueCount}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                      <p className="text-xs sm:text-[13px] text-[var(--text-secondary)] leading-relaxed">
                         {isEn
                           ? 'Review learned formulas for long-term memory'
                           : 'Nhắc lại công thức đã học để nhớ lâu'}
@@ -536,7 +537,6 @@ export const WorldMap: React.FC<WorldMapProps> = ({
             </div>
           </div>
         </section>
-      )}
 
       {/* LEVEL TABS + GRADE PILLS */}
       <section className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-3">
