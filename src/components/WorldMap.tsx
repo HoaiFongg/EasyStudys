@@ -155,116 +155,300 @@ export const WorldMap: React.FC<WorldMapProps> = ({
   };
 
   const isMath = selectedSubject === 'math';
+  const mathTitle = isEn ? `Math ${selectedGrade}` : `Toán ${selectedGrade}`;
 
   return (
-    <div className="w-full flex flex-col gap-6 pb-12 anim-fade-up">
+    <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-6 pb-12 anim-fade-up">
       {isMath ? (
         <>
-          {/* MATH HEADER + PROGRESS */}
-          <section className="et-surface rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 flex-wrap">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                  {gradeTitleSuffix}
-                </h1>
-                <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-subtle)] text-xs font-mono font-semibold text-[var(--text-secondary)]">
-                  {completedInGrade}/{gradeNodes.length} {isEn ? 'lessons' : 'bài'} · {threeStarsInGrade} ★
-                </span>
+          {/* MATH HEADER */}
+          <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pt-2 border-b border-[var(--border-subtle)] pb-5">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                {levelTabs.map((lt) => {
+                  const active = lt.id === activeLevel;
+                  return (
+                    <button
+                      key={lt.id}
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        const targetGrades = getGradesForLevel(lt.id, subjectMeta.availableGrades);
+                        if (targetGrades.length > 0) onGradeChange?.(targetGrades[0]);
+                      }}
+                      className={`text-xs px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[var(--bg-subtle)] text-[var(--text-primary)] font-semibold'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      {lt.label}
+                    </button>
+                  );
+                })}
               </div>
-
-              <div className="w-full max-w-md h-1.5 rounded-full bg-[var(--bg-subtle)] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#114B36] dark:bg-emerald-400 transition-all"
-                  style={{ width: `${pctInGrade}%` }}
-                />
-              </div>
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#114B36] dark:text-emerald-400">
+                {mathTitle}
+              </h1>
+              <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+                {isEn
+                  ? `${gradeNodes.length} sequential lessons. Complete each lesson to unlock the next.`
+                  : `${gradeNodes.length} bài học theo thứ tự. Học xong bài trước sẽ mở bài sau.`}
+              </p>
             </div>
 
-            {nextTargetNode && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onSelectNode(nextTargetNode);
-                }}
-                className="px-5 py-3 rounded-xl bg-[#114B36] hover:bg-[#0D3B2A] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
-              >
-                <span>
-                  {isEn ? `Start Lesson ${nextLessonNum}` : `Học Bài ${nextLessonNum} ngay`}
-                </span>
-                <ArrowRight size={15} />
-              </button>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              {gradesInLevel.map((g) => {
+                const active = g === selectedGrade;
+                return (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      onGradeChange?.(g);
+                    }}
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#114B36] text-white'
+                        : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]'
+                    }`}
+                  >
+                    {t('grade_prefix')} {g}
+                  </button>
+                );
+              })}
+
+              <div className="flex items-center gap-2 pl-1">
+                <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Book' : 'Bộ sách'}</span>
+                <select
+                  value={localBook}
+                  onChange={(e) => {
+                    setLocalBook(e.target.value as TextbookFilterId);
+                    if (e.target.value !== selectedBook) onOpenTextbookSettings?.();
+                  }}
+                  aria-label="Textbook filter"
+                  className="et-input px-2.5 py-1.5 text-xs"
+                >
+                  {BOOK_OPTIONS.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {isEn ? b.en : b.vi}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
           </section>
 
-          {/* MATH FEATURES / TOOLS */}
-          <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {onOpenGeometry3D && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onOpenGeometry3D();
-                }}
-                className="et-surface et-card-hover rounded-2xl p-5 text-left flex items-center justify-between gap-4 cursor-pointer border-[#114B36]/25 hover:border-[#114B36]"
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-[#114B36] text-white flex items-center justify-center shrink-0">
-                    <Box size={22} />
+          {/* MATH 2-COLUMN BODY */}
+          {loadingSubject ? (
+            <div className="et-surface rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
+              {isEn ? 'Loading curriculum...' : 'Đang tải lộ trình bài học...'}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+              {/* LEFT: FEATURED LESSON + TOPIC LISTS */}
+              <div className="lg:col-span-8 space-y-6">
+                {!searchQuery.trim() && nextTargetNode && (
+                  <div className="rounded-2xl bg-[#114B36] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="text-xs text-emerald-100/80">
+                        {firstUncompletedIdx === 0
+                          ? isEn ? 'Start here · Lesson 1' : 'Bắt đầu từ đây · Bài 1'
+                          : isEn ? `Continue · Lesson ${nextLessonNum}` : `Tiếp theo · Bài ${nextLessonNum}`}
+                      </div>
+                      <h2 className="text-lg sm:text-xl font-bold leading-snug">
+                        <MathText text={nextTargetNode.title} />
+                      </h2>
+                      <div className="text-xs text-emerald-100/80">
+                        {nextTargetNode.estimated_minutes} {isEn ? 'min' : 'phút'}
+                        {(nextTargetNode.lesson_data.quiz?.length || 0) > 0 &&
+                          `, ${nextTargetNode.lesson_data.quiz.length} ${isEn ? 'questions' : 'câu hỏi'}`}
+                        , {getTemplateLabel(nextTargetNode.template, language).toLowerCase()}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onSelectNode(nextTargetNode);
+                      }}
+                      className="px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#114B36] text-xs sm:text-sm font-bold transition-colors cursor-pointer shrink-0"
+                    >
+                      {isEn ? 'Start' : 'Vào học'}
+                    </button>
                   </div>
-                  <div className="min-w-0">
-                    <div className="text-base font-bold text-[var(--text-primary)]">
-                      {t('nav_geometry3d')}
-                    </div>
-                    <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      {isEn
-                        ? 'Interactive 3D solids, 2D net folding & formulas'
-                        : 'Mô hình khối 3D, trải phẳng 2D & công thức tính'}
-                    </div>
+                )}
+
+                {groupedNodes.length > 0 ? (
+                  groupedNodes.map((group) => {
+                    const visibleItems = group.items.filter(
+                      (node) =>
+                        !(
+                          !searchQuery.trim() &&
+                          firstUncompletedIdx >= 0 &&
+                          nextTargetNode &&
+                          node.id === nextTargetNode.id
+                        )
+                    );
+                    if (visibleItems.length === 0) return null;
+
+                    return (
+                      <section key={group.domain} className="space-y-2.5">
+                        <h3 className="text-sm sm:text-base font-bold text-[var(--text-primary)] px-1">
+                          {group.domain}
+                        </h3>
+                        <div className="et-surface rounded-2xl divide-y divide-[var(--border-subtle)] overflow-hidden">
+                          {visibleItems.map((node) => {
+                            const rec = mastery[node.id];
+                            const completed = rec?.isCompleted || false;
+                            const { locked } = getLockLabel(node);
+                            const realIdx = gradeNodes.findIndex((n) => n.id === node.id);
+                            const lessonNum = realIdx >= 0 ? realIdx + 1 : 1;
+
+                            return (
+                              <button
+                                key={node.id}
+                                type="button"
+                                disabled={locked}
+                                onClick={() => {
+                                  if (locked) return;
+                                  sound.playClick();
+                                  onSelectNode(node);
+                                }}
+                                className={`w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left transition-colors ${
+                                  locked
+                                    ? 'opacity-65 cursor-not-allowed'
+                                    : 'hover:bg-[var(--bg-subtle)]/60 cursor-pointer'
+                                }`}
+                              >
+                                <div className="flex items-center gap-3.5 min-w-0">
+                                  <span
+                                    className={`w-7 h-7 rounded-full text-xs font-semibold flex items-center justify-center shrink-0 border ${
+                                      completed
+                                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                                        : 'bg-[var(--bg-subtle)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
+                                    }`}
+                                  >
+                                    {lessonNum}
+                                  </span>
+                                  <span className="text-xs sm:text-sm font-medium text-[var(--text-primary)] truncate">
+                                    <MathText text={node.title} />
+                                  </span>
+                                </div>
+
+                                <div className="shrink-0 flex items-center gap-2">
+                                  {locked ? (
+                                    <Lock size={14} className="text-[var(--text-muted)]" />
+                                  ) : completed ? (
+                                    <CheckCircle2 size={15} className="text-emerald-500" />
+                                  ) : (
+                                    <ArrowRight size={14} className="text-[var(--text-muted)]" />
+                                  )}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    );
+                  })
+                ) : (
+                  <div className="et-surface rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
+                    {isEn ? 'No matching lessons.' : 'Không tìm thấy bài học phù hợp.'}
+                  </div>
+                )}
+              </div>
+
+              {/* RIGHT SIDEBAR: SEARCH + PROGRESS + MATH TOOLS */}
+              <aside className="lg:col-span-4 space-y-5">
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-medium text-[var(--text-secondary)]">
+                    {isEn ? 'Find lesson' : 'Tìm bài học'}
+                  </label>
+                  <div className="relative">
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder={isEn ? 'e.g. parabola' : 'Ví dụ: parabol'}
+                      className="et-input w-full pl-9 pr-3 py-2 text-xs bg-[var(--bg-surface)]"
+                    />
                   </div>
                 </div>
-                <ArrowRight size={18} className="text-[var(--text-muted)] shrink-0" />
-              </button>
-            )}
 
-            {onOpenReview && (
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playClick();
-                  onOpenReview();
-                }}
-                className="et-surface et-card-hover rounded-2xl p-5 text-left flex items-center justify-between gap-4 cursor-pointer"
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className="w-12 h-12 rounded-xl bg-[var(--bg-subtle)] text-[#114B36] dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <RotateCcw size={22} />
+                <div className="space-y-2 pb-4 border-b border-[var(--border-subtle)]">
+                  <div className="text-sm font-bold text-[var(--text-primary)]">
+                    {isEn
+                      ? `Progress: ${completedInGrade}/${gradeNodes.length} lessons`
+                      : `Tiến độ: ${completedInGrade}/${gradeNodes.length} bài`}
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-bold text-[var(--text-primary)]">
-                        {isEn ? 'Formula & Lesson Review' : 'Ôn tập công thức & kiến thức'}
-                      </span>
-                      {dueCount > 0 && (
-                        <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono font-bold">
-                          {dueCount}
+                  <div className="h-1.5 rounded-full bg-[var(--border-subtle)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#114B36] dark:bg-emerald-400 transition-all"
+                      style={{ width: `${pctInGrade}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {onOpenGeometry3D && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onOpenGeometry3D();
+                      }}
+                      className="w-full p-3.5 rounded-xl border border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-left transition-colors cursor-pointer space-y-1"
+                    >
+                      <div className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-2">
+                        <Box size={15} className="text-[#114B36] dark:text-emerald-400" />
+                        <span>{t('nav_geometry3d')}</span>
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                        {isEn
+                          ? 'Rotate 3D solids, unfold 2D nets, and view formulas'
+                          : 'Xoay khối, xem hình trải phẳng và công thức'}
+                      </p>
+                    </button>
+                  )}
+
+                  {onOpenReview && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        onOpenReview();
+                      }}
+                      className="w-full p-3.5 rounded-xl border border-transparent hover:border-[var(--border-subtle)] hover:bg-[var(--bg-surface)] text-left transition-colors cursor-pointer space-y-1"
+                    >
+                      <div className="text-sm font-bold text-[var(--text-primary)] flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-2">
+                          <RotateCcw size={15} className="text-[#114B36] dark:text-emerald-400" />
+                          <span>{isEn ? 'Review' : 'Ôn tập'}</span>
                         </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                      {isEn
-                        ? 'Spaced repetition review across completed lessons'
-                        : 'Ôn tập ngắt quãng các bài đã học theo 4 hộp Leitner'}
-                    </div>
-                  </div>
+                        {dueCount > 0 && (
+                          <span className="px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold">
+                            {dueCount}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+                        {isEn
+                          ? 'Review learned formulas for long-term memory'
+                          : 'Nhắc lại công thức đã học để nhớ lâu'}
+                      </p>
+                    </button>
+                  )}
                 </div>
-                <ArrowRight size={18} className="text-[var(--text-muted)] shrink-0" />
-              </button>
-            )}
-          </section>
+              </aside>
+            </div>
+          )}
         </>
       ) : (
-        /* TOP HERO SPLIT (other subjects) */
+        <>
+          {/* TOP HERO SPLIT (other subjects) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
           <div className="lg:col-span-7 space-y-3.5">
             <div className="text-xs text-[var(--text-muted)] flex items-center gap-1.5 flex-wrap">
@@ -563,6 +747,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({
         <div className="et-surface rounded-2xl p-8 text-center text-xs text-[var(--text-muted)]">
           {filteredNodes.length === 0 ? (isEn ? 'No matching lessons.' : 'Không tìm thấy bài học phù hợp.') : ''}
         </div>
+      )}
+        </>
       )}
     </div>
   );
