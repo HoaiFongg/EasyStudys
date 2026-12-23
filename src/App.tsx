@@ -407,6 +407,7 @@ export const App: React.FC = () => {
               mastery={progress.mastery}
               onSelectNode={setActiveNode}
               onGradeChange={handleGradeChange}
+              onSelectBook={handleSelectBook}
               onOpenTextbookSettings={() => openSettingsModal('textbook')}
               onOpenReview={() => setShowReview(true)}
               dueCount={dueCount}
