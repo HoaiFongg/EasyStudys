@@ -3,7 +3,7 @@
 ## 1. Mục tiêu dự án
 Nền tảng học tập đa môn song ngữ VI/EN cho học sinh Việt Nam (từ trước mang tên `EasyTin` → `EasyLearn` → hiện tại **`EasyStudys`**):
 - **Tin học (GDPT 2018):** Lớp 3–12 (137 bài).
-- **Toán học (GDPT 2018):** Lớp 1–12 (144 bài) + Xưởng Hình học không gian 3D.
+- **Toán học (GDPT 2018):** Lớp 1–12 (247 bài — riêng lớp 6 gồm 43 bài, lớp 7 gồm 37 bài, lớp 8 gồm 39 bài, lớp 9 gồm 32 bài theo KNTT 2026–2027) + Xưởng Hình học không gian 3D.
 - **Tin học Quốc tế (IC3):** Cấp 1 `IC3 Spark` Lv 1–3 & Cấp 2 `IC3 GS6` Lv 1–3 (44 bài, Grade 3–8).
 - **Lớp học & Quản trị:** Vai trò `student` / `teacher` / `admin`, lớp học kiểu Google Classroom, giao bài, theo dõi tiến độ, Admin Dashboard.
 
