@@ -53,10 +53,10 @@ export const SUBJECT_CATALOG: SubjectMeta[] = [
     description: 'Số học, Đại số, Hình học và Xác suất.',
     descriptionEn: 'Arithmetic, Algebra, Geometry, and Probability.',
     availableGrades: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    totalLessons: 144,
+    totalLessons: 175,
     accentHex: '#6366f1',
-    highlights: ['144 bài · KaTeX', '7 biểu đồ SVG trực quan', 'Góc Nháp & Giải từng bước'],
-    highlightsEn: ['144 lessons · KaTeX', '7 SVG visual diagrams', 'Scratchpad & Step Solver'],
+    highlights: ['175 bài · KaTeX', '7 biểu đồ SVG trực quan', 'Góc Nháp & Giải từng bước'],
+    highlightsEn: ['175 lessons · KaTeX', '7 SVG visual diagrams', 'Scratchpad & Step Solver'],
   },
   {
     id: 'intl-informatics',

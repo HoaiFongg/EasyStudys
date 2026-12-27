@@ -512,7 +512,7 @@ describe('Property Tests: Hidden Bugs (H-01..H-15) & Past Regressions (U-003..U-
     expect(inferSubjectFromNodeId('G3-01')).toBe('informatics');
     expect(inferSubjectFromNodeId('G12-15')).toBe('informatics');
     expect(getSubjectMeta('informatics').totalLessons).toBe(137);
-    expect(getSubjectMeta('math').totalLessons).toBe(144);
+    expect(getSubjectMeta('math').totalLessons).toBe(175);
 
     expect(defaultGradeForLevel('elementary', 'math')).toBe(1);
     expect(defaultGradeForLevel('elementary', 'informatics')).toBe(3);
