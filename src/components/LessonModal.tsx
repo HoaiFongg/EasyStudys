@@ -3,29 +3,11 @@ import { CurriculumNode } from '../../packages/domain/types';
 import { getTemplateLabel } from '../../packages/domain/curriculumFilter';
 import { computeLessonScore } from '../../packages/domain/gameEngine';
 import { useI18n } from '../i18nContext';
-import { AlertBanner, Button } from './ui';
+import { AlertBanner } from './ui';
 import { MathText } from './MathText';
 import { VisualExampleCard } from './VisualExampleCard';
 import { sound } from '../../packages/game-core/audio';
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  CheckSquare,
-  Clock,
-  Eye,
-  HelpCircle,
-  Laptop,
-  PenTool,
-  Send,
-  Sparkles,
-  Square,
-  Star,
-  Target,
-  Trophy,
-  Zap,
-} from 'lucide-react';
+import { Check, CheckSquare, Square } from 'lucide-react';
 import { SortDragGame } from '../games/SortDragGame';
 import { BlockMazeGame } from '../games/BlockMazeGame';
 import { LogicPuzzleGame } from '../games/LogicPuzzleGame';
@@ -39,6 +21,17 @@ import { MathOrderGame } from '../games/MathOrderGame';
 
 type Step = 'hook' | 'theory' | 'game' | 'practice' | 'recap';
 
+const STEP_ORDER: Step[] = ['hook', 'theory', 'game', 'practice', 'recap'];
+
+function formatLessonHeading(node: CurriculumNode, isEn: boolean): string {
+  const match = /-(\d+)$/.exec(node.id);
+  const num = match ? Number.parseInt(match[1], 10) : null;
+  if (num !== null && Number.isFinite(num)) {
+    return `${isEn ? 'Lesson' : 'Bài'} ${num}: ${node.title}`;
+  }
+  return node.title;
+}
+
 export const LessonModal: React.FC<{
   node: CurriculumNode;
   onClose: () => void;
@@ -47,15 +40,19 @@ export const LessonModal: React.FC<{
   const { t, language } = useI18n();
   const isEn = language === 'en';
 
-  const STEPS: Array<{ id: Step; index: number; label: string; shortLabel: string; Icon: React.ElementType }> = [
-    { id: 'hook', index: 1, label: isEn ? 'Warm-up' : 'Khởi động', shortLabel: t('lesson_step_hook_short'), Icon: Target },
-    { id: 'theory', index: 2, label: isEn ? 'Theory' : 'Lí thuyết', shortLabel: t('lesson_step_theory_short'), Icon: BookOpen },
-    { id: 'game', index: 3, label: isEn ? 'Interactive' : 'Tương tác', shortLabel: t('lesson_step_game_short'), Icon: Send },
-    { id: 'practice', index: 4, label: isEn ? 'Practice' : 'Luyện tập', shortLabel: t('lesson_step_practice_short'), Icon: PenTool },
-    { id: 'recap', index: 5, label: isEn ? 'Remember' : 'Ghi nhớ', shortLabel: t('lesson_step_recap_short'), Icon: Star },
+  const STEPS: Array<{ id: Step; index: number; label: string }> = [
+    { id: 'hook', index: 1, label: isEn ? 'Warm-up' : 'Khởi động' },
+    { id: 'theory', index: 2, label: isEn ? 'Theory' : 'Lí thuyết' },
+    { id: 'game', index: 3, label: isEn ? 'Interactive' : 'Tương tác' },
+    { id: 'practice', index: 4, label: isEn ? 'Practice' : 'Luyện tập' },
+    { id: 'recap', index: 5, label: isEn ? 'Remember' : 'Ghi nhớ' },
   ];
 
   const [step, setStep] = useState<Step>('hook');
+  const [completedSteps, setCompletedSteps] = useState<Partial<Record<Step, boolean>>>({});
+  const [unlockedMaxIdx, setUnlockedMaxIdx] = useState(0);
+  const [hookAnswer, setHookAnswer] = useState('');
+  const [submittedHookAnswer, setSubmittedHookAnswer] = useState<string | null>(null);
   const [gameScore, setGameScore] = useState(0);
   const [quizScore, setQuizScore] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
@@ -67,23 +64,64 @@ export const LessonModal: React.FC<{
   const lesson = node.lesson_data;
   const quizPassed = lesson.quiz.length === 0 || (quizSubmitted && quizScore === 1);
   const stepIdx = STEPS.findIndex((s) => s.id === step);
-  const progressPct = Math.round(((stepIdx + 1) / STEPS.length) * 100);
+  const completedCount = STEP_ORDER.filter((s) => completedSteps[s]).length;
+  const progressPct = Math.round((completedCount / STEPS.length) * 100);
+  const remainingMinutes = Math.max(
+    1,
+    Math.round(node.estimated_minutes * ((STEPS.length - completedCount) / STEPS.length))
+  );
   const finalScore = computeLessonScore(gameScore, quizScore, quizSubmitted, lesson.quiz.length > 0);
   const isPassing = finalScore >= 0.8;
   const labSteps = lesson.practice?.mission?.steps || [];
-  const labPct = labSteps.length ? Math.round((Object.values(labDone).filter(Boolean).length / labSteps.length) * 100) : 100;
-  const estimatedXp = Math.round(finalScore * 100);
+  const labPct = labSteps.length
+    ? Math.round((Object.values(labDone).filter(Boolean).length / labSteps.length) * 100)
+    : 100;
+
+  const isStepUnlocked = (idx: number, id: Step) => {
+    if (id === 'recap' && !quizPassed) return false;
+    return idx <= unlockedMaxIdx;
+  };
+
+  const goToStep = (next: Step) => {
+    sound.playClick();
+    setStep(next);
+  };
+
+  const completeAndAdvance = (current: Step, next: Step) => {
+    sound.playClick();
+    setCompletedSteps((prev) => ({ ...prev, [current]: true }));
+    const nextIdx = STEP_ORDER.indexOf(next);
+    setUnlockedMaxIdx((prev) => Math.max(prev, nextIdx));
+    setStep(next);
+  };
+
+  const handleSubmitHook = () => {
+    const trimmed = hookAnswer.trim();
+    if (!trimmed) return;
+    setSubmittedHookAnswer(trimmed);
+    completeAndAdvance('hook', 'theory');
+  };
+
+  const handleSkipHook = () => {
+    completeAndAdvance('hook', 'theory');
+  };
 
   const checkQuiz = () => {
     const correct = lesson.quiz.filter((q, idx) => quizAnswers[idx] === q.answer).length;
     const score = lesson.quiz.length > 0 ? correct / lesson.quiz.length : 1;
     setQuizScore(score);
     setQuizSubmitted(true);
-    if (score === 1) sound.playCorrect();
-    else sound.playMistake();
+    if (score === 1) {
+      sound.playCorrect();
+      setCompletedSteps((prev) => ({ ...prev, practice: true }));
+      setUnlockedMaxIdx((prev) => Math.max(prev, 4));
+    } else {
+      sound.playMistake();
+    }
   };
 
   const finish = () => {
+    setCompletedSteps((prev) => ({ ...prev, recap: true }));
     if (isPassing) sound.playVictory();
     else sound.playMistake();
     onFinishLesson(finalScore);
@@ -106,490 +144,626 @@ export const LessonModal: React.FC<{
   };
 
   const optionLetters = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const headerTitle = formatLessonHeading(node, isEn);
+  const canSubmitHook = hookAnswer.trim().length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--bg-app)] flex flex-col overflow-y-auto">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-20 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-4">
+    <div className="fixed inset-0 z-50 bg-[var(--bg-surface)] text-[var(--text-primary)] flex flex-col overflow-hidden">
+      {/* Minimal Top Bar + Smooth Progress Line */}
+      <header className="shrink-0 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
+        <div className="h-14 px-5 sm:px-8 flex items-center justify-between gap-4">
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               onClose();
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-primary)] transition-colors cursor-pointer"
+            className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 decoration-[#114b36]/50 dark:decoration-emerald-400/50 hover:decoration-[#114b36] dark:hover:decoration-emerald-400 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ease-out"
           >
-            <ArrowLeft size={14} />
-            <span>{isEn ? 'Exit' : 'Thoát'}</span>
+            {isEn ? 'Back to lessons' : 'Về danh sách bài'}
           </button>
 
-          <div className="text-xs text-[var(--text-secondary)] truncate text-center">
-            <span>{node.standard_domain}</span>
-            <span className="mx-1.5">&gt;</span>
-            <span className="font-semibold text-[var(--text-primary)]">{node.id}</span>
-          </div>
-
-          <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-[var(--text-secondary)] shrink-0">
-            <span className="inline-flex items-center gap-1">
-              <Clock size={13} /> {node.estimated_minutes} {isEn ? 'min' : 'phút'}
-            </span>
-            <span className="inline-flex items-center gap-1">
-              <Zap size={13} /> {estimatedXp} XP
-            </span>
+          <div className="text-xs sm:text-sm text-[var(--text-secondary)] whitespace-nowrap shrink-0 tabular-nums">
+            {isEn ? `About ${remainingMinutes} min left` : `Còn khoảng ${remainingMinutes} phút`}
           </div>
         </div>
-        <div className="h-[2px] w-full bg-[var(--border-subtle)]">
+        <div
+          className="h-[3px] w-full bg-[var(--border-subtle)] overflow-hidden"
+          role="progressbar"
+          aria-valuenow={progressPct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={isEn ? 'Lesson progress' : 'Tiến độ bài học'}
+        >
           <div
-            className="h-full bg-[#114B36] dark:bg-emerald-400 transition-all duration-300"
+            className="h-full bg-[#114b36] dark:bg-emerald-400 transition-[width] duration-[260ms] ease-out motion-reduce:transition-none"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </header>
 
-      {/* 5-Step Horizontal Stepper */}
-      <div className="bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] py-5 px-4">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-1">
-          {STEPS.map((s, i) => {
-            const Icon = s.Icon;
-            const active = step === s.id;
-            const passed = stepIdx > i;
-            const locked = s.id === 'recap' && !quizPassed;
-            return (
-              <React.Fragment key={s.id}>
+      {/* Main Split Body */}
+      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+        {/* Left Sidebar Navigation with Sliding Active Pill */}
+        <aside className="shrink-0 md:w-[252px] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-8 overflow-x-auto md:overflow-y-auto">
+          <nav
+            className="relative flex md:flex-col gap-1.5 min-w-max md:min-w-0"
+            aria-label={isEn ? 'Lesson steps' : 'Các bước bài học'}
+          >
+            {/* Sliding active background indicator on desktop */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute left-0 right-0 top-0 h-[44px] rounded-lg bg-[#114b36] transition-transform duration-[220ms] ease-out motion-reduce:transition-none pointer-events-none"
+              style={{ transform: `translateY(${stepIdx * 50}px)` }}
+            />
+
+            {STEPS.map((s, i) => {
+              const active = step === s.id;
+              const done = Boolean(completedSteps[s.id]);
+              const unlocked = isStepUnlocked(i, s.id);
+
+              return (
                 <button
+                  key={s.id}
                   type="button"
-                  disabled={locked}
+                  disabled={!unlocked}
                   onClick={() => {
-                    if (locked) return;
-                    sound.playClick();
-                    setStep(s.id);
+                    if (!unlocked) return;
+                    goToStep(s.id);
                   }}
-                  className={`flex flex-col items-center gap-1.5 group shrink-0 ${locked ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'}`}
+                  className={`relative z-10 h-[44px] flex items-center justify-between gap-2 px-4 rounded-lg text-sm text-left whitespace-nowrap transition-colors duration-200 ease-out motion-reduce:transition-none ${
+                    active
+                      ? 'bg-[#114b36] md:bg-transparent text-white font-bold cursor-pointer'
+                      : !unlocked
+                        ? 'text-[var(--text-muted)] opacity-55 cursor-not-allowed'
+                        : 'text-[var(--text-primary)] hover:bg-[#114b36]/[0.06] dark:hover:bg-white/[0.06] font-medium cursor-pointer'
+                  }`}
                 >
-                  <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center transition-colors border ${
-                      active
-                        ? 'bg-[#114B36] border-[#114B36] text-white'
-                        : passed
-                          ? 'bg-emerald-500/10 border-[#114B36]/30 text-[#114B36] dark:text-emerald-400'
-                          : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] text-[var(--text-muted)] group-hover:border-[var(--border-strong)]'
-                    }`}
-                  >
-                    {passed ? <Check size={16} /> : <Icon size={16} />}
-                  </div>
-                  <div className="text-center leading-tight">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
-                      {isEn ? `STEP ${s.index}` : `PHẦN ${s.index}`}
-                    </div>
-                    <div
-                      className={`text-xs font-semibold ${
-                        active ? 'text-[#114B36] dark:text-emerald-400' : 'text-[var(--text-secondary)]'
-                      }`}
-                    >
-                      {s.label}
-                    </div>
-                  </div>
+                  <span>
+                    {s.index}. {s.label}
+                  </span>
+                  {done && !active && (
+                    <Check size={14} className="text-[#114b36] dark:text-emerald-400 shrink-0" aria-label={isEn ? 'Completed' : 'Đã xong'} />
+                  )}
                 </button>
-                {i < STEPS.length - 1 && (
-                  <div
-                    className={`flex-1 h-[1px] mb-7 ${
-                      stepIdx > i ? 'bg-[#114B36]/50' : 'bg-[var(--border-subtle)]'
-                    }`}
-                  />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
-      </div>
+              );
+            })}
+          </nav>
+        </aside>
 
-      {/* Main Content Area */}
-      <main className="flex-1 py-8 px-4 sm:px-6">
-        <div className="max-w-3xl mx-auto">
-          {/* STAGE 1: HOOK */}
-          {step === 'hook' && (
-            <div className="et-surface rounded-2xl p-6 sm:p-8 space-y-6">
-              <div className="space-y-2">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  {t('grade_prefix').toUpperCase()} {node.grade} · {isEn ? 'STEP 1 OF 5' : 'PHẦN 1 / 5'}
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-                  <MathText text={node.title} />
-                </h1>
-              </div>
+        {/* Right Full-Width Content Panel: pinned title + scrollable body */}
+        <main className="flex-1 flex flex-col min-h-0 bg-[var(--bg-surface)]">
+          {/* Pinned prominent lesson title (animates once on lesson open; never moves on step change) */}
+          <div className="shrink-0 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-6 sm:px-10 lg:px-14 pt-7 pb-5">
+            <h1 className="anim-lesson-title text-[28px] md:text-[40px] font-extrabold tracking-tight leading-[1.15] text-[#114b36] dark:text-emerald-400">
+              <MathText text={headerTitle} />
+            </h1>
+            <div
+              aria-hidden="true"
+              className="anim-lesson-title-rule mt-3 h-[3px] w-16 rounded-full bg-[#114b36] dark:bg-emerald-400"
+            />
+          </div>
 
-              <div className="space-y-3">
-                <div className="text-xs font-bold text-[var(--text-primary)]">{t('lesson_goals_title')}</div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {node.learning_goals.map((g, i) => (
-                    <div key={i} className="et-well rounded-xl p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-[var(--text-secondary)]">
-                      <Check size={14} className="text-[#114B36] dark:text-emerald-400 shrink-0 mt-0.5" />
-                      <MathText text={g} />
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {/* Scrollable step content */}
+          <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-7 sm:py-9">
+            <div key={step} className="w-full anim-lesson-step">
+              {/* STEP 1: KHỞI ĐỘNG */}
+              {step === 'hook' && (
+                <div className="space-y-6">
+                  <h2 className="text-xl md:text-[24px] font-bold leading-[1.35] text-[var(--text-primary)]">
+                    <MathText text={lesson.hook} />
+                  </h2>
 
-              <div className="rounded-2xl bg-[#114B36]/[0.06] dark:bg-emerald-500/10 p-5 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#114B36] dark:text-emerald-400">
-                  {t('lesson_hook_title')}
-                </div>
-                <div className="text-sm sm:text-base font-semibold leading-relaxed text-[var(--text-primary)]">
-                  <MathText text={lesson.hook} />
-                </div>
-                <div className="text-xs text-[var(--text-muted)] pt-1">{t('lesson_hook_wait_hint')}</div>
-              </div>
+                  <div className="pl-0 sm:pl-4 space-y-6">
+                    <p className="text-[15px] sm:text-base leading-relaxed text-[var(--text-secondary)]">
+                      {isEn
+                        ? 'Take a moment to think and write what you think—it does not have to be right yet.'
+                        : 'Hãy suy nghĩ một chút rồi viết điều em nghĩ, chưa cần đúng.'}
+                    </p>
 
-              <div className="border-t border-[var(--border-subtle)] pt-4 flex items-center justify-between">
-                <span className="text-xs text-[var(--text-muted)]">{isEn ? 'Step 1/5' : 'Phần 1/5'}</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    setStep('theory');
-                  }}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#114B36] hover:bg-[#0D3B2A] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                >
-                  <span>{isEn ? "I'm ready" : 'Đã sẵn sàng'}</span>
-                  <ArrowRight size={15} />
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 2: THEORY */}
-          {step === 'theory' && (
-            <div className="space-y-4">
-              <div className="et-surface rounded-2xl p-6 space-y-2">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-                  {isEn ? 'STEP 2 OF 5 · THEORY' : 'PHẦN 2 / 5 · LÍ THUYẾT'}
-                </div>
-                <h2 className="text-xl font-extrabold text-[var(--text-primary)]">{t('lesson_theory_overview')}</h2>
-                <div className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                  <MathText text={lesson.theory?.overview || lesson.concept.summary} />
-                </div>
-              </div>
-
-              {lesson.theory?.sections?.map((sec, idx) => (
-                <div key={idx} className="et-surface rounded-2xl p-6 space-y-3">
-                  <h3 className="text-base font-bold text-[#114B36] dark:text-emerald-400">
-                    <MathText text={sec.title} />
-                  </h3>
-                  <div className="text-xs sm:text-sm leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
-                    <MathText text={sec.content} />
-                  </div>
-                  {sec.visual && <VisualExampleCard visual={sec.visual} />}
-                  {sec.example && <AlertBanner type="success" message={`${t('lesson_example_prefix')} ${sec.example}`} />}
-                  {sec.tip && <AlertBanner type="warning" message={`${t('lesson_tip_prefix')} ${sec.tip}`} />}
-                </div>
-              ))}
-
-              {lesson.theory?.worked_examples && lesson.theory.worked_examples.length > 0 && (
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)] px-1">
-                    <Sparkles size={15} className="text-amber-500" /> {t('lesson_worked_examples')} ({lesson.theory.worked_examples.length} {t('lesson_examples_unit')})
-                  </div>
-                  {lesson.theory.worked_examples.map((ex, eIdx) => {
-                    const revealed = Boolean(openSolutions[eIdx]);
-                    return (
-                      <div key={eIdx} className="et-surface rounded-2xl p-5 space-y-3">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <div className="text-[11px] font-semibold text-[#114B36] dark:text-emerald-400 uppercase tracking-wide">
-                              <MathText text={ex.title} />
-                            </div>
-                            <div className="text-sm font-semibold mt-1"><MathText text={ex.problem} /></div>
-                          </div>
-                          <Button variant="ghost" size="sm" onClick={() => setOpenSolutions((p) => ({ ...p, [eIdx]: !p[eIdx] }))}>
-                            <Eye size={13} /> {revealed ? t('lesson_hide_solution') : t('lesson_show_solution')}
-                          </Button>
-                        </div>
-                        {ex.visual && <VisualExampleCard visual={ex.visual} />}
-                        {revealed && (
-                          <div className="et-well rounded-xl p-4 space-y-2">
-                            {ex.steps.map((st, sIdx) => (
-                              <div key={sIdx} className="flex items-start gap-2.5 text-xs sm:text-sm">
-                                <span className="w-5 h-5 rounded-full bg-[#114B36]/10 text-[#114B36] dark:text-emerald-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                                  {sIdx + 1}
-                                </span>
-                                <div className="leading-relaxed"><MathText text={st} /></div>
-                              </div>
-                            ))}
-                            <div className="pt-2 border-t border-[var(--border-subtle)] text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                              {t('lesson_answer_prefix')} <MathText text={ex.answer} />
-                            </div>
-                          </div>
-                        )}
+                    {submittedHookAnswer && (
+                      <div className="border-l-2 border-[#114b36] dark:border-emerald-400 pl-4 py-1 text-sm sm:text-[15px] text-[var(--text-secondary)]">
+                        {isEn ? 'Your submitted answer: ' : 'Câu trả lời đã gửi của em: '}
+                        <span className="text-[var(--text-primary)]">{submittedHookAnswer}</span>
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                    )}
 
-              {lesson.theory?.memorize && <AlertBanner type="info" message={`${t('lesson_memorize_prefix')} ${lesson.theory.memorize}`} />}
-
-              <div className="et-surface rounded-2xl p-4 flex items-center justify-between">
-                <Button variant="ghost" size="sm" onClick={() => setStep('hook')}>
-                  <ArrowLeft size={14} /> {STEPS[0].label}
-                </Button>
-                <Button variant="primary" size="sm" onClick={() => setStep('game')}>
-                  {STEPS[2].label} <ArrowRight size={14} />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 3: INTERACTIVE GAME */}
-          {step === 'game' && (
-            <div className="space-y-4">
-              <div className="et-surface rounded-2xl p-4 flex items-center justify-between">
-                <div>
-                  <div className="text-sm font-bold">{t('lesson_exercise_label')} {getTemplateLabel(node.template, language)}</div>
-                  <div className="text-xs text-[var(--text-muted)]">{t('lesson_auto_grade_hint')}</div>
-                </div>
-                <span className="px-3 py-1 rounded-lg et-well text-xs font-mono font-bold text-[#114B36] dark:text-emerald-400">
-                  {Math.round(gameScore * 100)}%
-                </span>
-              </div>
-              <div className="et-surface rounded-2xl p-5">{renderExercise()}</div>
-              <div className="et-surface rounded-2xl p-4 flex items-center justify-between">
-                <Button variant="ghost" size="sm" onClick={() => setStep('theory')}>
-                  <ArrowLeft size={14} /> {STEPS[1].label}
-                </Button>
-                <Button variant="primary" size="sm" onClick={() => setStep('practice')}>
-                  {STEPS[3].label} <ArrowRight size={14} />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 4: PRACTICE & QUIZ */}
-          {step === 'practice' && (
-            <div className="space-y-5">
-              {lesson.practice?.mission && (
-                <div className="et-surface rounded-2xl p-6 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-bold flex items-center gap-2">
-                        <Laptop size={16} className="text-[#114B36] dark:text-emerald-400" /> <MathText text={lesson.practice.mission.title} />
-                      </h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5"><MathText text={lesson.practice.mission.goal} /></p>
+                    <div className="space-y-2.5">
+                      <label
+                        htmlFor="lesson-hook-answer"
+                        className="block text-sm font-medium text-[var(--text-primary)]"
+                      >
+                        {isEn ? 'Your answer' : 'Câu trả lời của em'}
+                      </label>
+                      <textarea
+                        id="lesson-hook-answer"
+                        rows={5}
+                        value={hookAnswer}
+                        onChange={(e) => setHookAnswer(e.target.value)}
+                        placeholder={isEn ? 'I think...' : 'Em nghĩ là...'}
+                        className="w-full rounded-lg border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#114b36] dark:focus:border-emerald-400 resize-y transition-colors duration-200 ease-out"
+                      />
                     </div>
-                    <span className="px-2.5 py-1 rounded-lg et-well text-xs font-mono font-bold text-[#114B36] dark:text-emerald-400">
-                      {labPct}%
-                    </span>
-                  </div>
-                  <div className="space-y-2">
-                    {labSteps.map((st, idx) => (
+
+                    <div className="flex flex-wrap items-center gap-6">
                       <button
-                        key={idx}
                         type="button"
-                        onClick={() => {
-                          sound.playClick();
-                          setLabDone((p) => ({ ...p, [idx]: !p[idx] }));
-                        }}
-                        className={`w-full flex items-start gap-2.5 p-3 rounded-xl border text-left text-xs cursor-pointer ${
-                          labDone[idx] ? 'border-emerald-500/40 bg-emerald-500/[0.08]' : 'et-well'
+                        disabled={!canSubmitHook}
+                        onClick={handleSubmitHook}
+                        className={`min-h-[46px] px-7 rounded-lg text-white text-sm sm:text-[15px] font-bold transition-[opacity,background-color] duration-200 ease-out ${
+                          canSubmitHook
+                            ? 'bg-[#114b36] hover:bg-[#0D3B2A] opacity-100 cursor-pointer'
+                            : 'bg-[#114b36] opacity-40 cursor-not-allowed'
                         }`}
                       >
-                        {labDone[idx] ? (
-                          <CheckSquare size={15} className="text-emerald-600 shrink-0 mt-0.5" />
-                        ) : (
-                          <Square size={15} className="text-[var(--text-muted)] shrink-0 mt-0.5" />
-                        )}
-                        <span className={labDone[idx] ? 'line-through opacity-75' : ''}>
-                          <MathText text={st} />
-                        </span>
+                        {isEn ? 'Submit' : 'Gửi'}
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        onClick={handleSkipHook}
+                        className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 decoration-[#114b36]/50 dark:decoration-emerald-400/50 hover:decoration-[#114b36] dark:hover:decoration-emerald-400 cursor-pointer transition-colors duration-200 ease-out"
+                      >
+                        {isEn ? 'Skip this question' : 'Bỏ qua câu này'}
+                      </button>
+                    </div>
                   </div>
+
+                  {node.learning_goals.length > 0 && (
+                    <div className="pt-8 mt-8 border-t border-[var(--border-subtle)] space-y-3">
+                      <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                        {isEn ? 'After this lesson, you will' : 'Học xong bài này, em sẽ'}
+                      </h3>
+                      <ul className="list-disc pl-8 sm:pl-10 space-y-1.5 text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
+                        {node.learning_goals.map((g, i) => (
+                          <li key={i}>
+                            <MathText text={g} />
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               )}
 
-              <div className="et-surface rounded-2xl p-5 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs sm:text-sm font-bold flex items-center gap-2">
-                    <PenTool size={15} className="text-[#114B36] dark:text-emerald-400" /> {t('lesson_scratch_title')}
-                  </h3>
-                  {scratchText && (
-                    <button type="button" onClick={() => setScratchText('')} className="text-[11px] text-[var(--text-muted)] hover:underline cursor-pointer">
-                      {t('lesson_scratch_clear')}
-                    </button>
+              {/* STEP 2: LÍ THUYẾT */}
+              {step === 'theory' && (
+                <div className="space-y-8">
+                  {submittedHookAnswer && (
+                    <div className="border-l-2 border-[#114b36] dark:border-emerald-400 pl-4 py-1 text-sm sm:text-[15px] text-[var(--text-secondary)]">
+                      {isEn ? 'Your warm-up answer: ' : 'Câu trả lời khởi động của em: '}
+                      <span className="text-[var(--text-primary)]">{submittedHookAnswer}</span>
+                    </div>
                   )}
-                </div>
-                <textarea
-                  rows={3}
-                  value={scratchText}
-                  onChange={(e) => setScratchText(e.target.value)}
-                  placeholder={t('lesson_scratch_placeholder')}
-                  className="et-input w-full p-3 text-xs sm:text-sm font-mono resize-y"
-                />
-              </div>
 
-              <div className="et-surface rounded-2xl p-6 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-sm font-bold flex items-center gap-2">
-                    <HelpCircle size={16} className="text-[#114B36] dark:text-emerald-400" /> {t('lesson_quiz_title')} ({lesson.quiz.length} {t('lesson_quiz_unit')})
-                  </h3>
-                  {quizSubmitted && (
-                    <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-bold">
-                      {Math.round(quizScore * 100)}%
-                    </span>
-                  )}
-                </div>
+                  <div className="space-y-3">
+                    <h2 className="text-xl md:text-[24px] font-bold leading-snug text-[var(--text-primary)]">
+                      {t('lesson_theory_overview')}
+                    </h2>
+                    <div className="pl-0 sm:pl-4 text-[15px] sm:text-base leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+                      <MathText text={lesson.theory?.overview || lesson.concept.summary} />
+                    </div>
+                  </div>
 
-                {lesson.quiz.map((q, qIdx) => {
-                  const isQuestionCorrect = quizSubmitted && quizAnswers[qIdx] === q.answer;
-                  const canEditQuestion = !quizSubmitted || !isQuestionCorrect;
-                  return (
-                    <div key={qIdx} className="et-well rounded-xl p-4 space-y-3">
-                      <div className="text-xs sm:text-sm font-semibold leading-relaxed whitespace-pre-line">
-                        <span className="font-mono text-[#114B36] dark:text-emerald-400 mr-1.5">
-                          {t('lesson_question_prefix')} {qIdx + 1}.
-                        </span>
-                        <MathText text={q.question} />
+                  {lesson.theory?.sections?.map((sec, idx) => (
+                    <section key={idx} className="pt-6 border-t border-[var(--border-subtle)] space-y-3">
+                      <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                        <MathText text={sec.title} />
+                      </h3>
+                      <div className="pl-0 sm:pl-5 space-y-3">
+                        <div className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] whitespace-pre-line">
+                          <MathText text={sec.content} />
+                        </div>
+                        {sec.visual && (
+                          <div className="pt-1">
+                            <VisualExampleCard visual={sec.visual} />
+                          </div>
+                        )}
+                        {sec.example && (
+                          <AlertBanner type="success" message={`${t('lesson_example_prefix')} ${sec.example}`} />
+                        )}
+                        {sec.tip && (
+                          <AlertBanner type="warning" message={`${t('lesson_tip_prefix')} ${sec.tip}`} />
+                        )}
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        {q.options.map((opt, oIdx) => {
-                          const sel = quizAnswers[qIdx] === oIdx;
-                          const cls = quizSubmitted
-                            ? isQuestionCorrect && sel
-                              ? 'bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 font-semibold'
-                              : !isQuestionCorrect && sel
-                                ? 'bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-400 font-semibold'
-                                : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
-                            : sel
-                              ? 'bg-[#114B36]/10 border-[#114B36] dark:border-emerald-400 font-semibold'
-                              : 'bg-[var(--bg-surface)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]';
+                    </section>
+                  ))}
+
+                  {lesson.theory?.worked_examples && lesson.theory.worked_examples.length > 0 && (
+                    <section className="pt-6 border-t border-[var(--border-subtle)] space-y-5">
+                      <h3 className="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
+                        {t('lesson_worked_examples')}
+                      </h3>
+                      <div className="pl-0 sm:pl-5 space-y-5">
+                        {lesson.theory.worked_examples.map((ex, eIdx) => {
+                          const revealed = Boolean(openSolutions[eIdx]);
                           return (
-                            <button
-                              key={oIdx}
-                              type="button"
-                              disabled={!canEditQuestion}
-                              onClick={() => {
-                                if (!canEditQuestion) return;
-                                sound.playClick();
-                                setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx }));
-                                if (quizSubmitted) setQuizSubmitted(false);
-                              }}
-                              className={`p-3 rounded-xl border text-left text-xs flex items-start gap-2.5 transition-colors ${canEditQuestion ? 'cursor-pointer' : 'cursor-default'} ${cls}`}
+                            <div
+                              key={eIdx}
+                              className="space-y-3 pb-5 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0"
                             >
-                              <span
-                                className={`w-5 h-5 rounded-md font-mono font-bold text-[11px] flex items-center justify-center shrink-0 ${
-                                  sel
-                                    ? 'bg-[#114B36] text-white'
-                                    : 'bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
-                                }`}
-                              >
-                                {optionLetters[oIdx] || oIdx + 1}
-                              </span>
-                              <span className="leading-relaxed">
-                                <MathText text={opt} />
-                              </span>
-                            </button>
+                              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div className="space-y-1">
+                                  <div className="text-sm text-[var(--text-secondary)]">
+                                    <MathText text={ex.title} />
+                                  </div>
+                                  <div className="text-[15px] font-medium text-[var(--text-primary)] leading-relaxed">
+                                    <MathText text={ex.problem} />
+                                  </div>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    sound.playClick();
+                                    setOpenSolutions((p) => ({ ...p, [eIdx]: !p[eIdx] }));
+                                  }}
+                                  className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 shrink-0 text-left cursor-pointer"
+                                >
+                                  {revealed ? t('lesson_hide_solution') : t('lesson_show_solution')}
+                                </button>
+                              </div>
+                              {ex.visual && <VisualExampleCard visual={ex.visual} />}
+                              {revealed && (
+                                <div className="anim-lesson-step pl-4 border-l-2 border-[var(--border-strong)] space-y-2 py-1">
+                                  {ex.steps.map((st, sIdx) => (
+                                    <div key={sIdx} className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                                      <span className="mr-1.5 text-[var(--text-primary)]">{sIdx + 1}.</span>
+                                      <MathText text={st} />
+                                    </div>
+                                  ))}
+                                  <div className="pt-1 text-sm sm:text-[15px] text-[var(--text-primary)]">
+                                    {t('lesson_answer_prefix')} <MathText text={ex.answer} />
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           );
                         })}
                       </div>
+                    </section>
+                  )}
+
+                  {lesson.theory?.memorize && (
+                    <section className="pt-6 border-t border-[var(--border-subtle)] space-y-2.5">
+                      <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                        {isEn ? 'Key takeaway' : 'Cần nhớ'}
+                      </h3>
+                      <div className="ml-0 sm:ml-5 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] rounded-lg px-4 py-3.5">
+                        <MathText text={lesson.theory.memorize} />
+                      </div>
+                    </section>
+                  )}
+
+                  <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-6">
+                    <button
+                      type="button"
+                      onClick={() => completeAndAdvance('theory', 'game')}
+                      className="min-h-[46px] px-7 rounded-lg bg-[#114b36] hover:bg-[#0D3B2A] text-white text-sm sm:text-[15px] font-bold transition-colors duration-200 ease-out cursor-pointer"
+                    >
+                      {isEn ? 'Continue to interactive' : 'Sang phần tương tác'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => goToStep('hook')}
+                      className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 cursor-pointer"
+                    >
+                      {isEn ? 'Back to warm-up' : 'Quay lại khởi động'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 3: TƯƠNG TÁC */}
+              {step === 'game' && (
+                <div className="space-y-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="space-y-1">
+                      <h2 className="text-xl md:text-[24px] font-bold leading-snug text-[var(--text-primary)]">
+                        {getTemplateLabel(node.template, language)}
+                      </h2>
+                      <p className="pl-0 sm:pl-4 text-sm sm:text-[15px] text-[var(--text-secondary)]">
+                        {t('lesson_auto_grade_hint')}
+                      </p>
+                    </div>
+                    <span className="text-sm font-medium tabular-nums text-[var(--text-secondary)] shrink-0 pt-1">
+                      {Math.round(gameScore * 100)}%
+                    </span>
+                  </div>
+
+                  <div className="pt-4 border-t border-[var(--border-subtle)] pl-0 sm:pl-4">
+                    {renderExercise()}
+                  </div>
+
+                  <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-6">
+                    <button
+                      type="button"
+                      onClick={() => completeAndAdvance('game', 'practice')}
+                      className="min-h-[46px] px-7 rounded-lg bg-[#114b36] hover:bg-[#0D3B2A] text-white text-sm sm:text-[15px] font-bold transition-colors duration-200 ease-out cursor-pointer"
+                    >
+                      {isEn ? 'Continue to practice' : 'Sang phần luyện tập'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => goToStep('theory')}
+                      className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 cursor-pointer"
+                    >
+                      {isEn ? 'Back to theory' : 'Quay lại lí thuyết'}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* STEP 4: LUYỆN TẬP */}
+              {step === 'practice' && (
+                <div className="space-y-8">
+                  {lesson.practice?.mission && (
+                    <section className="space-y-4">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <h2 className="text-xl md:text-[24px] font-bold leading-snug text-[var(--text-primary)]">
+                            <MathText text={lesson.practice.mission.title} />
+                          </h2>
+                          <p className="pl-0 sm:pl-4 text-sm sm:text-[15px] text-[var(--text-secondary)]">
+                            <MathText text={lesson.practice.mission.goal} />
+                          </p>
+                        </div>
+                        <span className="text-sm tabular-nums text-[var(--text-secondary)] shrink-0 pt-1">
+                          {labPct}%
+                        </span>
+                      </div>
+
+                      <div className="pl-0 sm:pl-4">
+                        <div className="divide-y divide-[var(--border-subtle)] border-t border-b border-[var(--border-subtle)]">
+                          {labSteps.map((st, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => {
+                                sound.playClick();
+                                setLabDone((p) => ({ ...p, [idx]: !p[idx] }));
+                              }}
+                              className="w-full py-3.5 flex items-start gap-3 text-left text-sm sm:text-[15px] cursor-pointer hover:bg-[#f4f7f5]/60 dark:hover:bg-white/[0.03] px-1 transition-colors duration-200 ease-out"
+                            >
+                              {labDone[idx] ? (
+                                <CheckSquare size={18} className="text-[#114b36] dark:text-emerald-400 shrink-0 mt-0.5" />
+                              ) : (
+                                <Square size={18} className="text-[var(--text-muted)] shrink-0 mt-0.5" />
+                              )}
+                              <span className={labDone[idx] ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}>
+                                <MathText text={st} />
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </section>
+                  )}
+
+                  <section className="space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <label
+                        htmlFor="lesson-scratchpad"
+                        className="text-sm font-medium text-[var(--text-primary)]"
+                      >
+                        {t('lesson_scratch_title')}
+                      </label>
+                      {scratchText && (
+                        <button
+                          type="button"
+                          onClick={() => setScratchText('')}
+                          className="text-xs font-medium text-[var(--text-secondary)] underline underline-offset-4 cursor-pointer"
+                        >
+                          {t('lesson_scratch_clear')}
+                        </button>
+                      )}
+                    </div>
+                    <div className="pl-0 sm:pl-4">
+                      <textarea
+                        id="lesson-scratchpad"
+                        rows={3}
+                        value={scratchText}
+                        onChange={(e) => setScratchText(e.target.value)}
+                        placeholder={t('lesson_scratch_placeholder')}
+                        className="w-full rounded-lg border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-sm sm:text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#114b36] dark:focus:border-emerald-400 resize-y transition-colors duration-200 ease-out"
+                      />
+                    </div>
+                  </section>
+
+                  <section className="pt-6 border-t border-[var(--border-subtle)] space-y-6">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                        {t('lesson_quiz_title')} ({lesson.quiz.length} {t('lesson_quiz_unit')})
+                      </h3>
                       {quizSubmitted && (
+                        <span className="text-sm tabular-nums text-[var(--text-secondary)]">
+                          {Math.round(quizScore * 100)}%
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="pl-0 sm:pl-4 space-y-6">
+                      {lesson.quiz.map((q, qIdx) => {
+                        const isQuestionCorrect = quizSubmitted && quizAnswers[qIdx] === q.answer;
+                        const canEditQuestion = !quizSubmitted || !isQuestionCorrect;
+                        return (
+                          <div
+                            key={qIdx}
+                            className="space-y-3 pb-6 border-b border-[var(--border-subtle)] last:border-b-0 last:pb-0"
+                          >
+                            <div className="text-[15px] sm:text-base leading-relaxed text-[var(--text-primary)] whitespace-pre-line">
+                              <span className="font-semibold mr-1.5">
+                                {t('lesson_question_prefix')} {qIdx + 1}.
+                              </span>
+                              <MathText text={q.question} />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                              {q.options.map((opt, oIdx) => {
+                                const sel = quizAnswers[qIdx] === oIdx;
+                                const cls = quizSubmitted
+                                  ? isQuestionCorrect && sel
+                                    ? 'border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300'
+                                    : !isQuestionCorrect && sel
+                                      ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-400'
+                                      : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+                                  : sel
+                                    ? 'border-[#114b36] bg-[#114b36]/[0.05] dark:border-emerald-400'
+                                    : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]';
+                                return (
+                                  <button
+                                    key={oIdx}
+                                    type="button"
+                                    disabled={!canEditQuestion}
+                                    onClick={() => {
+                                      if (!canEditQuestion) return;
+                                      sound.playClick();
+                                      setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx }));
+                                      if (quizSubmitted) setQuizSubmitted(false);
+                                    }}
+                                    className={`min-h-[46px] px-3.5 py-2.5 rounded-lg border-[1.5px] text-left text-sm flex items-start gap-2.5 transition-colors duration-200 ease-out ${canEditQuestion ? 'cursor-pointer' : 'cursor-default'} ${cls}`}
+                                  >
+                                    <span
+                                      className={`w-6 h-6 rounded-md text-xs font-medium flex items-center justify-center shrink-0 ${
+                                        sel
+                                          ? 'border border-[#114b36] text-[#114b36] dark:border-emerald-400 dark:text-emerald-400'
+                                          : 'bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+                                      }`}
+                                    >
+                                      {optionLetters[oIdx] || oIdx + 1}
+                                    </span>
+                                    <span className="leading-relaxed pt-0.5">
+                                      <MathText text={opt} />
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                            {quizSubmitted && (
+                              <AlertBanner
+                                type={isQuestionCorrect ? 'success' : 'error'}
+                                message={
+                                  isQuestionCorrect
+                                    ? q.explanation
+                                    : isEn
+                                      ? 'Incorrect answer. Please choose another option and check again.'
+                                      : 'Đáp án chưa đúng. Em hãy chọn lại đáp án khác rồi kiểm tra lại nhé.'
+                                }
+                              />
+                            )}
+                          </div>
+                        );
+                      })}
+
+                      {quizSubmitted && !quizPassed && (
                         <AlertBanner
-                          type={isQuestionCorrect ? 'success' : 'error'}
+                          type="warning"
                           message={
-                            isQuestionCorrect
-                              ? q.explanation
-                              : isEn
-                                ? 'Incorrect answer. Please choose another option and check again.'
-                                : 'Đáp án chưa đúng. Em hãy chọn lại đáp án khác rồi kiểm tra lại nhé.'
+                            isEn
+                              ? 'Please fix all incorrect answers before continuing to the next step.'
+                              : 'Em cần sửa lại các đáp án sai và kiểm tra đạt 100% thì mới được qua phần tiếp theo.'
                           }
                         />
                       )}
+
+                      <div className="pt-2 flex flex-wrap items-center gap-6">
+                        {(!quizSubmitted || !quizPassed) ? (
+                          <button
+                            type="button"
+                            onClick={checkQuiz}
+                            disabled={Object.keys(quizAnswers).length < lesson.quiz.length}
+                            className={`min-h-[46px] px-7 rounded-lg bg-[#114b36] text-white text-sm sm:text-[15px] font-bold transition-[opacity,background-color] duration-200 ease-out ${
+                              Object.keys(quizAnswers).length < lesson.quiz.length
+                                ? 'opacity-40 cursor-not-allowed'
+                                : 'hover:bg-[#0D3B2A] opacity-100 cursor-pointer'
+                            }`}
+                          >
+                            {quizSubmitted ? (isEn ? 'Check again' : 'Kiểm tra lại') : t('lesson_quiz_check')}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => completeAndAdvance('practice', 'recap')}
+                            className="min-h-[46px] px-7 rounded-lg bg-[#114b36] hover:bg-[#0D3B2A] text-white text-sm sm:text-[15px] font-bold transition-colors duration-200 ease-out cursor-pointer"
+                          >
+                            {isEn ? 'Continue to summary' : 'Sang phần ghi nhớ'}
+                          </button>
+                        )}
+
+                        <button
+                          type="button"
+                          onClick={() => goToStep('game')}
+                          className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 cursor-pointer"
+                        >
+                          {isEn ? 'Back to interactive' : 'Quay lại tương tác'}
+                        </button>
+                      </div>
                     </div>
-                  );
-                })}
+                  </section>
+                </div>
+              )}
 
-                {quizSubmitted && !quizPassed && (
-                  <AlertBanner
-                    type="warning"
-                    message={
-                      isEn
-                        ? 'Please fix all incorrect answers before continuing to the next step.'
-                        : 'Em cần sửa lại các đáp án sai và kiểm tra đạt 100% thì mới được qua phần tiếp theo.'
-                    }
-                  />
-                )}
-
-                {(!quizSubmitted || !quizPassed) && (
-                  <div className="flex justify-end">
-                    <Button variant="primary" size="sm" onClick={checkQuiz} disabled={Object.keys(quizAnswers).length < lesson.quiz.length}>
-                      {quizSubmitted ? (isEn ? 'Check Again' : 'Kiểm tra lại') : t('lesson_quiz_check')}
-                    </Button>
+              {/* STEP 5: GHI NHỚ */}
+              {step === 'recap' && (
+                <div className="space-y-8">
+                  <div className="space-y-2">
+                    <h2 className="text-xl md:text-[24px] font-bold leading-snug text-[var(--text-primary)]">
+                      {t('lesson_recap_title')}
+                    </h2>
+                    <p className="pl-0 sm:pl-4 text-[15px] sm:text-base text-[var(--text-secondary)]">
+                      {isPassing ? t('lesson_recap_pass') : t('lesson_recap_fail')}
+                    </p>
                   </div>
-                )}
-              </div>
 
-              <div className="et-surface rounded-2xl p-4 flex items-center justify-between">
-                <Button variant="ghost" size="sm" onClick={() => setStep('game')}>
-                  <ArrowLeft size={14} /> {STEPS[2].label}
-                </Button>
-                <Button variant="primary" size="sm" disabled={!quizPassed} onClick={() => setStep('recap')}>
-                  {STEPS[4].label} <ArrowRight size={14} />
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* STAGE 5: RECAP */}
-          {step === 'recap' && (
-            <div className="et-surface rounded-2xl p-6 sm:p-8 space-y-6 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-[#114B36]/10 border border-[#114B36]/25 flex items-center justify-center mx-auto text-[#114B36] dark:text-emerald-400">
-                <Trophy size={28} />
-              </div>
-              <div>
-                <h3 className="text-xl font-extrabold">{t('lesson_recap_title')}</h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] mt-1">
-                  {isPassing ? t('lesson_recap_pass') : t('lesson_recap_fail')}
-                </p>
-              </div>
-              <div className="et-well rounded-xl p-4 text-left text-xs sm:text-sm leading-relaxed">
-                <MathText text={lesson.recap} />
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                {[
-                  { lbl: t('lesson_stat_exercise'), val: `${Math.round(gameScore * 100)}%` },
-                  { lbl: t('lesson_stat_quiz'), val: quizSubmitted ? `${Math.round(quizScore * 100)}%` : t('lesson_quiz_unsubmitted') },
-                  { lbl: t('lesson_stat_total'), val: `${Math.round(finalScore * 100)}%` },
-                ].map((st) => (
-                  <div key={st.lbl} className="et-well rounded-xl p-3">
-                    <div className="text-[11px] text-[var(--text-muted)]">{st.lbl}</div>
-                    <div className="font-mono text-base font-bold mt-0.5 text-[#114B36] dark:text-emerald-400">{st.val}</div>
+                  <div className="ml-0 sm:ml-4 bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] rounded-lg px-5 py-4 text-[15px] leading-relaxed text-[var(--text-primary)]">
+                    <MathText text={lesson.recap} />
                   </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between pt-2 border-t border-[var(--border-subtle)]">
-                <Button variant="ghost" size="sm" onClick={() => setStep('practice')}>
-                  <ArrowLeft size={14} /> {STEPS[3].label}
-                </Button>
-                <Button variant={isPassing ? 'primary' : 'accent'} size="md" onClick={finish}>
-                  {isPassing ? t('lesson_cta_pass') : t('lesson_cta_save')}
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
 
-      {/* Deep Forest Green Footer */}
-      <footer className="bg-[#114B36] text-white/90 py-3.5 px-4 sm:px-8 text-xs">
-        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>EasyStudys © {new Date().getFullYear()} — Nền tảng học trực tuyến.</span>
-          <span>
-            Tạo bởi <strong className="text-white">hoaifong</strong> ·{' '}
-            <a href="mailto:hoaifongg@gmail.com" className="underline">
-              hoaifongg@gmail.com
-            </a>
-          </span>
-        </div>
-      </footer>
+                  {lesson.theory?.memorize && (
+                    <div className="space-y-2 pt-4 border-t border-[var(--border-subtle)]">
+                      <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                        {isEn ? 'Key takeaway' : 'Cần nhớ'}
+                      </h3>
+                      <div className="pl-0 sm:pl-4 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                        <MathText text={lesson.theory.memorize} />
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-6 py-5 border-t border-b border-[var(--border-subtle)] pl-0 sm:pl-4">
+                    {[
+                      { lbl: t('lesson_stat_exercise'), val: `${Math.round(gameScore * 100)}%` },
+                      { lbl: t('lesson_stat_quiz'), val: quizSubmitted ? `${Math.round(quizScore * 100)}%` : t('lesson_quiz_unsubmitted') },
+                      { lbl: t('lesson_stat_total'), val: `${Math.round(finalScore * 100)}%` },
+                    ].map((st) => (
+                      <div key={st.lbl}>
+                        <div className="text-xs sm:text-sm text-[var(--text-secondary)]">{st.lbl}</div>
+                        <div className="text-xl sm:text-2xl font-bold tabular-nums text-[var(--text-primary)] mt-1">
+                          {st.val}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-6">
+                    <button
+                      type="button"
+                      onClick={finish}
+                      className="min-h-[46px] px-7 rounded-lg bg-[#114b36] hover:bg-[#0D3B2A] text-white text-sm sm:text-[15px] font-bold transition-colors duration-200 ease-out cursor-pointer"
+                    >
+                      {isPassing ? t('lesson_cta_pass') : t('lesson_cta_save')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => goToStep('practice')}
+                      className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 cursor-pointer"
+                    >
+                      {isEn ? 'Back to practice' : 'Quay lại luyện tập'}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 };

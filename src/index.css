@@ -290,6 +290,46 @@ body {
 .katex { font-size: 1.04em; }
 .katex-display { margin: 0.5rem 0; overflow-x: auto; max-width: 100%; }
 
+/* LessonModal step entrance: 240ms ease-out fade + 8px slide up (no bounce/loop) */
+@keyframes lesson-step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-lesson-step {
+  animation: lesson-step-enter 240ms ease-out both;
+}
+@keyframes lesson-title-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes lesson-title-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.anim-lesson-title {
+  animation: lesson-title-enter 260ms ease-out both;
+}
+.anim-lesson-title-rule {
+  transform-origin: left center;
+  animation: lesson-title-rule 300ms ease-out 80ms both;
+}
+
 /* Real reduced-motion compliance (OS + EasyTin Accessibility Setting) */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
