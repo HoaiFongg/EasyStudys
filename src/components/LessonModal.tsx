@@ -209,23 +209,13 @@ export const LessonModal: React.FC<{
               sound.playClick();
               onClose();
             }}
-            className="group relative inline-flex items-center gap-2 -ml-2 pl-2 pr-3.5 py-1.5 rounded-full border border-[#114b36]/20 dark:border-emerald-400/25 bg-[#f4f7f5] dark:bg-emerald-500/10 text-sm font-semibold text-[#114b36] dark:text-emerald-300 overflow-hidden whitespace-nowrap shrink-0 cursor-pointer transition-[border-color,box-shadow,transform,color] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#114b36] dark:hover:border-emerald-400 hover:text-white dark:hover:text-[#07241a] hover:shadow-[0_8px_22px_-8px_rgba(17,75,54,0.55)] dark:hover:shadow-[0_8px_22px_-8px_rgba(52,211,153,0.45)] active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#114b36]/40 dark:focus-visible:ring-emerald-400/50"
+            className="group inline-flex items-center gap-1.5 text-sm font-medium text-[#114b35] dark:text-emerald-400 underline underline-offset-4 decoration-[#114b35]/50 dark:decoration-emerald-400/50 hover:decoration-[#114b35] dark:hover:decoration-emerald-400 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ease-out motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#114b35]/30 dark:focus-visible:ring-emerald-400/40 rounded"
           >
-            {/* Sliding emerald fill from right to left (matches "back" direction) */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-0 bg-[#114b36] dark:bg-emerald-400 origin-right scale-x-0 will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none"
+            <ArrowLeft
+              size={14}
+              className="transition-transform duration-200 ease-out group-hover:-translate-x-0.5 motion-reduce:transition-none"
             />
-            {/* Circular arrow badge */}
-            <span className="relative z-10 inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#114b36]/10 dark:bg-emerald-400/15 will-change-transform transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-white/20 dark:group-hover:bg-[#07241a]/15 group-hover:-translate-x-0.5 motion-reduce:transition-none">
-              <ArrowLeft
-                size={14}
-                className="will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5 motion-reduce:transition-none"
-              />
-            </span>
-            <span className="relative z-10 tracking-tight will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5 motion-reduce:transition-none">
-              {isEn ? 'Back to lessons' : 'Về danh sách bài'}
-            </span>
+            <span>{isEn ? 'Back to lessons' : 'Về danh sách bài'}</span>
           </button>
 
           <div className="text-xs sm:text-sm text-[var(--text-secondary)] whitespace-nowrap shrink-0 tabular-nums">

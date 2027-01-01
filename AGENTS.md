@@ -62,6 +62,7 @@ Nền tảng học tập đa môn song ngữ VI/EN cho học sinh Việt Nam (t�
 - Màu chủ đạo theo môn: Tin học `#10b981`, Toán `#6366f1`, Tin học Quốc tế IC3 `#0ea5e9`.
 - `filterAndGroupNodes` không được lọc bỏ bài không có `textbook_mapping` (ví dụ IC3) khi chọn SGK.
 - Giữ nguyên tài liệu đặc tả IC3 Exam Prep tại `docs/superpowers/specs/2026-12-21-ic3-exam-prep-design.md` trước khi code chức năng mới.
+- **Bắt buộc tuân thủ** toàn bộ luật thiết kế tại `LUAT_THIET_KE_EasyStudys.md`; nếu yêu cầu mới mâu thuẫn với file luật này thì phải hỏi lại người dùng trước khi làm.
 
 ## 6. Những điều cấm
 - **Không** ghi mật khẩu, token, service role key hoặc API key bí mật vào git/docs/markdown.
