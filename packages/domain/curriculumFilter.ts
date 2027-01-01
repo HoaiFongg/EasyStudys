@@ -172,7 +172,7 @@ const TEMPLATE_LABELS: Record<GameTemplateType, string> = {
   'bug-hunt': 'Tìm & sửa lỗi',
   'boss-quiz': 'Trắc nghiệm củng cố',
   'math-solve': 'Giải toán từng bước',
-  'math-order': 'Sắp xếp thứ tự & chứng minh',
+  'math-order': 'Sắp xếp thứ tự',
 };
 
 const TEMPLATE_LABELS_EN: Record<GameTemplateType, string> = {

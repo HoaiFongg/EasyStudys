@@ -16,12 +16,10 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   activeNav,
   dueCount,
   currentAccount,
-  showNotebookBg = false,
   children,
 }) => {
   return (
     <div className="min-h-screen flex flex-col relative">
-      {showNotebookBg && <div aria-hidden="true" className="home-notebook-bg" />}
       <Header
         activeNav={activeNav}
         dueCount={dueCount}

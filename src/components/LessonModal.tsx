@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CurriculumNode } from '../../packages/domain/types';
 import { getTemplateLabel } from '../../packages/domain/curriculumFilter';
 import { computeLessonScore } from '../../packages/domain/gameEngine';
@@ -7,7 +7,7 @@ import { AlertBanner } from './ui';
 import { MathText } from './MathText';
 import { VisualExampleCard } from './VisualExampleCard';
 import { sound } from '../../packages/game-core/audio';
-import { ArrowLeft, Check, CheckSquare, Square } from 'lucide-react';
+import { ArrowLeft, CheckSquare, Square } from 'lucide-react';
 import { SortDragGame } from '../games/SortDragGame';
 import { BlockMazeGame } from '../games/BlockMazeGame';
 import { LogicPuzzleGame } from '../games/LogicPuzzleGame';
@@ -51,6 +51,7 @@ export const LessonModal: React.FC<{
 
   const [step, setStep] = useState<Step>('hook');
   const [completedSteps, setCompletedSteps] = useState<Partial<Record<Step, boolean>>>({});
+  const [visitedSteps, setVisitedSteps] = useState<Partial<Record<Step, boolean>>>({ hook: true });
   const [unlockedMaxIdx, setUnlockedMaxIdx] = useState(0);
   const [hookAnswer, setHookAnswer] = useState('');
   const [submittedHookAnswer, setSubmittedHookAnswer] = useState<string | null>(null);
@@ -73,6 +74,32 @@ export const LessonModal: React.FC<{
   );
   const finalScore = computeLessonScore(gameScore, quizScore, quizSubmitted, lesson.quiz.length > 0);
   const isPassing = finalScore >= 0.8;
+
+  // Smoothly count up recap score from 0 -> finalScore in ~600ms
+  const [displayScorePct, setDisplayScorePct] = useState(0);
+  useEffect(() => {
+    if (step !== 'recap') return;
+    const target = Math.round(finalScore * 100);
+    const reduced =
+      typeof window !== 'undefined' &&
+      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+        document.documentElement.dataset.reducedMotion === 'true');
+    if (reduced || target === 0) {
+      setDisplayScorePct(target);
+      return;
+    }
+    let rafId = 0;
+    const start = performance.now();
+    const duration = 600;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayScorePct(Math.round(eased * target));
+      if (t < 1) rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [step, finalScore]);
   const labSteps = lesson.practice?.mission?.steps || [];
   const labPct = labSteps.length
     ? Math.round((Object.values(labDone).filter(Boolean).length / labSteps.length) * 100)
@@ -85,15 +112,19 @@ export const LessonModal: React.FC<{
 
   const goToStep = (next: Step) => {
     sound.playClick();
+    setVisitedSteps((prev) => ({ ...prev, [next]: true }));
     setStep(next);
     if (asPage && typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
 
-  const completeAndAdvance = (current: Step, next: Step) => {
+  const completeAndAdvance = (current: Step, next: Step, markDone = true) => {
     sound.playClick();
-    setCompletedSteps((prev) => ({ ...prev, [current]: true }));
+    if (markDone) {
+      setCompletedSteps((prev) => ({ ...prev, [current]: true }));
+    }
+    setVisitedSteps((prev) => ({ ...prev, [current]: true, [next]: true }));
     const nextIdx = STEP_ORDER.indexOf(next);
     setUnlockedMaxIdx((prev) => Math.max(prev, nextIdx));
     setStep(next);
@@ -106,11 +137,12 @@ export const LessonModal: React.FC<{
     const trimmed = hookAnswer.trim();
     if (!trimmed) return;
     setSubmittedHookAnswer(trimmed);
-    completeAndAdvance('hook', 'theory');
+    completeAndAdvance('hook', 'theory', true);
   };
 
   const handleSkipHook = () => {
-    completeAndAdvance('hook', 'theory');
+    // Skipped hook is visited, NOT truly completed
+    completeAndAdvance('hook', 'theory', false);
   };
 
   const checkQuiz = () => {
@@ -223,14 +255,15 @@ export const LessonModal: React.FC<{
             : 'flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden'
         }
       >
-        {/* Left Sidebar Navigation with Sliding Active Pill */}
+        {/* Left Sidebar Navigation: full-height background + sticky 5-step menu */}
         <aside
           className={
             asPage
-              ? 'sticky top-[59px] z-20 shrink-0 md:w-[252px] md:self-start md:min-h-[calc(100vh-59px)] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-8 overflow-x-auto md:overflow-visible'
+              ? 'sticky top-[59px] z-20 md:static md:top-auto shrink-0 md:w-[252px] md:self-stretch border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-0 overflow-x-auto md:overflow-visible'
               : 'shrink-0 md:w-[252px] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-8 overflow-x-auto md:overflow-y-auto'
           }
         >
+          <div className={asPage ? 'md:sticky md:top-[59px] md:py-8' : ''}>
           <nav
             className="relative flex md:flex-col gap-1.5 min-w-max md:min-w-0"
             aria-label={isEn ? 'Lesson steps' : 'Các bước bài học'}
@@ -245,6 +278,7 @@ export const LessonModal: React.FC<{
             {STEPS.map((s, i) => {
               const active = step === s.id;
               const done = Boolean(completedSteps[s.id]);
+              const visitedOnly = Boolean(visitedSteps[s.id]) && !done && !active;
               const unlocked = isStepUnlocked(i, s.id);
 
               return (
@@ -268,12 +302,30 @@ export const LessonModal: React.FC<{
                     {s.index}. {s.label}
                   </span>
                   {done && !active && (
-                    <Check size={14} className="text-[#114b36] dark:text-emerald-400 shrink-0" aria-label={isEn ? 'Completed' : 'Đã xong'} />
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="w-3.5 h-3.5 shrink-0 text-[#114b36] dark:text-emerald-400 anim-check-draw"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-label={isEn ? 'Completed' : 'Đã xong'}
+                    >
+                      <polyline points="3 8.5 6.5 12 13 4.5" />
+                    </svg>
+                  )}
+                  {visitedOnly && (
+                    <span
+                      className="w-2 h-2 rounded-full bg-[#114b36]/35 dark:bg-emerald-400/45 shrink-0"
+                      aria-label={isEn ? 'Visited, not completed' : 'Đã xem, chưa hoàn thành'}
+                    />
                   )}
                 </button>
               );
             })}
           </nav>
+          </div>
         </aside>
 
         {/* Right Full-Width Content Panel: pinned title + natural page scroll when asPage */}
@@ -462,7 +514,11 @@ export const LessonModal: React.FC<{
                               {revealed && (
                                 <div className="anim-lesson-step pl-4 border-l-2 border-[var(--border-strong)] space-y-2 py-1">
                                   {ex.steps.map((st, sIdx) => (
-                                    <div key={sIdx} className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)]">
+                                    <div
+                                      key={sIdx}
+                                      className="text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] anim-lesson-step"
+                                      style={{ animationDelay: `${sIdx * 90}ms` }}
+                                    >
                                       <span className="mr-1.5 text-[var(--text-primary)]">{sIdx + 1}.</span>
                                       <MathText text={st} />
                                     </div>
@@ -533,7 +589,7 @@ export const LessonModal: React.FC<{
                   <div className="pt-6 border-t border-[var(--border-subtle)] flex flex-wrap items-center gap-6">
                     <button
                       type="button"
-                      onClick={() => completeAndAdvance('game', 'practice')}
+                      onClick={() => completeAndAdvance('game', 'practice', gameScore > 0)}
                       className="min-h-[46px] px-7 rounded-lg bg-[#114b36] hover:bg-[#0D3B2A] text-white text-sm sm:text-[15px] font-bold transition-colors duration-200 ease-out cursor-pointer"
                     >
                       {isEn ? 'Continue to practice' : 'Sang phần luyện tập'}
@@ -675,7 +731,7 @@ export const LessonModal: React.FC<{
                                       setQuizAnswers((p) => ({ ...p, [qIdx]: oIdx }));
                                       if (quizSubmitted) setQuizSubmitted(false);
                                     }}
-                                    className={`min-h-[46px] px-3.5 py-2.5 rounded-lg border-[1.5px] text-left text-sm flex items-start gap-2.5 transition-colors duration-200 ease-out ${canEditQuestion ? 'cursor-pointer' : 'cursor-default'} ${cls}`}
+                                    className={`min-h-[46px] px-3.5 py-2.5 rounded-lg border-[1.5px] text-left text-sm flex items-start gap-2.5 transition-[color,background-color,border-color] duration-[180ms] ease-out ${canEditQuestion ? 'cursor-pointer' : 'cursor-default'} ${quizSubmitted && !isQuestionCorrect && sel ? 'anim-shake-once' : ''} ${cls}`}
                                   >
                                     <span
                                       className={`w-6 h-6 rounded-md text-xs font-medium flex items-center justify-center shrink-0 ${
@@ -694,16 +750,18 @@ export const LessonModal: React.FC<{
                               })}
                             </div>
                             {quizSubmitted && (
-                              <AlertBanner
-                                type={isQuestionCorrect ? 'success' : 'error'}
-                                message={
-                                  isQuestionCorrect
-                                    ? q.explanation
-                                    : isEn
-                                      ? 'Incorrect answer. Please choose another option and check again.'
-                                      : 'Đáp án chưa đúng. Em hãy chọn lại đáp án khác rồi kiểm tra lại nhé.'
-                                }
-                              />
+                              <div className="anim-reveal-down">
+                                <AlertBanner
+                                  type={isQuestionCorrect ? 'success' : 'error'}
+                                  message={
+                                    isQuestionCorrect
+                                      ? q.explanation
+                                      : isEn
+                                        ? 'Incorrect answer. Please choose another option and check again.'
+                                        : 'Đáp án chưa đúng. Em hãy chọn lại đáp án khác rồi kiểm tra lại nhé.'
+                                  }
+                                />
+                              </div>
                             )}
                           </div>
                         );
@@ -788,7 +846,7 @@ export const LessonModal: React.FC<{
                     {[
                       { lbl: t('lesson_stat_exercise'), val: `${Math.round(gameScore * 100)}%` },
                       { lbl: t('lesson_stat_quiz'), val: quizSubmitted ? `${Math.round(quizScore * 100)}%` : t('lesson_quiz_unsubmitted') },
-                      { lbl: t('lesson_stat_total'), val: `${Math.round(finalScore * 100)}%` },
+                      { lbl: t('lesson_stat_total'), val: `${displayScorePct}%` },
                     ].map((st) => (
                       <div key={st.lbl}>
                         <div className="text-xs sm:text-sm text-[var(--text-secondary)]">{st.lbl}</div>

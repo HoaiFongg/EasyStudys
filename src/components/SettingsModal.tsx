@@ -451,7 +451,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       icon={<Settings size={18} />}
       onClose={onClose}
       maxWidthClass="max-w-4xl"
-      footer={<><span className="text-xs text-[var(--text-muted)]">EasyLearn © 2026</span><Button variant="primary" size="sm" onClick={onClose}>{t('btn_save_settings')}</Button></>}
+      footer={<><span className="text-xs text-[var(--text-muted)]" /><Button variant="primary" size="sm" onClick={onClose}>{t('btn_save_settings')}</Button></>}
     >
       {settingsBody}
     </ModalShell>

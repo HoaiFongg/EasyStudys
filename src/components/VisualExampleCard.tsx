@@ -1,7 +1,6 @@
 import React from 'react';
 import { VisualDiagramSpec } from '../../packages/domain/types';
 import { useI18n } from '../i18nContext';
-import { Eye } from 'lucide-react';
 import { MathText } from './MathText';
 
 interface VisualExampleCardProps {
@@ -9,7 +8,7 @@ interface VisualExampleCardProps {
 }
 
 export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) => {
-  const { t, language } = useI18n();
+  const { language } = useI18n();
   const isEn = language === 'en';
   const { kind, caption, data } = visual;
 
@@ -20,7 +19,12 @@ export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) 
         const max = Number(data.max ?? 10);
         const step = Math.max(1, Number(data.step ?? 1));
         const span = Math.max(1, max - min);
-        const highlights = (data.highlights as Array<{ x: number; label?: string; color?: string }>) || [];
+        const rawHighlights = (data.highlights as Array<{ x: number; label?: string; color?: string }>) || [];
+        const rawPoints = (data.points as Array<{ value: number; label?: string; color?: string }>) || [];
+        const points: Array<{ x: number; label?: string; color?: string }> = [
+          ...rawHighlights,
+          ...rawPoints.map((p) => ({ x: p.value, label: p.label ?? String(p.value), color: p.color })),
+        ];
         const jump = data.jump as { from: number; to: number; label?: string } | undefined;
         const toPx = (v: number) => 36 + ((v - min) / span) * 348;
 
@@ -63,14 +67,18 @@ export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) 
                 </text>
               </g>
             )}
-            {highlights.map((h, i) => {
+            {points.map((h, i) => {
               const cx = toPx(h.x);
-              const color = h.color || '#10b981';
+              const color = h.color || '#114b36';
               return (
-                <g key={i}>
+                <g
+                  key={`${h.x}-${i}`}
+                  className="anim-nl-point"
+                  style={{ animationDelay: `${i * 120}ms`, transformOrigin: `${cx}px 68px` }}
+                >
                   <circle cx={cx} cy="68" r="6" fill={color} />
                   {h.label && (
-                    <text x={cx} y="54" textAnchor="middle" fontSize="11" fontWeight="700" fill={color}>
+                    <text x={cx} y="52" textAnchor="middle" fontSize="11" fontWeight="700" fill={color}>
                       {h.label}
                     </text>
                   )}
@@ -273,9 +281,6 @@ export const VisualExampleCard: React.FC<VisualExampleCardProps> = ({ visual }) 
 
   return (
     <div className="et-well rounded-xl p-4 space-y-2 border border-[var(--accent-border)]">
-      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--accent)]">
-        <Eye size={13} /> {t('visual_diagram_title')}
-      </div>
       <div className="py-1">{renderSvg()}</div>
       {caption && (
         <div className="text-xs text-center text-[var(--text-secondary)]">

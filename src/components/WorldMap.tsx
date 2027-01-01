@@ -124,10 +124,24 @@ export const WorldMap: React.FC<WorldMapProps> = ({
     [nodes, selectedGrade]
   );
 
+  const isMath6 = isMath && selectedGrade === 6;
+
   const { filteredNodes, groupedNodes } = useMemo(
     () => filterAndGroupNodes(nodes, selectedGrade, effectiveBook, searchQuery),
     [nodes, selectedGrade, effectiveBook, searchQuery]
   );
+
+  // For Math 6, display lessons strictly in continuous unlock order 1 -> 43 without breaking saved mastery IDs
+  const orderedGroups = useMemo(() => {
+    if (!isMath6) return groupedNodes;
+    const sequential = [...filteredNodes].sort((a, b) => {
+      const idxA = gradeNodes.findIndex((n) => n.id === a.id);
+      const idxB = gradeNodes.findIndex((n) => n.id === b.id);
+      return idxA - idxB;
+    });
+    if (sequential.length === 0) return [];
+    return [{ domain: isEn ? 'Grade 6 Mathematics Roadmap' : 'Lộ trình Toán lớp 6 (Bài 1 → 43)', items: sequential }];
+  }, [isMath6, groupedNodes, filteredNodes, gradeNodes, isEn]);
 
   const completedInGrade = gradeNodes.filter((n) => mastery[n.id]?.isCompleted).length;
   const pctInGrade = gradeNodes.length > 0 ? Math.round((completedInGrade / gradeNodes.length) * 100) : 0;
@@ -336,9 +350,9 @@ export const WorldMap: React.FC<WorldMapProps> = ({
               </p>
             )}
 
-            {groupedNodes.length > 0 ? (
+            {orderedGroups.length > 0 ? (
               <div className="space-y-10">
-                {groupedNodes.map((group) => (
+                {orderedGroups.map((group) => (
                   <section key={group.domain} className="space-y-3">
                     <h3 className="text-lg sm:text-xl font-bold text-[#114B36] dark:text-emerald-400">
                       {group.domain}
@@ -399,11 +413,11 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                               {locked ? (
                                 <Lock
                                   size={16}
-                                  className="text-[var(--text-secondary)]"
+                                  className="text-[var(--text-secondary)] transition-transform duration-200 ease-out"
                                   aria-label={isEn ? 'Locked' : 'Chưa mở'}
                                 />
                               ) : isCurrent ? (
-                                <span className="text-xs sm:text-sm font-semibold text-[#114B36] dark:text-emerald-400 inline-flex items-center gap-1">
+                                <span className="text-xs sm:text-sm font-semibold text-[#114B36] dark:text-emerald-400 inline-flex items-center gap-1 anim-fade-up">
                                   <span className="hidden sm:inline">{isEn ? 'Open' : 'Đang học'}</span>
                                   <ArrowRight size={15} />
                                 </span>
@@ -537,7 +551,8 @@ export const WorldMap: React.FC<WorldMapProps> = ({
               </div>
             )}
 
-            {/* Minimal subject-specific technical SVG motif */}
+            {/* Minimal subject-specific technical SVG motif (hidden for Math 6 per request) */}
+            {!isMath6 && (
             <div className="pt-6 border-t border-[var(--border-subtle)]" aria-hidden="true">
               {isInformatics ? (
                 <svg viewBox="0 0 260 156" className="w-full h-auto text-[#114B36] dark:text-emerald-400" fill="none">
@@ -585,6 +600,7 @@ export const WorldMap: React.FC<WorldMapProps> = ({
                 </div>
               )}
             </div>
+            )}
           </aside>
         </div>
       )}

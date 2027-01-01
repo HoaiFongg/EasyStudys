@@ -104,11 +104,11 @@ export const MathOrderGame: React.FC<MathOrderProps> = ({ config, onComplete }) 
           return (
             <div
               key={item.id}
-              className={`rounded-xl border p-3 flex items-center justify-between gap-3 transition-colors ${
+              className={`rounded-xl border p-3 flex items-center justify-between gap-3 transition-[transform,border-color,background-color] duration-200 ease-out ${
                 isMatch
-                  ? 'border-emerald-500/60 bg-emerald-500/10'
+                  ? 'border-emerald-600 bg-emerald-500/10'
                   : isWrong
-                  ? 'border-rose-500/60 bg-rose-500/10'
+                  ? 'border-rose-500/60 bg-rose-500/10 anim-shake-once'
                   : 'bg-[var(--bg-surface)] border-[var(--border-subtle)]'
               }`}
             >
