@@ -7,7 +7,7 @@ import { AlertBanner } from './ui';
 import { MathText } from './MathText';
 import { VisualExampleCard } from './VisualExampleCard';
 import { sound } from '../../packages/game-core/audio';
-import { Check, CheckSquare, Square } from 'lucide-react';
+import { ArrowLeft, Check, CheckSquare, Square } from 'lucide-react';
 import { SortDragGame } from '../games/SortDragGame';
 import { BlockMazeGame } from '../games/BlockMazeGame';
 import { LogicPuzzleGame } from '../games/LogicPuzzleGame';
@@ -34,9 +34,10 @@ function formatLessonHeading(node: CurriculumNode, isEn: boolean): string {
 
 export const LessonModal: React.FC<{
   node: CurriculumNode;
+  asPage?: boolean;
   onClose: () => void;
   onFinishLesson: (score: number) => void;
-}> = ({ node, onClose, onFinishLesson }) => {
+}> = ({ node, asPage = false, onClose, onFinishLesson }) => {
   const { t, language } = useI18n();
   const isEn = language === 'en';
 
@@ -85,6 +86,9 @@ export const LessonModal: React.FC<{
   const goToStep = (next: Step) => {
     sound.playClick();
     setStep(next);
+    if (asPage && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
   const completeAndAdvance = (current: Step, next: Step) => {
@@ -93,6 +97,9 @@ export const LessonModal: React.FC<{
     const nextIdx = STEP_ORDER.indexOf(next);
     setUnlockedMaxIdx((prev) => Math.max(prev, nextIdx));
     setStep(next);
+    if (asPage && typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
   const handleSubmitHook = () => {
@@ -148,9 +155,21 @@ export const LessonModal: React.FC<{
   const canSubmitHook = hookAnswer.trim().length > 0;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[var(--bg-surface)] text-[var(--text-primary)] flex flex-col overflow-hidden">
+    <div
+      className={
+        asPage
+          ? 'min-h-screen w-full bg-[var(--bg-surface)] text-[var(--text-primary)] flex flex-col'
+          : 'fixed inset-0 z-50 bg-[var(--bg-surface)] text-[var(--text-primary)] flex flex-col overflow-hidden'
+      }
+    >
       {/* Minimal Top Bar + Smooth Progress Line */}
-      <header className="shrink-0 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]">
+      <header
+        className={
+          asPage
+            ? 'sticky top-0 z-30 shrink-0 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]'
+            : 'shrink-0 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)]'
+        }
+      >
         <div className="h-14 px-5 sm:px-8 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -158,9 +177,23 @@ export const LessonModal: React.FC<{
               sound.playClick();
               onClose();
             }}
-            className="text-sm font-medium text-[#114b36] dark:text-emerald-400 underline underline-offset-4 decoration-[#114b36]/50 dark:decoration-emerald-400/50 hover:decoration-[#114b36] dark:hover:decoration-emerald-400 whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-200 ease-out"
+            className="group relative inline-flex items-center gap-2 -ml-2 pl-2 pr-3.5 py-1.5 rounded-full border border-[#114b36]/20 dark:border-emerald-400/25 bg-[#f4f7f5] dark:bg-emerald-500/10 text-sm font-semibold text-[#114b36] dark:text-emerald-300 overflow-hidden whitespace-nowrap shrink-0 cursor-pointer transition-[border-color,box-shadow,transform,color] duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-[#114b36] dark:hover:border-emerald-400 hover:text-white dark:hover:text-[#07241a] hover:shadow-[0_8px_22px_-8px_rgba(17,75,54,0.55)] dark:hover:shadow-[0_8px_22px_-8px_rgba(52,211,153,0.45)] active:scale-[0.96] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#114b36]/40 dark:focus-visible:ring-emerald-400/50"
           >
-            {isEn ? 'Back to lessons' : 'Về danh sách bài'}
+            {/* Sliding emerald fill from right to left (matches "back" direction) */}
+            <span
+              aria-hidden="true"
+              className="absolute inset-0 bg-[#114b36] dark:bg-emerald-400 origin-right scale-x-0 will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100 motion-reduce:transition-none"
+            />
+            {/* Circular arrow badge */}
+            <span className="relative z-10 inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#114b36]/10 dark:bg-emerald-400/15 will-change-transform transition-all duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-white/20 dark:group-hover:bg-[#07241a]/15 group-hover:-translate-x-0.5 motion-reduce:transition-none">
+              <ArrowLeft
+                size={14}
+                className="will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5 motion-reduce:transition-none"
+              />
+            </span>
+            <span className="relative z-10 tracking-tight will-change-transform transition-transform duration-[380ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-x-0.5 motion-reduce:transition-none">
+              {isEn ? 'Back to lessons' : 'Về danh sách bài'}
+            </span>
           </button>
 
           <div className="text-xs sm:text-sm text-[var(--text-secondary)] whitespace-nowrap shrink-0 tabular-nums">
@@ -176,16 +209,28 @@ export const LessonModal: React.FC<{
           aria-label={isEn ? 'Lesson progress' : 'Tiến độ bài học'}
         >
           <div
-            className="h-full bg-[#114b36] dark:bg-emerald-400 transition-[width] duration-[260ms] ease-out motion-reduce:transition-none"
+            className="h-full bg-[#114b36] dark:bg-emerald-400 transition-[width] duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </header>
 
       {/* Main Split Body */}
-      <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
+      <div
+        className={
+          asPage
+            ? 'flex-1 flex flex-col md:flex-row'
+            : 'flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden'
+        }
+      >
         {/* Left Sidebar Navigation with Sliding Active Pill */}
-        <aside className="shrink-0 md:w-[252px] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-8 overflow-x-auto md:overflow-y-auto">
+        <aside
+          className={
+            asPage
+              ? 'sticky top-[59px] z-20 shrink-0 md:w-[252px] md:self-start md:min-h-[calc(100vh-59px)] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-8 overflow-x-auto md:overflow-visible'
+              : 'shrink-0 md:w-[252px] border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[#f4f7f5] dark:bg-[var(--bg-subtle)] px-3 py-3 md:px-4 md:py-8 overflow-x-auto md:overflow-y-auto'
+          }
+        >
           <nav
             className="relative flex md:flex-col gap-1.5 min-w-max md:min-w-0"
             aria-label={isEn ? 'Lesson steps' : 'Các bước bài học'}
@@ -231,8 +276,14 @@ export const LessonModal: React.FC<{
           </nav>
         </aside>
 
-        {/* Right Full-Width Content Panel: pinned title + scrollable body */}
-        <main className="flex-1 flex flex-col min-h-0 bg-[var(--bg-surface)]">
+        {/* Right Full-Width Content Panel: pinned title + natural page scroll when asPage */}
+        <main
+          className={
+            asPage
+              ? 'flex-1 flex flex-col min-w-0 bg-[var(--bg-surface)]'
+              : 'flex-1 flex flex-col min-h-0 bg-[var(--bg-surface)]'
+          }
+        >
           {/* Pinned prominent lesson title (animates once on lesson open; never moves on step change) */}
           <div className="shrink-0 bg-[var(--bg-surface)] border-b border-[var(--border-subtle)] px-6 sm:px-10 lg:px-14 pt-7 pb-5">
             <h1 className="anim-lesson-title text-[28px] md:text-[40px] font-extrabold tracking-tight leading-[1.15] text-[#114b36] dark:text-emerald-400">
@@ -244,8 +295,14 @@ export const LessonModal: React.FC<{
             />
           </div>
 
-          {/* Scrollable step content */}
-          <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-7 sm:py-9">
+          {/* Step content */}
+          <div
+            className={
+              asPage
+                ? 'flex-1 px-6 sm:px-10 lg:px-14 py-7 sm:py-9'
+                : 'flex-1 overflow-y-auto px-6 sm:px-10 lg:px-14 py-7 sm:py-9'
+            }
+          >
             <div key={step} className="w-full anim-lesson-step">
               {/* STEP 1: KHỞI ĐỘNG */}
               {step === 'hook' && (

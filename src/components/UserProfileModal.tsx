@@ -11,6 +11,7 @@ import { User, Edit3, Key, LogOut, Users, Award, ShieldCheck, Activity, School }
 
 interface UserProfileModalProps {
   account: UserAccount;
+  asPage?: boolean;
   onClose: () => void;
   onLogout: () => void;
   onSwitchAccount: () => void;
@@ -19,6 +20,7 @@ interface UserProfileModalProps {
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   account,
+  asPage = false,
   onClose,
   onLogout,
   onSwitchAccount,
@@ -186,14 +188,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
     }
   };
 
-  return (
-    <ModalShell
-      title={`${isEn ? 'Profile' : 'Hồ sơ'} · ${account.fullName}`}
-      subtitle={`@${account.username}${isAdmin ? ' · ADMIN' : ''}`}
-      icon={<User size={18} />}
-      onClose={onClose}
-      maxWidthClass={showAdminPanel || showClassmates ? 'max-w-3xl' : 'max-w-xl'}
-    >
+  const profileBody = (
       <div className="p-5 overflow-y-auto flex-1 space-y-4">
         {alert && <AlertBanner type={alert.type} message={alert.msg} />}
         {showClassmates && useSupabase ? (
@@ -548,6 +543,40 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
           </form>
         )}
       </div>
+  );
+
+  if (asPage) {
+    return (
+      <div className="max-w-3xl mx-auto w-full anim-fade-up pb-8">
+        <div className="et-surface rounded-2xl overflow-hidden flex flex-col">
+          <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <User size={18} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold truncate">
+                {`${isEn ? 'Profile' : 'Hồ sơ'} · ${account.fullName}`}
+              </h1>
+              <p className="text-xs text-[var(--text-muted)] truncate">
+                {`@${account.username}${isAdmin ? ' · ADMIN' : ''}`}
+              </p>
+            </div>
+          </div>
+          {profileBody}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ModalShell
+      title={`${isEn ? 'Profile' : 'Hồ sơ'} · ${account.fullName}`}
+      subtitle={`@${account.username}${isAdmin ? ' · ADMIN' : ''}`}
+      icon={<User size={18} />}
+      onClose={onClose}
+      maxWidthClass={showAdminPanel || showClassmates ? 'max-w-3xl' : 'max-w-xl'}
+    >
+      {profileBody}
     </ModalShell>
   );
 };

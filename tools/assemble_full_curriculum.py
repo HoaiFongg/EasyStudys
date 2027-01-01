@@ -235,7 +235,9 @@ map_md.append("```\n\n")
 map_md.append("---\n")
 map_md.append("> **Kết luận:** Bản đồ chương trình học EasyTin hoàn tất 100% việc chuẩn hóa, phân loại và đối chiếu 137 bài học chi tiết, bảo đảm phủ trọn vẹn cả 3 bộ sách giáo khoa GDPT 2018 mà không bỏ sót bất kỳ một bài học hay chủ đề nào.\n")
 
-map_path = os.path.join(workspace_root, "01b-curriculum-map.md")
+archive_dir = os.path.join(workspace_root, "docs", "archive")
+os.makedirs(archive_dir, exist_ok=True)
+map_path = os.path.join(archive_dir, "01b-curriculum-map.md")
 with open(map_path, "w", encoding="utf-8") as f:
     f.write("\n".join(map_md))
 print(f"Đã lưu thành công: {map_path}")

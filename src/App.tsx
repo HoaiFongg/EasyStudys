@@ -1,6 +1,13 @@
-import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import initialInformaticsData from './data/informatics.curriculum.json';
-import { CurriculumNode, CurriculumWorld, Grade, SubjectId, UserAccount, UserProgressState } from '../packages/domain/types';
+import {
+  CurriculumNode,
+  CurriculumWorld,
+  Grade,
+  SubjectId,
+  UserAccount,
+  UserProgressState,
+} from '../packages/domain/types';
 import {
   clampGradeForSubject,
   inferSubjectFromNodeId,
@@ -15,46 +22,27 @@ import { getSupabaseClient } from './lib/supabase';
 import { useBroadcastPresence } from './lib/presence';
 import { LeitnerManager } from '../packages/domain/mastery';
 import { computeUpdatedStreak, getTodayIsoDate } from '../packages/domain/streak';
-import { AppRouteView, Header } from './components/Header';
-import { HomeHub } from './components/HomeHub';
-import { WorldMap } from './components/WorldMap';
-import { PageLoader } from './components/ui';
-import { LessonModal } from './components/LessonModal';
-import { LeitnerReviewModal } from './components/LeitnerReviewModal';
-import { AuthModal } from './components/AuthModal';
-import { UserProfileModal } from './components/UserProfileModal';
-import { SettingsModal, SettingsTabId } from './components/SettingsModal';
-
-const Geometry3DLab = lazy(() => import('./components/Geometry3DLab').then((m) => ({ default: m.Geometry3DLab })));
-const ClassroomView = lazy(() => import('./components/ClassroomView'));
-const AboutPage = lazy(() => import('./components/AboutPage'));
-const AdminDashboard = lazy(() => import('./components/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
-
-const VIEW_TO_PATH: Record<AppRouteView, string> = {
-  home: '/',
-  curriculum: '/mon-hoc',
-  geometry3d: '/mon-hoc/toan/hinh-hoc-3d',
-  classroom: '/lop-hoc',
-  about: '/gioi-thieu',
-  auth: '/dang-nhap',
-  admin: '/admin',
-};
-
-function pathToView(pathname: string, search: string): { view: AppRouteView; authTab?: 'login' | 'register' } {
-  if (new URLSearchParams(search).get('class')) return { view: 'classroom' };
-  const p = pathname.replace(/\/+$/, '') || '/';
-  if (p === '/mon-hoc/toan/hinh-hoc-3d') return { view: 'geometry3d' };
-  if (p.startsWith('/mon-hoc')) return { view: 'curriculum' };
-  if (p.startsWith('/lop-hoc')) return { view: 'classroom' };
-  if (p.startsWith('/gioi-thieu')) return { view: 'about' };
-  if (p.startsWith('/dang-ky')) return { view: 'auth', authTab: 'register' };
-  if (p.startsWith('/dang-nhap')) return { view: 'auth', authTab: 'login' };
-  if (p.startsWith('/admin')) return { view: 'admin' };
-  return { view: 'home' };
-}
 import { PreferencesManager } from '../packages/domain/preferences';
 import { TextbookFilterId } from '../packages/domain/curriculumFilter';
 import { useI18n } from './i18nContext';
+import { RouterProvider, useRouter } from './router/RouterContext';
+import { getActiveNavKey } from './router/routes';
+import { MainLayout } from './layouts/MainLayout';
+import { PageLoader } from './components/ui';
+import { HomePage } from './pages/HomePage';
+import { CourseDetailPage } from './pages/CourseDetailPage';
+import { LessonPage } from './pages/LessonPage';
+import { ProgressPage } from './pages/ProgressPage';
+import { AuthPage } from './pages/AuthPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { SettingsPage } from './pages/SettingsPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { getCourseSlug } from './router/courses';
+
+const Geometry3DPage = lazy(() => import('./pages/Geometry3DPage'));
+const ClassroomPage = lazy(() => import('./pages/ClassroomPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
 
 function withUpdatedStreak(state: UserProgressState): UserProgressState {
   const today = getTodayIsoDate();
@@ -72,51 +60,25 @@ const DEFAULT_INFORMATICS: SubjectCurriculum = {
   nodes: (initialInformaticsData.nodes as CurriculumNode[]).map((n) => ({ ...n, subject: 'informatics' })),
 };
 
-export const App: React.FC = () => {
-  const { t, language } = useI18n();
+const ALL_SUBJECTS: SubjectId[] = ['informatics', 'math', 'intl-informatics'];
+
+const AppShell: React.FC = () => {
+  const { language } = useI18n();
+  const { route, navigate } = useRouter();
+
   const [pendingInviteCode, setPendingInviteCode] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
     const code = new URLSearchParams(window.location.search).get('class');
     return code ? code.trim().toLowerCase() : null;
   });
-  const [currentView, setCurrentView] = useState<AppRouteView>(() =>
-    typeof window !== 'undefined' ? pathToView(window.location.pathname, window.location.search).view : 'home'
-  );
-  const [authInitialTab, setAuthInitialTab] = useState<'register' | 'login' | 'accounts'>(() =>
-    typeof window !== 'undefined' && window.location.pathname.startsWith('/dang-ky') ? 'register' : 'login'
-  );
 
-  const navigateTo = (view: AppRouteView, options?: { authTab?: 'login' | 'register' | 'accounts' }) => {
-    if (options?.authTab) setAuthInitialTab(options.authTab);
-    setCurrentView(view);
-    if (typeof window !== 'undefined') {
-      const targetPath =
-        view === 'auth' && options?.authTab === 'register' ? '/dang-ky' : VIEW_TO_PATH[view];
-      const nextUrl = new URL(window.location.href);
-      nextUrl.pathname = targetPath;
-      if (view !== 'classroom') nextUrl.searchParams.delete('class');
-      if (window.location.pathname !== nextUrl.pathname || window.location.search !== nextUrl.search) {
-        window.history.pushState({}, '', nextUrl.toString());
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  };
-
-  useEffect(() => {
-    const onPopState = () => {
-      const parsed = pathToView(window.location.pathname, window.location.search);
-      if (parsed.authTab) setAuthInitialTab(parsed.authTab);
-      setCurrentView(parsed.view);
-    };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
   const [currentAccount, setCurrentAccount] = useState<UserAccount | null>(() => {
     if (SupabaseBackend.isEnabled()) return null;
     return AccountManager.getActiveAccount();
   });
   const isAdmin = AccountManager.isAdmin(currentAccount);
   useBroadcastPresence(SupabaseBackend.isEnabled() ? currentAccount?.id : null);
+
   const [progress, setProgress] = useState<UserProgressState>(() => {
     if (SupabaseBackend.isEnabled()) {
       return withUpdatedStreak(LocalStorageAdapter.loadProgress());
@@ -131,6 +93,7 @@ export const App: React.FC = () => {
       : progress.selectedSubject === 'intl-informatics'
         ? 'intl-informatics'
         : 'informatics';
+
   const [curriculaMap, setCurriculaMap] = useState<Partial<Record<SubjectId, SubjectCurriculum>>>({
     informatics: DEFAULT_INFORMATICS,
   });
@@ -138,61 +101,65 @@ export const App: React.FC = () => {
   const [loadingSubject, setLoadingSubject] = useState(false);
   const loadSeqRef = useRef(0);
 
-  const [activeNode, setActiveNode] = useState<CurriculumNode | null>(null);
-  const [showReview, setShowReview] = useState(false);
-  const [showProfile, setShowProfile] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTabId>('language');
   const [selectedBook, setSelectedBook] = useState<TextbookFilterId>(
     () => PreferencesManager.getPreferences().selectedTextbook
   );
-
-  const openAuthPage = (tab: 'register' | 'login' | 'accounts' = 'login') => {
-    navigateTo('auth', { authTab: tab });
-  };
-
-  const openSettingsModal = (tab: SettingsTabId = 'language') => {
-    setSettingsInitialTab(tab);
-    setShowSettings(true);
-  };
 
   const handleSelectBook = (book: TextbookFilterId) => {
     const next = PreferencesManager.setSelectedTextbook(book);
     setSelectedBook(next.selectedTextbook);
   };
 
+  const ensureSubjectLoaded = useCallback(
+    (subject: SubjectId) => {
+      if (curriculaMap[subject]) return;
+      const seq = ++loadSeqRef.current;
+      setLoadingSubject(true);
+      loadSubjectCurriculum(subject)
+        .then((loaded) => {
+          setCurriculaMap((prev) => ({ ...prev, [subject]: loaded }));
+          if (loadSeqRef.current === seq) setLoadingSubject(false);
+        })
+        .catch(() => {
+          if (loadSeqRef.current === seq) setLoadingSubject(false);
+        });
+    },
+    [curriculaMap]
+  );
+
   useEffect(() => {
     if (typeof document !== 'undefined') {
-      document.documentElement.dataset.subject = currentView === 'geometry3d' ? 'math' : selectedSubject;
+      document.documentElement.dataset.subject =
+        route.name === 'geometry3d' ? 'math' : selectedSubject;
     }
-  }, [selectedSubject, currentView]);
+  }, [selectedSubject, route.name]);
 
-  // Lazy load active subject with race-condition guard
+  // Lazy load active subject
   useEffect(() => {
-    if (curriculaMap[selectedSubject]) {
-      setLoadingSubject(false);
-      return;
-    }
-    const seq = ++loadSeqRef.current;
-    setLoadingSubject(true);
-    loadSubjectCurriculum(selectedSubject)
-      .then((loaded) => {
-        if (loadSeqRef.current !== seq) return;
-        setCurriculaMap((prev) => ({ ...prev, [selectedSubject]: loaded }));
-        setLoadingSubject(false);
-      })
-      .catch(() => {
-        if (loadSeqRef.current === seq) setLoadingSubject(false);
-      });
-  }, [selectedSubject, curriculaMap]);
+    ensureSubjectLoaded(selectedSubject);
+  }, [selectedSubject, ensureSubjectLoaded]);
+
+  // Ensure all subjects load when visiting /khoa-hoc or /tien-do for complete stats & Leitner review
+  useEffect(() => {
+    if (route.name !== 'courses' && route.name !== 'progress') return;
+    ALL_SUBJECTS.forEach((subj) => {
+      if (!curriculaMap[subj]) {
+        loadSubjectCurriculum(subj)
+          .then((loaded) => setCurriculaMap((prev) => ({ ...prev, [subj]: loaded })))
+          .catch(() => {});
+      }
+    });
+  }, [route.name, curriculaMap]);
 
   // Lazy load English curriculum dictionaries when language === 'en'
   useEffect(() => {
     if (language !== 'en') return;
     let cancelled = false;
-    const subjectsToLoad: SubjectId[] = ['informatics', 'math', 'intl-informatics'];
-    for (const subj of subjectsToLoad) {
-      if ((subj === selectedSubject || curriculaMap[subj] || showReview) && !enCurriculaMap[subj]) {
+    for (const subj of ALL_SUBJECTS) {
+      if (
+        (subj === selectedSubject || curriculaMap[subj] || route.name === 'progress' || route.name === 'courses') &&
+        !enCurriculaMap[subj]
+      ) {
         loadLocalizedSubjectCurriculum(subj, 'en')
           .then((loc) => {
             if (!cancelled) setEnCurriculaMap((prev) => ({ ...prev, [subj]: loc }));
@@ -203,23 +170,11 @@ export const App: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [language, selectedSubject, curriculaMap, enCurriculaMap, showReview]);
+  }, [language, selectedSubject, curriculaMap, enCurriculaMap, route.name]);
 
-  // Ensure math and intl-informatics nodes load lazily if user has mastery when opening review
-  useEffect(() => {
-    if (showReview && !curriculaMap.math) {
-      loadSubjectCurriculum('math').then((loaded) => setCurriculaMap((prev) => ({ ...prev, math: loaded }))).catch(() => {});
-    }
-    if (showReview && !curriculaMap['intl-informatics']) {
-      loadSubjectCurriculum('intl-informatics')
-        .then((loaded) => setCurriculaMap((prev) => ({ ...prev, 'intl-informatics': loaded })))
-        .catch(() => {});
-    }
-  }, [showReview, curriculaMap.math, curriculaMap['intl-informatics']]);
-
+  // Supabase Auth initialization & listener
   useEffect(() => {
     if (!SupabaseBackend.isEnabled()) return;
-    // Wipe any legacy localStorage accounts (including old hardcoded demo admin)
     AccountManager.clearAll();
     let active = true;
     SupabaseBackend.fetchCurrentAccount().then((acc) => {
@@ -242,6 +197,7 @@ export const App: React.FC = () => {
     };
   }, []);
 
+  // Persist progress changes
   useEffect(() => {
     if (currentAccount) {
       if (SupabaseBackend.isEnabled()) {
@@ -264,15 +220,16 @@ export const App: React.FC = () => {
   const nodes = activeCurriculum.nodes;
   const effectiveGrade = clampGradeForSubject(progress.selectedGrade, selectedSubject);
   const currentWorld = worlds.find((w) => w.grades.includes(effectiveGrade)) || worlds[0];
-  const infoNodes = (language === 'en' ? enCurriculaMap.informatics?.nodes : undefined) || curriculaMap.informatics?.nodes;
-  const mathNodes = (language === 'en' ? enCurriculaMap.math?.nodes : undefined) || curriculaMap.math?.nodes;
+
+  const infoNodes =
+    (language === 'en' ? enCurriculaMap.informatics?.nodes : undefined) || curriculaMap.informatics?.nodes;
+  const mathNodes =
+    (language === 'en' ? enCurriculaMap.math?.nodes : undefined) || curriculaMap.math?.nodes;
   const intlNodes =
     (language === 'en' ? enCurriculaMap['intl-informatics']?.nodes : undefined) ||
     curriculaMap['intl-informatics']?.nodes;
   const allLoadedNodes = [...(infoNodes || []), ...(mathNodes || []), ...(intlNodes || [])];
-  const localizedActiveNode = activeNode
-    ? allLoadedNodes.find((n) => n.id === activeNode.id) || activeNode
-    : null;
+
   const nowMs = Date.now();
   const dueCountBySubject: Record<SubjectId, number> = {
     informatics: 0,
@@ -284,221 +241,213 @@ export const App: React.FC = () => {
       dueCountBySubject[inferSubjectFromNodeId(id)] += 1;
     }
   }
-  const dueCount = dueCountBySubject[selectedSubject];
+  const dueCount = dueCountBySubject.informatics + dueCountBySubject.math + dueCountBySubject['intl-informatics'];
   const savedAccountsCount = SupabaseBackend.isEnabled() ? 0 : AccountManager.getAccounts().length;
 
-  const handleGradeChange = (nextGrade: Grade) =>
-    setProgress((p) => ({ ...p, selectedGrade: clampGradeForSubject(nextGrade, p.selectedSubject || 'informatics') }));
+  const handleSubjectChange = useCallback((nextSubject: SubjectId, targetGrade?: Grade) => {
+    setProgress((p) => {
+      const clampedGrade = clampGradeForSubject(targetGrade ?? p.selectedGrade, nextSubject);
+      if (p.selectedSubject === nextSubject && p.selectedGrade === clampedGrade) return p;
+      return {
+        ...p,
+        selectedSubject: nextSubject,
+        selectedGrade: clampedGrade,
+      };
+    });
+  }, []);
 
-  const handleSubjectChange = (nextSubject: SubjectId, targetGrade?: Grade) => {
-    setProgress((p) => ({
-      ...p,
-      selectedSubject: nextSubject,
-      selectedGrade: clampGradeForSubject(targetGrade ?? p.selectedGrade, nextSubject),
-    }));
-  };
-
-  const handleSelectSubjectAndEnter = (nextSubject: SubjectId, targetGrade?: Grade) => {
-    handleSubjectChange(nextSubject, targetGrade);
-    navigateTo('curriculum');
-  };
-
-  const handleFinishLesson = (score: number) => {
-    if (!activeNode) return;
-    const prevRec = progress.mastery[activeNode.id] || LeitnerManager.createInitialRecord(activeNode.id);
-    const updatedRec = LeitnerManager.processAttempt(prevRec, score, Date.now());
-    const gainedXp = Math.round(Math.max(0, Math.min(1, score)) * 100);
+  const handleFinishLesson = useCallback((node: CurriculumNode, score: number) => {
     const today = getTodayIsoDate();
+    setProgress((prev) => {
+      const prevRec = prev.mastery[node.id] || LeitnerManager.createInitialRecord(node.id);
+      const updatedRec = LeitnerManager.processAttempt(prevRec, score, Date.now());
+      const gainedXp = Math.round(Math.max(0, Math.min(1, score)) * 100);
+      return {
+        ...prev,
+        xp: prev.xp + gainedXp,
+        streakDays: computeUpdatedStreak(prev.streakDays, prev.lastActiveDate, today),
+        lastActiveDate: today,
+        mastery: { ...prev.mastery, [node.id]: updatedRec },
+      };
+    });
+  }, []);
 
-    setProgress((prev) => ({
-      ...prev,
-      xp: prev.xp + gainedXp,
-      streakDays: computeUpdatedStreak(prev.streakDays, prev.lastActiveDate, today),
-      lastActiveDate: today,
-      mastery: { ...prev.mastery, [activeNode.id]: updatedRec },
-    }));
-    setActiveNode(null);
+  const handleLogout = async () => {
+    if (SupabaseBackend.isEnabled()) {
+      await SupabaseBackend.signOut();
+    } else {
+      AccountManager.logout();
+    }
+    setCurrentAccount(null);
+    setProgress(LocalStorageAdapter.loadProgress());
+    navigate('/');
   };
 
-  return (
-    <div className="min-h-screen flex flex-col relative">
-      {currentView === 'home' && <div aria-hidden="true" className="home-notebook-bg" />}
-      <Header
+  // Dedicated lesson layout: compact top bar with "Về danh sách bài", no footer.
+  if (route.name === 'lesson') {
+    return (
+      <LessonPage
+        lessonId={route.lessonId}
+        allLoadedNodes={allLoadedNodes}
+        loadingSubject={loadingSubject}
         dueCount={dueCount}
         currentAccount={currentAccount}
-        currentView={currentView}
-        onNavigate={(v) => navigateTo(v)}
-        onOpenReview={() => setShowReview(true)}
-        onOpenAuth={(tab) => openAuthPage(tab || (savedAccountsCount > 0 ? 'login' : 'register'))}
-        onOpenProfile={() => setShowProfile(true)}
-        onOpenSettings={() => openSettingsModal('language')}
+        onEnsureSubjectLoaded={ensureSubjectLoaded}
+        onFinishLesson={handleFinishLesson}
       />
+    );
+  }
 
-      <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 relative z-10">
-        <Suspense fallback={<PageLoader label={language === 'en' ? 'Loading page...' : 'Đang tải trang...'} />}>
-          {currentView === 'home' ? (
-            <HomeHub
-              selectedSubject={selectedSubject}
-              progress={progress}
-              currentAccount={currentAccount}
-              savedAccountsCount={savedAccountsCount}
-              loadedNodesBySubject={{
-                informatics: infoNodes,
-                math: mathNodes,
-                'intl-informatics': intlNodes,
-              }}
-              dueCountBySubject={dueCountBySubject}
-              onSelectSubject={handleSubjectChange}
-              onSelectSubjectAndEnter={handleSelectSubjectAndEnter}
-              onOpenAuth={(tab) => openAuthPage(tab)}
-              onOpenProfile={() => setShowProfile(true)}
-              onOpenReview={() => setShowReview(true)}
-              onOpenAbout={() => navigateTo('about')}
-              onOpenAdmin={() => navigateTo('admin')}
-            />
-          ) : currentView === 'auth' ? (
-            <AuthModal
-              asPage
-              initialTab={authInitialTab}
-              onClose={() => navigateTo('home')}
-              onAuthSuccess={(acc) => {
-                setCurrentAccount(acc);
-                setProgress(withUpdatedStreak(acc.progress));
-                setActiveNode(null);
-                navigateTo(pendingInviteCode ? 'classroom' : 'home');
-              }}
-            />
-          ) : currentView === 'geometry3d' ? (
-            <Geometry3DLab
-              onBackToMath={() => {
-                handleSubjectChange('math');
-                navigateTo('curriculum');
-              }}
-            />
-          ) : currentView === 'classroom' ? (
-            <ClassroomView
-              currentAccount={currentAccount}
-              pendingInviteCode={pendingInviteCode}
-              onClearPendingInvite={() => {
-                setPendingInviteCode(null);
-                if (typeof window !== 'undefined') {
-                  const url = new URL(window.location.href);
-                  url.searchParams.delete('class');
-                  window.history.replaceState({}, '', url.toString());
-                }
-              }}
-              onOpenAuth={() => openAuthPage('login')}
-              onStartCurriculumNode={(node) => setActiveNode(node)}
-            />
-          ) : currentView === 'about' ? (
-            <AboutPage onBackToCurriculum={() => navigateTo('curriculum')} />
-          ) : currentView === 'admin' && isAdmin && currentAccount ? (
-            <AdminDashboard currentAccount={currentAccount} onBackHome={() => navigateTo('home')} />
-          ) : (
-            <WorldMap
-              selectedSubject={selectedSubject}
-              selectedBook={selectedBook}
-              isAdmin={isAdmin}
-              onSelectSubject={handleSubjectChange}
-              currentWorld={currentWorld}
-              selectedGrade={effectiveGrade}
-              nodes={nodes}
-              loadingSubject={loadingSubject}
-              mastery={progress.mastery}
-              onSelectNode={setActiveNode}
-              onGradeChange={handleGradeChange}
-              onSelectBook={handleSelectBook}
-              onOpenTextbookSettings={() => openSettingsModal('textbook')}
-              onOpenReview={() => setShowReview(true)}
-              dueCount={dueCount}
-              onOpenGeometry3D={() => {
-                handleSubjectChange('math');
-                navigateTo('geometry3d');
-              }}
-            />
-          )}
-        </Suspense>
-      </main>
+  const activeNav = getActiveNavKey(route);
 
-      <footer className="relative z-10 bg-[#114B36] text-white/90 py-5 px-4 sm:px-6 lg:px-8 text-xs">
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-2">
-          <div className="space-y-1">
-            <div>{t('footer_copyright')}</div>
-            <div className="text-emerald-100/80">
-              Tạo bởi <strong className="text-white">hoaifong</strong> · Liên hệ:{' '}
-              <a href="mailto:hoaifongg@gmail.com" className="underline hover:text-white">
-                hoaifongg@gmail.com
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+  return (
+    <MainLayout
+      activeNav={activeNav}
+      dueCount={dueCount}
+      currentAccount={currentAccount}
+      showNotebookBg={route.name === 'home'}
+    >
+      <Suspense fallback={<PageLoader label={language === 'en' ? 'Loading page...' : 'Đang tải trang...'} />}>
+        {route.name === 'home' && (
+          <HomePage
+            selectedSubject={selectedSubject}
+            progress={progress}
+            currentAccount={currentAccount}
+            savedAccountsCount={savedAccountsCount}
+            loadedNodesBySubject={{
+              informatics: infoNodes,
+              math: mathNodes,
+              'intl-informatics': intlNodes,
+            }}
+            dueCountBySubject={dueCountBySubject}
+            onSelectSubject={handleSubjectChange}
+          />
+        )}
 
-      {localizedActiveNode && (
-        <LessonModal node={localizedActiveNode} onClose={() => setActiveNode(null)} onFinishLesson={handleFinishLesson} />
-      )}
-      {showReview && (
-        <LeitnerReviewModal
-          nodes={allLoadedNodes}
-          selectedSubject={selectedSubject}
-          mastery={progress.mastery}
-          onClose={() => setShowReview(false)}
-          onStartReviewNode={(node) => { setShowReview(false); setActiveNode(node); }}
-        />
-      )}
-      {showProfile && currentAccount && (
-        <UserProfileModal
-          account={currentAccount}
-          onClose={() => setShowProfile(false)}
-          onLogout={async () => {
-            if (SupabaseBackend.isEnabled()) {
-              await SupabaseBackend.signOut();
-            } else {
-              AccountManager.logout();
-            }
-            setCurrentAccount(null);
-            setProgress(LocalStorageAdapter.loadProgress());
-            setShowProfile(false);
-            setActiveNode(null);
-            navigateTo('home');
-          }}
-          onSwitchAccount={() => {
-            setShowProfile(false);
-            openAuthPage('accounts');
-          }}
-          onUpdateSuccess={(updated) => {
-            setCurrentAccount(updated);
-            // Đồng bộ đầy đủ avatar, nickname & selectedGrade vào state tiến độ để tránh auto-save ghi đè ngược (H-07)
-            setProgress((prev) => ({
-              ...prev,
-              selectedGrade: updated.grade,
-              nickname: updated.fullName,
-              avatar: { ...prev.avatar, base: updated.avatarId },
-            }));
-          }}
-        />
-      )}
-      {showSettings && (
-        <SettingsModal
-          progress={progress}
-          selectedBook={selectedBook}
-          selectedGrade={effectiveGrade}
-          nodes={nodes}
-          isAdmin={isAdmin}
-          currentAccountId={currentAccount?.id}
-          onSwitchAccountSuccess={(acc) => {
-            setCurrentAccount(acc);
-            setProgress(withUpdatedStreak(acc.progress));
-            setActiveNode(null);
-          }}
-          initialTab={settingsInitialTab}
-          onSelectBook={handleSelectBook}
-          onImportSuccess={setProgress}
-          onClose={() => setShowSettings(false)}
-        />
-      )}
-    </div>
+        {route.name === 'courses' && (
+          <CourseDetailPage
+            courseSlug={getCourseSlug(selectedSubject, effectiveGrade)}
+            selectedSubject={selectedSubject}
+            selectedBook={selectedBook}
+            isAdmin={isAdmin}
+            currentWorld={currentWorld}
+            selectedGrade={effectiveGrade}
+            nodes={nodes}
+            loadingSubject={loadingSubject}
+            mastery={progress.mastery}
+            dueCount={dueCount}
+            onSyncSubjectAndGrade={handleSubjectChange}
+            onSelectBook={handleSelectBook}
+          />
+        )}
+
+        {route.name === 'course' && (
+          <CourseDetailPage
+            courseSlug={route.courseSlug}
+            selectedSubject={selectedSubject}
+            selectedBook={selectedBook}
+            isAdmin={isAdmin}
+            currentWorld={currentWorld}
+            selectedGrade={effectiveGrade}
+            nodes={nodes}
+            loadingSubject={loadingSubject}
+            mastery={progress.mastery}
+            dueCount={dueCount}
+            onSyncSubjectAndGrade={handleSubjectChange}
+            onSelectBook={handleSelectBook}
+          />
+        )}
+
+        {route.name === 'progress' && (
+          <ProgressPage
+            progress={progress}
+            selectedSubject={selectedSubject}
+            allLoadedNodes={allLoadedNodes}
+            loadedNodesBySubject={{
+              informatics: infoNodes,
+              math: mathNodes,
+              'intl-informatics': intlNodes,
+            }}
+          />
+        )}
+
+        {route.name === 'geometry3d' && <Geometry3DPage />}
+
+        {route.name === 'classroom' && (
+          <ClassroomPage
+            currentAccount={currentAccount}
+            pendingInviteCode={pendingInviteCode}
+            onClearPendingInvite={() => {
+              setPendingInviteCode(null);
+              if (typeof window !== 'undefined') {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('class');
+                window.history.replaceState({}, '', url.toString());
+              }
+            }}
+          />
+        )}
+
+        {route.name === 'about' && <AboutPage />}
+
+        {route.name === 'profile' && (
+          <ProfilePage
+            currentAccount={currentAccount}
+            onLogout={handleLogout}
+            onUpdateSuccess={(updated) => {
+              setCurrentAccount(updated);
+              setProgress((prev) => ({
+                ...prev,
+                selectedGrade: updated.grade,
+                nickname: updated.fullName,
+                avatar: { ...prev.avatar, base: updated.avatarId },
+              }));
+            }}
+          />
+        )}
+
+        {route.name === 'settings' && (
+          <SettingsPage
+            progress={progress}
+            selectedBook={selectedBook}
+            selectedGrade={effectiveGrade}
+            nodes={nodes}
+            isAdmin={isAdmin}
+            currentAccountId={currentAccount?.id}
+            onSwitchAccountSuccess={(acc) => {
+              setCurrentAccount(acc);
+              setProgress(withUpdatedStreak(acc.progress));
+            }}
+            onSelectBook={handleSelectBook}
+            onImportSuccess={setProgress}
+          />
+        )}
+
+        {route.name === 'auth' && (
+          <AuthPage
+            mode={route.mode}
+            pendingInviteCode={pendingInviteCode}
+            onAuthSuccess={(acc) => {
+              setCurrentAccount(acc);
+              setProgress(withUpdatedStreak(acc.progress));
+            }}
+          />
+        )}
+
+        {route.name === 'admin' && (
+          <AdminPage currentAccount={currentAccount} isAdmin={isAdmin} />
+        )}
+
+        {route.name === 'not-found' && <NotFoundPage path={route.path} />}
+      </Suspense>
+    </MainLayout>
   );
 };
+
+export const App: React.FC = () => (
+  <RouterProvider>
+    <AppShell />
+  </RouterProvider>
+);
 
 export default App;

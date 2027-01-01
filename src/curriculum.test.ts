@@ -72,7 +72,7 @@ describe('EasyTin Curriculum Schema & Data Integrity', () => {
     }
   });
 
-  it('should form an acyclic prerequisite DAG and have solvable game_config across all 137 nodes', () => {
+  it('should form an acyclic prerequisite DAG and have solvable game_config across all 142 nodes', () => {
     const byId = new Map(curriculumData.nodes.map((n) => [n.id, n]));
     const visiting = new Set<string>();
     const visited = new Set<string>();

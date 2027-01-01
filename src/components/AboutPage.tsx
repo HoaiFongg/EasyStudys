@@ -3,16 +3,21 @@ import { useI18n } from '../i18nContext';
 import { Button } from './ui';
 import { PixelMapIcon } from './PixelIcons';
 import { ArrowRight, Calculator, Globe, Laptop } from 'lucide-react';
+import { SUBJECT_CATALOG } from '../../packages/domain/subjects';
 
 export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBackToCurriculum }) => {
   const { language } = useI18n();
   const isEn = language === 'en';
+  const mathTotal = SUBJECT_CATALOG.find((s) => s.id === 'math')?.totalLessons ?? 0;
+  const infoTotal = SUBJECT_CATALOG.find((s) => s.id === 'informatics')?.totalLessons ?? 0;
+  const intlTotal = SUBJECT_CATALOG.find((s) => s.id === 'intl-informatics')?.totalLessons ?? 0;
+  const totalLessons = mathTotal + infoTotal + intlTotal;
 
   const subjects = [
     {
       icon: Calculator,
       name: isEn ? 'Mathematics' : 'Toán học',
-      meta: isEn ? 'Grades 1–12 · 144 lessons' : 'Lớp 1–12 · 144 bài',
+      meta: isEn ? `Grades 1–12 · ${mathTotal} lessons` : `Lớp 1–12 · ${mathTotal} bài`,
       groups: isEn
         ? [
             { label: 'Grades 1–5', text: 'Numbers, arithmetic, fractions, decimals, and basic geometry.' },
@@ -28,7 +33,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
     {
       icon: Laptop,
       name: isEn ? 'Informatics' : 'Tin học',
-      meta: isEn ? 'Grades 3–12 · 137 lessons' : 'Lớp 3–12 · 137 bài',
+      meta: isEn ? `Grades 3–12 · ${infoTotal} lessons` : `Lớp 3–12 · ${infoTotal} bài`,
       groups: isEn
         ? [
             { label: 'Grades 3–5', text: 'Computer basics, typing, online safety, word processing, and block logic.' },
@@ -44,7 +49,7 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
     {
       icon: Globe,
       name: isEn ? 'International Informatics (IC3)' : 'Tin học Quốc tế IC3',
-      meta: isEn ? 'IC3 Spark & GS6 · 44 lessons' : 'IC3 Spark & GS6 · 44 bài',
+      meta: isEn ? `IC3 Spark & GS6 · ${intlTotal} lessons` : `IC3 Spark & GS6 · ${intlTotal} bài`,
       groups: isEn
         ? [
             { label: 'IC3 Spark (Lv 1–3)', text: 'Computing fundamentals, key applications, and living online for elementary students.' },
@@ -70,8 +75,8 @@ export const AboutPage: React.FC<{ onBackToCurriculum: () => void }> = ({ onBack
           </h1>
           <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
             {isEn
-              ? 'EasyStudys is an online learning platform covering Mathematics (Grades 1–12), Informatics (Grades 3–12), and International Informatics (IC3 Spark & GS6) with 325 interactive lessons.'
-              : 'EasyStudys là nền tảng học trực tuyến gồm 325 bài học tương tác cho 3 môn: Toán học (Lớp 1–12), Tin học (Lớp 3–12) và Tin học Quốc tế IC3 (Spark & GS6).'}
+              ? `EasyStudys is an online learning platform covering Mathematics (Grades 1–12), Informatics (Grades 3–12), and International Informatics (IC3 Spark & GS6) with ${totalLessons} interactive lessons.`
+              : `EasyStudys là nền tảng học trực tuyến gồm ${totalLessons} bài học tương tác cho 3 môn: Toán học (Lớp 1–12), Tin học (Lớp 3–12) và Tin học Quốc tế IC3 (Spark & GS6).`}
           </p>
         </div>
         <Button variant="primary" size="md" onClick={onBackToCurriculum} className="shrink-0">

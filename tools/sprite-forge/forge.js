@@ -6,7 +6,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const PALETTE_PATH = path.resolve(process.cwd(), 'palette.json');
+const PALETTE_PATH = path.resolve(process.cwd(), 'schemas', 'palette.json');
 
 export function loadPalette() {
   const data = fs.readFileSync(PALETTE_PATH, 'utf-8');

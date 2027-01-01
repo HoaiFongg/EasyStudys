@@ -132,12 +132,21 @@ body {
 
 /* GPU-accelerated Enterprise Animations */
 @keyframes et-modal-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
+:root {
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 @keyframes et-fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 @keyframes card-shuffle-next {
   0% {
@@ -252,8 +261,16 @@ body {
   50%, 100% { opacity: 0; }
 }
 
-.anim-modal-in { animation: et-modal-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-.anim-fade-up { animation: et-fade-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-modal-in {
+  animation: et-modal-in 0.3s var(--ease-smooth) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
+.anim-fade-up {
+  animation: et-fade-up 0.38s var(--ease-smooth) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+}
 .anim-shuffle-next {
   animation: card-shuffle-next 0.78s linear forwards;
   will-change: transform, opacity;
@@ -275,12 +292,23 @@ body {
 .anim-terminal-cursor, .anim-pixel-blink { animation: retro-cursor-blink 1s steps(2, jump-none) infinite; }
 
 .et-card-hover {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.32s var(--ease-spring), border-color 0.28s var(--ease-smooth), box-shadow 0.32s var(--ease-smooth);
+  will-change: transform;
+  backface-visibility: hidden;
 }
 .et-card-hover:hover {
-  transform: translateY(-2px);
+  transform: translate3d(0, -3px, 0);
   border-color: var(--border-strong);
-  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.22), 0 0 0 1px var(--accent-soft);
+  box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.2), 0 0 0 1px var(--accent-soft);
+}
+.et-card-hover:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+  transition-duration: 0.14s;
+}
+
+/* Smooth GPU-friendly transitions for interactive controls */
+a, button {
+  transition-timing-function: var(--ease-smooth);
 }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -290,28 +318,30 @@ body {
 .katex { font-size: 1.04em; }
 .katex-display { margin: 0.5rem 0; overflow-x: auto; max-width: 100%; }
 
-/* LessonModal step entrance: 240ms ease-out fade + 8px slide up (no bounce/loop) */
+/* LessonModal step entrance: silky fade + subtle GPU slide */
 @keyframes lesson-step-enter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 .anim-lesson-step {
-  animation: lesson-step-enter 240ms ease-out both;
+  animation: lesson-step-enter 340ms var(--ease-smooth) both;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 @keyframes lesson-title-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translate3d(0, 8px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 @keyframes lesson-title-rule {
@@ -323,15 +353,18 @@ body {
   }
 }
 .anim-lesson-title {
-  animation: lesson-title-enter 260ms ease-out both;
+  animation: lesson-title-enter 380ms var(--ease-smooth) both;
+  will-change: transform, opacity;
 }
 .anim-lesson-title-rule {
   transform-origin: left center;
-  animation: lesson-title-rule 300ms ease-out 80ms both;
+  animation: lesson-title-rule 420ms var(--ease-smooth) 100ms both;
+  will-change: transform;
 }
 
 /* Real reduced-motion compliance (OS + EasyTin Accessibility Setting) */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 :root[data-reduced-motion="true"] *, :root[data-reduced-motion="true"] *::before, :root[data-reduced-motion="true"] *::after {

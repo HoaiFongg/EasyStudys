@@ -3,68 +3,57 @@ import { UserAccount } from '../../packages/domain/types';
 import { AccountManager } from '../../packages/domain/account';
 import { useI18n } from '../i18nContext';
 import { useTheme } from '../ThemeContext';
+import { Link, useRouter } from '../router/RouterContext';
+import { NavKey } from '../router/routes';
 import { PixelLogo } from './PixelLogo';
 import { UserAvatar } from './ui';
 import { sound } from '../../packages/game-core/audio';
 import { BookOpen, LogIn, Moon, Settings, ShieldCheck, Sun, UserPlus } from 'lucide-react';
 
-export type AppRouteView = 'home' | 'curriculum' | 'geometry3d' | 'classroom' | 'about' | 'auth' | 'admin';
-
 interface HeaderProps {
   dueCount: number;
   currentAccount: UserAccount | null;
-  currentView: AppRouteView;
-  onNavigate: (view: AppRouteView) => void;
-  onOpenReview: () => void;
-  onOpenAuth: (tab?: 'login' | 'register') => void;
-  onOpenProfile: () => void;
-  onOpenSettings: () => void;
+  activeNav: NavKey;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   dueCount,
   currentAccount,
-  currentView,
-  onNavigate,
-  onOpenReview,
-  onOpenAuth,
-  onOpenProfile,
-  onOpenSettings,
+  activeNav,
 }) => {
   const { t, language } = useI18n();
   const { effectiveTheme, toggleTheme } = useTheme();
+  const { navigate, route } = useRouter();
   const isLight = effectiveTheme === 'light';
   const isAdmin = AccountManager.isAdmin(currentAccount);
 
-  const navItems: Array<{ id: AppRouteView; label: string }> = [
-    { id: 'home', label: t('nav_home') },
-    { id: 'curriculum', label: language === 'en' ? 'Subjects' : 'Môn học' },
-    { id: 'classroom', label: language === 'en' ? 'Classroom' : 'Lớp học' },
-    { id: 'about', label: language === 'en' ? 'About' : 'Giới thiệu' },
-    ...(isAdmin ? [{ id: 'admin' as const, label: 'Admin' }] : []),
+  const navItems: Array<{ id: Exclude<NavKey, null | 'progress'>; to: string; label: string }> = [
+    { id: 'home', to: '/', label: t('nav_home') },
+    { id: 'courses', to: '/khoa-hoc', label: language === 'en' ? 'Subjects' : 'Môn học' },
+    { id: 'classroom', to: '/lop-hoc', label: language === 'en' ? 'Classroom' : 'Lớp học' },
+    { id: 'about', to: '/gioi-thieu', label: language === 'en' ? 'About' : 'Giới thiệu' },
+    ...(isAdmin ? [{ id: 'admin' as const, to: '/admin', label: 'Admin' }] : []),
   ];
 
-  const isNavActive = (id: AppRouteView) => {
-    if (id === 'curriculum' && currentView === 'geometry3d') return true;
-    return currentView === id;
-  };
+  const isAuthActive = route.name === 'auth';
+  const isProgressActive = route.name === 'progress';
+  const isSettingsActive = route.name === 'settings';
 
   return (
     <header className="sticky top-0 z-30 et-glass-header px-4 sm:px-6 lg:px-8 w-full">
       <div className="w-full flex items-center justify-between gap-4 h-16">
         <div className="flex items-center gap-6 lg:gap-8 min-w-0">
-          <PixelLogo size="md" onClick={() => onNavigate('home')} />
+          <PixelLogo size="md" onClick={() => navigate('/')} />
 
           <nav className="hidden md:flex items-center gap-1">
             {navItems.map((tab) => {
-              const active = isNavActive(tab.id);
+              const active = activeNav === tab.id;
               return (
-                <button
+                <Link
                   key={tab.id}
-                  onClick={() => {
-                    sound.playClick();
-                    onNavigate(tab.id);
-                  }}
+                  to={tab.to}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => sound.playClick()}
                   className={`relative px-3.5 py-2 text-[13px] rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                     active
                       ? 'text-[var(--text-primary)] font-semibold bg-[var(--bg-subtle)]'
@@ -75,7 +64,7 @@ export const Header: React.FC<HeaderProps> = ({
                     {tab.id === 'admin' && <ShieldCheck size={14} className="text-amber-500" />}
                     {tab.label}
                   </span>
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -83,12 +72,15 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="flex items-center gap-2 shrink-0">
           {currentAccount && (
-            <button
-              onClick={() => {
-                sound.playClick();
-                onOpenReview();
-              }}
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] rounded-lg cursor-pointer transition-colors"
+            <Link
+              to="/tien-do"
+              aria-current={isProgressActive ? 'page' : undefined}
+              onClick={() => sound.playClick()}
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer transition-colors ${
+                isProgressActive
+                  ? 'text-[var(--text-primary)] font-semibold bg-[var(--bg-subtle)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]'
+              }`}
               title={t('review_box_title')}
             >
               <BookOpen size={14} />
@@ -98,15 +90,13 @@ export const Header: React.FC<HeaderProps> = ({
                   {dueCount}
                 </span>
               )}
-            </button>
+            </Link>
           )}
 
           {currentAccount ? (
-            <button
-              onClick={() => {
-                sound.playClick();
-                onOpenProfile();
-              }}
+            <Link
+              to="/ho-so"
+              onClick={() => sound.playClick()}
               className="flex items-center gap-2.5 border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] px-2.5 py-1.5 text-xs rounded-xl cursor-pointer transition-colors"
               title={currentAccount.fullName}
             >
@@ -132,49 +122,48 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                 </div>
               </div>
-            </button>
+            </Link>
           ) : (
             <div className="flex items-center gap-2">
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onOpenAuth('login');
-                }}
+              <Link
+                to="/dang-nhap"
+                onClick={() => sound.playClick()}
                 className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border transition-colors cursor-pointer ${
-                  currentView === 'auth'
+                  isAuthActive
                     ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--accent-soft)]'
                     : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] text-[var(--text-primary)]'
                 }`}
               >
                 <LogIn size={14} />
                 <span>{language === 'en' ? 'Log In' : 'Đăng nhập'}</span>
-              </button>
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  onOpenAuth('register');
-                }}
+              </Link>
+              <Link
+                to="/dang-ky"
+                onClick={() => sound.playClick()}
                 className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-[#114B36] hover:bg-[#0D3B2A] text-white transition-colors cursor-pointer"
               >
                 <UserPlus size={14} />
                 <span>{language === 'en' ? 'Sign Up' : 'Đăng ký'}</span>
-              </button>
+              </Link>
             </div>
           )}
 
-          <button
-            onClick={() => {
-              sound.playClick();
-              onOpenSettings();
-            }}
+          <Link
+            to="/cai-dat"
+            onClick={() => sound.playClick()}
             aria-label={t('settings_title')}
             title={t('settings_title')}
-            className="flex items-center justify-center border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)] w-8 h-8 rounded-lg cursor-pointer transition-colors"
+            className={`flex items-center justify-center border bg-[var(--bg-surface)] w-8 h-8 rounded-lg cursor-pointer transition-colors ${
+              isSettingsActive
+                ? 'border-[var(--accent)]'
+                : 'border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
+            }`}
           >
             <Settings size={14} className="text-[var(--text-secondary)]" />
-          </button>
+          </Link>
 
           <button
+            type="button"
             onClick={() => {
               sound.playClick();
               toggleTheme();
@@ -191,14 +180,13 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Mobile Navigation */}
       <nav className="md:hidden flex items-center gap-1 overflow-x-auto pb-2 pt-1 border-t border-[var(--border-subtle)]">
         {navItems.map((tab) => {
-          const active = isNavActive(tab.id);
+          const active = activeNav === tab.id;
           return (
-            <button
+            <Link
               key={tab.id}
-              onClick={() => {
-                sound.playClick();
-                onNavigate(tab.id);
-              }}
+              to={tab.to}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => sound.playClick()}
               className={`px-3 py-1.5 text-xs rounded-lg whitespace-nowrap cursor-pointer ${
                 active
                   ? 'bg-[var(--accent)] text-white font-semibold'
@@ -206,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               {tab.label}
-            </button>
+            </Link>
           );
         })}
       </nav>

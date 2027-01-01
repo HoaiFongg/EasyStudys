@@ -11,7 +11,9 @@ import { useTheme } from '../ThemeContext';
 import { AlertBanner, Button, ModalShell } from './ui';
 import { PixelLogo } from './PixelLogo';
 import { sound } from '../../packages/game-core/audio';
-import { Settings, Globe, BookOpen, Volume2, VolumeX, Share2, GraduationCap, Sliders, Info, Copy, Check, Upload, Play, Key, Plus, Sun, Moon, Monitor, AlertTriangle, ShieldCheck, Trash2, RotateCcw, Unlock } from 'lucide-react';
+import { Settings, Globe, BookOpen, Volume2, VolumeX, Share2, GraduationCap, Sliders, Info, Copy, Check, Upload, Play, Sun, Moon, Monitor, ShieldCheck, Trash2, RotateCcw, Unlock, ArrowRight } from 'lucide-react';
+import { SUBJECT_CATALOG } from '../../packages/domain/subjects';
+import { Link } from '../router/RouterContext';
 
 export type SettingsTabId = 'language' | 'textbook' | 'sound' | 'backup' | 'teacher' | 'admin' | 'accessibility' | 'about';
 
@@ -21,6 +23,7 @@ interface SettingsModalProps {
   selectedGrade: Grade;
   nodes: CurriculumNode[];
   isAdmin?: boolean;
+  asPage?: boolean;
   currentAccountId?: string;
   onSwitchAccountSuccess?: (account: UserAccount) => void;
   initialTab?: SettingsTabId;
@@ -35,6 +38,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   selectedGrade,
   nodes,
   isAdmin = false,
+  asPage = false,
   currentAccountId,
   onSwitchAccountSuccess,
   initialTab = 'language',
@@ -52,7 +56,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [copied, setCopied] = useState(false);
   const [importInput, setImportInput] = useState('');
   const [alert, setAlert] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
-  const [classCode, setClassCode] = useState('TIN402');
+  const mathTotal = SUBJECT_CATALOG.find((s) => s.id === 'math')?.totalLessons ?? 0;
+  const infoTotal = SUBJECT_CATALOG.find((s) => s.id === 'informatics')?.totalLessons ?? 0;
+  const intlTotal = SUBJECT_CATALOG.find((s) => s.id === 'intl-informatics')?.totalLessons ?? 0;
 
   const backupCode = LocalStorageAdapter.exportProgressCode(progress);
   const counts = countByTextbook(nodes, selectedGrade);
@@ -86,15 +92,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     { id: 'about', label: t('settings_nav_about'), Icon: Info },
   ];
 
-  return (
-    <ModalShell
-      title={t('settings_heading')}
-      subtitle={isEn ? 'Configure theme, accessibility, sound, and study data' : 'Cấu hình giao diện, trợ năng, âm thanh và quản lý dữ liệu'}
-      icon={<Settings size={18} />}
-      onClose={onClose}
-      maxWidthClass="max-w-4xl"
-      footer={<><span className="text-xs text-[var(--text-muted)]">EasyLearn © 2026</span><Button variant="primary" size="sm" onClick={onClose}>{t('btn_save_settings')}</Button></>}
-    >
+  const settingsBody = (
+    <>
       {alert && <div className="px-5 pt-3"><AlertBanner type={alert.type} message={alert.msg} /></div>}
       <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
         <div className="w-full md:w-56 border-b md:border-b-0 md:border-r border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-2 flex flex-row md:flex-col gap-1 overflow-x-auto shrink-0">
@@ -222,33 +221,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
 
           {tab === 'teacher' && (
-            <>
-              <div><h3 className="font-semibold text-sm">{t('settings_teacher_title')}</h3><p className="text-xs text-[var(--text-muted)]">{t('settings_teacher_code_desc')}</p></div>
-              <div className="et-well rounded-xl p-4 flex items-center justify-between gap-3">
-                <span className="flex items-center gap-2 text-xs font-medium"><Key size={14} className="text-amber-500" /> {t('settings_teacher_code_title')}</span>
-                <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-emerald-500 bg-[var(--bg-surface)] px-3 py-1 rounded-lg border border-emerald-500/30">{classCode}</span>
-                  <Button variant="ghost" size="sm" onClick={() => setClassCode(`TIN${Math.floor(100 + Math.random() * 900)}`)}><Plus size={13} /> {isEn ? 'New code' : 'Đổi mã'}</Button>
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-semibold text-sm">{t('settings_teacher_title')}</h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {isEn
+                    ? 'Manage real classrooms, invite links, assignments, and student progress on the Classroom page.'
+                    : 'Quản lý lớp học thật, mã/link mời, giao bài tập và theo dõi tiến độ học sinh tại trang Lớp học.'}
+                </p>
+              </div>
+              <div className="et-well rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-xs text-[var(--text-secondary)]">
+                  {isEn
+                    ? 'No sample/mock class codes or statistics are shown here. Create or join a real classroom to see live data.'
+                    : 'Không hiển thị mã lớp hoặc số liệu thống kê giả lập. Hãy tạo hoặc vào lớp học thật để xem dữ liệu thực tế.'}
                 </div>
+                <Link
+                  to="/lop-hoc"
+                  onClick={() => onClose()}
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#114B36] hover:bg-[#0D3B2A] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>{isEn ? 'Open Classroom' : 'Mở Lớp học'}</span>
+                  <ArrowRight size={13} />
+                </Link>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(isEn
-                  ? [
-                      ['Input vs. Output Confusion', '32% of students classify touchscreens solely as output devices.'],
-                      ['Branching Logic (If - Else)', '24% of students forget the inverse condition in the Else branch.'],
-                    ]
-                  : [
-                      ['Nhầm lẫn thiết bị Vào / Ra', '32% học sinh chọn màn hình cảm ứng chỉ là thiết bị xuất.'],
-                      ['Cấu trúc rẽ nhánh (If - Else)', '24% học sinh quên điều kiện ngược ở nhánh Else.'],
-                    ]
-                ).map(([ttl, dsc]) => (
-                  <div key={ttl} className="et-well rounded-xl p-3 flex items-start gap-2 border border-amber-500/30">
-                    <AlertTriangle size={15} className="text-amber-500 shrink-0 mt-0.5" />
-                    <div><div className="text-xs font-semibold">{ttl}</div><div className="text-[11px] text-[var(--text-muted)]">{dsc}</div></div>
-                  </div>
-                ))}
-              </div>
-            </>
+            </div>
           )}
 
           {tab === 'admin' && isAdmin && (
@@ -406,7 +403,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="et-well rounded-xl p-5 flex justify-center"><PixelLogo size="lg" /></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs et-well rounded-xl p-4">
                 <div><span className="text-[var(--text-muted)]">{isEn ? 'Platform:' : 'Nền tảng:'}</span> <strong>EasyStudys Multi-Subject</strong></div>
-                <div><span className="text-[var(--text-muted)]">{isEn ? 'Curricula:' : 'Chương trình:'}</span> <strong>{isEn ? 'Math G1–12 (144) · Info G3–12 (137)' : 'Toán 1–12 (144) · Tin 3–12 (137)'}</strong></div>
+                <div>
+                  <span className="text-[var(--text-muted)]">{isEn ? 'Curricula:' : 'Chương trình:'}</span>{' '}
+                  <strong>
+                    {isEn
+                      ? `Math G1–12 (${mathTotal}) · Info G3–12 (${infoTotal}) · IC3 (${intlTotal})`
+                      : `Toán 1–12 (${mathTotal}) · Tin 3–12 (${infoTotal}) · IC3 (${intlTotal})`}
+                  </strong>
+                </div>
                 <div><span className="text-[var(--text-muted)]">{isEn ? 'Textbooks:' : 'Sách giáo khoa:'}</span> <strong>KNTT · Cánh Diều · CTST</strong></div>
                 <div><span className="text-[var(--text-muted)]">{isEn ? 'Formulas & Visuals:' : 'Công thức & Đồ họa:'}</span> <strong>KaTeX & Interactive SVG</strong></div>
               </div>
@@ -414,6 +418,42 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           )}
         </div>
       </div>
+    </>
+  );
+
+  if (asPage) {
+    return (
+      <div className="max-w-5xl mx-auto w-full anim-fade-up pb-8">
+        <div className="et-surface rounded-2xl overflow-hidden flex flex-col min-h-[540px]">
+          <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center gap-3">
+            <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] flex items-center justify-center shrink-0">
+              <Settings size={18} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-bold truncate">{t('settings_heading')}</h1>
+              <p className="text-xs text-[var(--text-muted)] truncate">
+                {isEn
+                  ? 'Configure theme, accessibility, sound, and study data'
+                  : 'Cấu hình giao diện, trợ năng, âm thanh và quản lý dữ liệu'}
+              </p>
+            </div>
+          </div>
+          {settingsBody}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <ModalShell
+      title={t('settings_heading')}
+      subtitle={isEn ? 'Configure theme, accessibility, sound, and study data' : 'Cấu hình giao diện, trợ năng, âm thanh và quản lý dữ liệu'}
+      icon={<Settings size={18} />}
+      onClose={onClose}
+      maxWidthClass="max-w-4xl"
+      footer={<><span className="text-xs text-[var(--text-muted)]">EasyLearn © 2026</span><Button variant="primary" size="sm" onClick={onClose}>{t('btn_save_settings')}</Button></>}
+    >
+      {settingsBody}
     </ModalShell>
   );
 };

@@ -39,10 +39,10 @@ export const SUBJECT_CATALOG: SubjectMeta[] = [
     description: 'Tư duy máy tính, thuật toán và lập trình Python.',
     descriptionEn: 'Computational thinking, algorithms, and Python programming.',
     availableGrades: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    totalLessons: 137,
+    totalLessons: 142,
     accentHex: '#10b981',
-    highlights: ['137 bài · 3 bộ SGK', '8 dạng bài tập số hóa', 'Thực hành phòng máy'],
-    highlightsEn: ['137 lessons · 3 series', '8 interactive labs', 'CS & ICT workflows'],
+    highlights: ['142 bài · 3 bộ SGK', '8 dạng bài tập số hóa', 'Thực hành phòng máy'],
+    highlightsEn: ['142 lessons · 3 series', '8 interactive labs', 'CS & ICT workflows'],
   },
   {
     id: 'math',

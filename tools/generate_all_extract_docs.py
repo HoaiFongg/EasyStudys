@@ -846,15 +846,17 @@ ctst_content = """# 01a-extract-ctst-g3_12.md — Trích xuất toàn diện b�
 # GHI FILE
 # ==============================================================================
 workspace_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+archive_dir = os.path.join(workspace_root, "docs", "archive")
+os.makedirs(archive_dir, exist_ok=True)
 
-with open(os.path.join(workspace_root, "01a-extract-kntt-g3_12.md"), "w", encoding="utf-8") as f:
+with open(os.path.join(archive_dir, "01a-extract-kntt-g3_12.md"), "w", encoding="utf-8") as f:
     f.write(kntt_content)
-print("Updated: 01a-extract-kntt-g3_12.md")
+print("Updated: docs/archive/01a-extract-kntt-g3_12.md")
 
-with open(os.path.join(workspace_root, "01a-extract-canhdieu-g3_12.md"), "w", encoding="utf-8") as f:
+with open(os.path.join(archive_dir, "01a-extract-canhdieu-g3_12.md"), "w", encoding="utf-8") as f:
     f.write(canhdieu_content)
-print("Updated: 01a-extract-canhdieu-g3_12.md")
+print("Updated: docs/archive/01a-extract-canhdieu-g3_12.md")
 
-with open(os.path.join(workspace_root, "01a-extract-ctst-g3_12.md"), "w", encoding="utf-8") as f:
+with open(os.path.join(archive_dir, "01a-extract-ctst-g3_12.md"), "w", encoding="utf-8") as f:
     f.write(ctst_content)
-print("Updated: 01a-extract-ctst-g3_12.md")
+print("Updated: docs/archive/01a-extract-ctst-g3_12.md")
